@@ -2,92 +2,83 @@
   "app": {
     "title": "Navigatore vaccinale",
     "sub": "Assistente di banco per farmacie",
-    "demo": "DEMO: regole segnaposto, non verificate. Solo la tabella cantonale proviene dal data pack. Le regole vaccinali saranno sostituite dal motore di regole verificato.",
-    "footer": "Nessun dato viene salvato, nulla lascia il dispositivo. Data di riferimento: {{d}}. Versione delle regole: {{v}}.",
-    "loadExample": "Carica un esempio",
-    "language": "Lingua"
-  },
-  "tabs": {
-    "counter": "Banco",
-    "booklet": "Libretto vaccinale"
-  },
-  "form": {
-    "situation": "Situazione",
-    "age": "Età",
-    "canton": "Cantone",
+    "demo": "DEMO: regole segnaposto, non verificate. Solo la tabella cantonale proviene dal data pack.",
+    "footer": "Nessun dato del paziente viene salvato o inviato. Data di riferimento: {{d}}. Regole: {{v}}.",
+    "language": "Lingua",
+    "pharmacyCanton": "Farmacia in",
     "pickCanton": "Scegli il cantone",
-    "vaccine": "Vaccino",
-    "histUnknown": "Stato vaccinale sconosciuto (nessun libretto)",
-    "last": "Ultima dose",
-    "doses": "Dosi ricevute finora",
+    "newPatient": "Nuova persona",
+    "cleared": "Dati cancellati.",
+    "undo": "Annulla",
+    "loadExample": "Carica un esempio"
+  },
+  "patient": {
+    "title": "Persona",
+    "age": "Età",
+    "years": "anni",
+    "checks": "Vale qualcuno di questi punti?",
     "pregnant": "In gravidanza",
     "immuno": "Immunodeficienza",
     "chronic": "Malattia cronica",
-    "show": "Mostra la risposta",
-    "checkAll": "Controlla tutto",
-    "risks": "Verifiche"
+    "noRecord": "Nessun libretto"
   },
-  "vaccine": {
-    "influenza": "Influenza",
-    "covid19": "COVID-19",
-    "tbe": "TBE (encefalite da zecche)",
-    "herpes_zoster": "Fuoco di Sant’Antonio (herpes zoster)",
-    "dtp_booster": "Difterite-tetano-pertosse (richiamo)",
-    "pneumococcal": "Pneumococco",
-    "meningococcal": "Meningococco",
-    "rsv": "VRS"
-  },
-  "status": {
-    "DUE": "Da fare",
-    "NOT_DUE": "Non necessario",
-    "DOCTOR": "Serve il medico",
-    "UNKNOWN": "Non lo so"
-  },
-  "label": {
-    "uptodate": "Aggiornato",
-    "booster": "Richiamo da fare",
-    "seasonal": "Dose stagionale da fare",
-    "catchup": "Recupero necessario",
-    "missing": "Informazione mancante",
-    "norule": "Nessuna regola verificata",
-    "notapp": "Non raccomandato",
-    "DOCTOR": "Serve il medico",
-    "needhist": "Verificare lo stato"
-  },
-  "perm": {
-    "allowed": "consentito",
-    "not_in_cantonal_list": "non nella lista cantonale",
-    "follow_up_doses_only": "solo dosi successive"
-  },
-  "card": {
-    "empty": "Inserisci i dati a sinistra, poi mostra la risposta.",
-    "status": "Stato",
-    "pharmacy": "Somministrazione in farmacia",
-    "allowed": "Consentita",
-    "doctor": "Serve il medico",
-    "coverage": "Copertura assicurativa (di base)",
-    "coverageText": "Non salvata: consultare il documento di riferimento sulle vaccinazioni coperte.",
-    "reasons": "Motivazione",
-    "showCalc": "Mostra il calcolo",
-    "hideCalc": "Nascondi il calcolo",
-    "source": "Fonte",
-    "cantonSource": "Fonte cantonale",
-    "document": "Documento",
-    "version": "Versione",
+  "history": {
+    "title": "Storia vaccinale",
+    "hint": "Una riga per dose documentata, a mano o dalla foto del libretto.",
+    "add": "Aggiungi dose",
+    "vaccine": "Vaccino",
     "date": "Data",
-    "passage": "Passaggio",
-    "ruleDoc": "Piano svizzero delle vaccinazioni 2026 (UFSP), segnaposto DEMO",
-    "rulePassage": "Regola segnaposto, non ripresa dal documento ufficiale.",
-    "generalConditions": "Condizioni generali del cantone",
-    "note": "Nota",
-    "pharmaSuisse": "pharmaSuisse (11.11.2026)",
-    "open": "Apri la fonte",
+    "dose": "Dose n.",
+    "remove": "Rimuovi",
+    "empty": "Nessuna dose inserita.",
+    "photo": "Foto del libretto",
+    "photoAdd": "Scatta o scegli una foto",
+    "photoChange": "Cambia foto",
+    "photoHint": "La foto resta in questo browser. La lettura automatica non è ancora attiva in questa demo: inserisci le dosi che vedi.",
+    "photoAlt": "Foto del libretto vaccinale",
+    "zoom": "Ingrandisci la foto",
+    "close": "Chiudi",
+    "none": "Mai vaccinato",
+    "noneConfirmed": "Confermato: mai vaccinato",
+    "doseShort": "N."
+  },
+  "results": {
+    "title": "Risultato per tutti i vaccini",
+    "start": "Inserisci l’età per vedere il risultato.",
+    "needCanton": "Scegli il cantone della farmacia in alto per vedere cosa puoi somministrare qui.",
+    "hardStop": "Per questa persona serve una valutazione medica",
+    "showPatient": "Mostra al paziente",
+    "lastDose": "Ultima dose {{d}} · {{n}} registrate",
+    "next": "Prossima scadenza: {{d}}",
     "details": "Dettagli",
-    "select": "Scegli",
-    "na": "–",
-    "nextDate": "Prossima scadenza: {{d}}",
-    "sources": "Fonti",
-    "calc": "Calcolo"
+    "hideDetails": "Nascondi dettagli",
+    "here": "Possibile qui",
+    "notHere": "Serve il medico",
+    "cantonUnknown": "Cantone non scelto"
+  },
+  "group": {
+    "today": "Possibile oggi",
+    "doctor": "Serve il medico",
+    "missing": "Informazione mancante",
+    "done": "Niente da fare per ora"
+  },
+  "pv": {
+    "title": "La sua panoramica vaccinale",
+    "intro": "In base a quanto ci ha detto oggi. Il suo farmacista risponde volentieri alle sue domande.",
+    "language": "Lingua per la persona",
+    "today": "Raccomandato ora",
+    "todayText": "Possiamo somministrare questo vaccino qui oggi, se lo desidera. Decide lei.",
+    "doctor": "Da discutere con un medico",
+    "doctorText": "Nella sua situazione un medico dovrebbe decidere su questo vaccino. Non è una diagnosi, solo una precauzione.",
+    "missing": "Ci servono più informazioni",
+    "missingText": "Porti il suo libretto vaccinale o chieda al suo medico.",
+    "done": "Non necessario per ora",
+    "next": "Prossima scadenza: {{d}}",
+    "general": "Le descrizioni sono informazioni generali, non un consiglio medico.",
+    "print": "Stampa",
+    "close": "Indietro",
+    "privacy": "Nulla di questa conversazione viene salvato.",
+    "date": "Aggiornato al {{d}}"
   },
   "r": {
     "young": "Sotto i 16 anni: somministrazione in farmacia non prevista.",
@@ -107,7 +98,9 @@
     "z1": "Seconda dose raccomandata dal {{d1}}, al più tardi entro il {{d2}}.",
     "z2": "Ciclo di 2 dosi completato.",
     "p0": "Nessuna dose ricevuta: raccomandata una dose singola.",
-    "p1": "Già vaccinato: nulla da fare secondo le regole salvate."
+    "p1": "Già vaccinato: nulla da fare secondo le regole salvate.",
+    "noEntry": "Nessuna dose registrata: chiedere alla persona o controllare il libretto.",
+    "noSeasonEntry": "Nessuna dose registrata in questa stagione."
   },
   "c": {
     "ok": "Il cantone consente la vaccinazione in farmacia dai {{m}} anni (senza ricetta).",
@@ -128,18 +121,31 @@
     "due": "da fare",
     "notdue": "non ancora necessario"
   },
-  "patient": {
-    "general": "Informazione generale, non proveniente dalle regole salvate",
-    "show": "Mostra al paziente",
-    "close": "Chiudi",
-    "print": "Stampa",
-    "bring": "Porti il suo libretto vaccinale.",
-    "next": "Prossima scadenza secondo la regola salvata: {{d}}.",
-    "DUE": "Secondo le raccomandazioni in vigore, questo vaccino è previsto per lei ora. La farmacia può somministrarlo se consentito. Decide insieme al professionista.",
-    "NOT_DUE": "In base ai suoi dati, questo vaccino al momento non è previsto. Se qualcosa cambia, chieda di nuovo.",
-    "DOCTOR": "Nella sua situazione un medico dovrebbe valutare questa vaccinazione. Non è una diagnosi, solo una precauzione.",
-    "UNKNOWN": "Con le informazioni disponibili non è possibile dare una risposta sicura. Porti il suo libretto vaccinale o chieda a un medico.",
-    "heading": "Per il paziente: {{v}}"
+  "vaccine": {
+    "influenza": "Influenza",
+    "covid19": "COVID-19",
+    "tbe": "TBE (encefalite da zecche)",
+    "herpes_zoster": "Fuoco di Sant’Antonio (herpes zoster)",
+    "dtp_booster": "Difterite-tetano-pertosse (richiamo)",
+    "pneumococcal": "Pneumococco",
+    "meningococcal": "Meningococco",
+    "rsv": "VRS"
+  },
+  "label": {
+    "uptodate": "Aggiornato",
+    "booster": "Richiamo da fare",
+    "seasonal": "Dose stagionale da fare",
+    "catchup": "Recupero necessario",
+    "missing": "Informazione mancante",
+    "norule": "Nessuna regola verificata",
+    "notapp": "Non raccomandato",
+    "DOCTOR": "Serve il medico",
+    "needhist": "Verificare lo stato"
+  },
+  "perm": {
+    "allowed": "consentito",
+    "not_in_cantonal_list": "non nella lista cantonale",
+    "follow_up_doses_only": "solo dosi successive"
   },
   "explainer": {
     "influenza": "L’influenza è un’infezione virale delle vie respiratorie. Il vaccino viene offerto ogni anno e mira a prevenire le forme gravi.",
@@ -151,25 +157,28 @@
     "meningococcal": "I meningococchi sono batteri che possono causare meningite e setticemia. Il vaccino mira a proteggere da queste infezioni.",
     "rsv": "Il VRS è un virus delle vie respiratorie che può causare forme gravi nelle persone anziane. Il vaccino mira a prevenire le forme gravi."
   },
-  "booklet": {
-    "title": "Leggi il libretto",
-    "intro": "Carica una foto, poi controlla o correggi le voci qui sotto. La foto resta nel browser. La lettura automatica (modello locale) non è ancora attiva in questa demo.",
-    "photoAlt": "Libretto vaccinale caricato",
-    "found": "Vaccinazioni trovate",
-    "vaccine": "Vaccino",
-    "date": "Data",
-    "dose": "Dose n.",
-    "addRow": "Aggiungi riga",
-    "check": "Verifica lo stato",
-    "remove": "Rimuovi",
-    "notFound": "Non trovato nel libretto: informazione mancante.",
-    "upload": "Scegli una foto",
-    "noPhoto": "Nessuna foto scelta"
-  },
   "err": {
     "age": "Inserisci l’età (1–120).",
-    "canton": "Scegli il cantone.",
-    "date": "La data dell’ultima dose è successiva alla data di riferimento.",
-    "doses": "Inserisci il numero di dosi ricevute."
+    "date": "La data è successiva alla data di riferimento."
+  },
+  "card": {
+    "reasons": "Motivazione",
+    "coverage": "Copertura assicurativa (di base)",
+    "coverageText": "Non salvata: consultare il documento di riferimento sulle vaccinazioni coperte.",
+    "showCalc": "Mostra il calcolo",
+    "hideCalc": "Nascondi il calcolo",
+    "sources": "Fonti",
+    "source": "Fonte",
+    "cantonSource": "Fonte cantonale",
+    "document": "Documento",
+    "version": "Versione",
+    "date": "Data",
+    "passage": "Passaggio",
+    "ruleDoc": "Piano svizzero delle vaccinazioni 2026 (UFSP), segnaposto DEMO",
+    "rulePassage": "Regola segnaposto, non ripresa dal documento ufficiale.",
+    "generalConditions": "Condizioni generali del cantone",
+    "note": "Nota",
+    "pharmaSuisse": "pharmaSuisse (11.11.2026)",
+    "na": "–"
   }
 }

@@ -1,104 +1,148 @@
-import { useState } from 'react'
-import { BookOpenIcon, FlaskConicalIcon, LockIcon, StoreIcon, SyringeIcon, TriangleAlertIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { FlaskConicalIcon, LockIcon, TriangleAlertIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { BookletView, type BookletRow } from '@/components/BookletView'
-import { CounterView, type CounterState } from '@/components/CounterView'
+import { AppHeader } from '@/components/AppHeader'
+import { HistoryCard } from '@/components/HistoryCard'
+import { PatientCard } from '@/components/PatientCard'
+import { PatientView } from '@/components/PatientView'
+import { ResultsPanel } from '@/components/ResultsPanel'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { REFERENCE_DATE } from '@/demo/engine'
-import { languages } from '@/i18n'
+import { REFERENCE_DATE, assessAll, hardStops, type Vaccine } from '@/demo/engine'
 import { formatDate } from '@/lib/messages'
-import { EMPTY_PERSON, type PersonForm } from '@/lib/person'
+import { EMPTY_PATIENT, ageError, newEntryId, toPerson, validEntries, type PatientState } from '@/lib/patient'
 
 const RULES_VERSION = 'DEMO 0.3'
+const CANTON_KEY = 'vaccnav.pharmacyCanton'
+const UNDO_MS = 8000
 
-const EMPTY_COUNTER: CounterState = { vaccine: 'influenza', histUnknown: false, last: '', doses: '', view: 'empty', all: {} }
+// The pharmacy's canton is a device setting, not patient data, so it may be remembered.
+function loadCanton() {
+  try {
+    return localStorage.getItem(CANTON_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
 
 function App() {
   const { t, i18n } = useTranslation()
-  // Everything lives in memory only: nothing is persisted or sent anywhere.
-  const [person, setPerson] = useState<PersonForm>(EMPTY_PERSON)
-  const [counter, setCounter] = useState<CounterState>(EMPTY_COUNTER)
-  const [rows, setRows] = useState<BookletRow[]>([])
+  const [canton, setCanton] = useState(loadCanton)
+  // Patient data lives in memory only and is never persisted or sent.
+  const [patient, setPatient] = useState<PatientState>(EMPTY_PATIENT)
+  const [focusId, setFocusId] = useState<number | null>(null)
+  const [patientView, setPatientView] = useState(false)
+  const [patientLang, setPatientLang] = useState(i18n.language)
+  const [undo, setUndo] = useState<PatientState | null>(null)
+  const undoTimer = useRef<number | undefined>(undefined)
+
+  const update = (patch: Partial<PatientState>) => setPatient(p => ({ ...p, ...patch }))
+
+  function chooseCanton(c: string) {
+    setCanton(c)
+    try {
+      localStorage.setItem(CANTON_KEY, c)
+    } catch {
+      // Storage unavailable: the canton is simply asked again next time.
+    }
+  }
+
+  function newPatient() {
+    window.clearTimeout(undoTimer.current)
+    const previous = patient
+    setUndo(previous)
+    setPatient(EMPTY_PATIENT)
+    setPatientView(false)
+    document.getElementById('age')?.focus()
+    undoTimer.current = window.setTimeout(() => {
+      if (previous.photo) URL.revokeObjectURL(previous.photo.url)
+      setUndo(null)
+    }, UNDO_MS)
+  }
+
+  function undoNewPatient() {
+    window.clearTimeout(undoTimer.current)
+    if (undo) setPatient(undo)
+    setUndo(null)
+  }
+
+  useEffect(() => () => window.clearTimeout(undoTimer.current), [])
+
+  function addDose(v: Vaccine) {
+    const id = newEntryId()
+    update({ entries: [...patient.entries, { id, v, d: '', n: null }], none: patient.none.filter(x => x !== v) })
+    setFocusId(id)
+  }
+
+  function setNone(v: Vaccine, none: boolean) {
+    update({ none: none ? [...patient.none, v] : patient.none.filter(x => x !== v) })
+  }
 
   function loadExample() {
-    setPerson({ ...EMPTY_PERSON, age: '68', canton: 'ZH' })
-    setCounter({ ...EMPTY_COUNTER, vaccine: 'dtp_booster', last: '2014-05-10', doses: '3' })
-    setRows([
-      { id: 1, v: 'dtp_booster', d: '2014-05-10', n: 1 },
-      { id: 2, v: 'tbe', d: '2019-03-02', n: 3 },
-      { id: 3, v: 'influenza', d: '2025-10-20', n: 1 },
-    ])
+    update({
+      age: '68',
+      pregnant: false,
+      immunodeficient: false,
+      chronic: false,
+      noRecord: false,
+      none: [],
+      entries: [
+        { id: newEntryId(), v: 'dtp_booster', d: '2014-05-10', n: null },
+        { id: newEntryId(), v: 'tbe', d: '2019-03-02', n: 3 },
+        { id: newEntryId(), v: 'influenza', d: '2025-10-20', n: null },
+      ],
+    })
+    if (!canton) chooseCanton('ZH')
   }
+
+  const ready = ageError(patient.age) === null
+  const person = toPerson(patient, canton)
+  const results = ready ? assessAll(person, validEntries(patient.entries), patient.none, patient.noRecord) : []
+  const stops = ready ? hardStops(person, patient.noRecord) : []
 
   return (
     <div className="min-h-svh bg-background">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-card px-5 py-3">
-        <div className="flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground">
-            <SyringeIcon aria-hidden className="size-6" />
-          </span>
-          <h1 className="text-xl leading-tight font-bold">
-            {t('app.title')}
-            <small className="block text-sm font-normal text-muted-foreground">{t('app.sub')}</small>
-          </h1>
-        </div>
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          aria-label={t('app.language')}
-          value={i18n.language}
-          onValueChange={l => l && i18n.changeLanguage(l)}
-        >
-          {languages.map(l => (
-            <ToggleGroupItem
-              key={l}
-              value={l}
-              lang={l}
-              className="font-bold data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
-            >
-              {l.toUpperCase()}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </header>
+      <AppHeader canton={canton} onCanton={chooseCanton} onNewPatient={newPatient} canUndo={!!undo} onUndo={undoNewPatient} />
 
-      <div role="note" className="flex items-start gap-2 border-b bg-status-doc-bg px-5 py-2 text-sm text-status-doc">
-        <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-        <span>{t('app.demo')}</span>
-      </div>
-
-      <Tabs defaultValue="counter" className="mx-auto max-w-6xl px-5 py-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <TabsList className="h-11 p-1">
-            <TabsTrigger value="counter" className="px-4 text-base font-bold">
-              <StoreIcon aria-hidden />
-              {t('tabs.counter')}
-            </TabsTrigger>
-            <TabsTrigger value="booklet" className="px-4 text-base font-bold">
-              <BookOpenIcon aria-hidden />
-              {t('tabs.booklet')}
-            </TabsTrigger>
-          </TabsList>
-          <Button variant="ghost" className="ml-auto" onClick={loadExample}>
+      <div role="note" className="border-b bg-status-doc-bg text-sm text-status-doc">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1.5 sm:px-6">
+          <TriangleAlertIcon aria-hidden className="size-4 shrink-0" />
+          <span className="mr-auto">{t('app.demo')}</span>
+          <Button variant="ghost" size="sm" className="text-status-doc" onClick={loadExample}>
             <FlaskConicalIcon aria-hidden />
             {t('app.loadExample')}
           </Button>
         </div>
-        <TabsContent value="counter" className="mt-4">
-          <CounterView person={person} setPerson={setPerson} state={counter} setState={setCounter} />
-        </TabsContent>
-        <TabsContent value="booklet" className="mt-4">
-          <BookletView person={person} setPerson={setPerson} rows={rows} setRows={setRows} />
-        </TabsContent>
-      </Tabs>
+      </div>
 
-      <footer className="mx-auto flex max-w-6xl items-center gap-2 px-5 pb-7 text-sm text-muted-foreground">
+      <main className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+        <div className="space-y-5">
+          <PatientCard value={patient} onChange={update} />
+          <HistoryCard value={patient} onChange={update} focusId={focusId} />
+        </div>
+        <ResultsPanel
+          results={results}
+          stops={stops}
+          canton={canton}
+          ready={ready}
+          none={patient.none}
+          onAddDose={addDose}
+          onNone={setNone}
+          onShowPatient={() => {
+            setPatientLang(i18n.language)
+            setPatientView(true)
+          }}
+        />
+      </main>
+
+      <footer className="mx-auto flex max-w-7xl items-center gap-2 px-4 pb-7 text-sm text-muted-foreground sm:px-6">
         <LockIcon aria-hidden className="size-4 shrink-0" />
         {t('app.footer', { d: formatDate(REFERENCE_DATE, i18n.language), v: RULES_VERSION })}
       </footer>
+
+      {patientView && ready && (
+        <PatientView results={results} lang={patientLang} onLang={setPatientLang} onClose={() => setPatientView(false)} />
+      )}
     </div>
   )
 }

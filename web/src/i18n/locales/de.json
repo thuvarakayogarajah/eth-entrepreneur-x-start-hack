@@ -2,92 +2,83 @@
   "app": {
     "title": "Impf-Navigator",
     "sub": "Schalterassistent für Apotheken",
-    "demo": "DEMO: Platzhalter-Regeln, nicht verifiziert. Nur die Kantonstabelle stammt aus dem Data Pack. Die Impfregeln werden durch die geprüfte Regel-Engine ersetzt.",
-    "footer": "Keine Daten werden gespeichert, nichts verlässt das Gerät. Stichtag: {{d}}. Regelversion: {{v}}.",
-    "loadExample": "Beispiel laden",
-    "language": "Sprache"
-  },
-  "tabs": {
-    "counter": "Schalter",
-    "booklet": "Impfausweis"
-  },
-  "form": {
-    "situation": "Situation",
-    "age": "Alter",
-    "canton": "Kanton",
+    "demo": "DEMO: Platzhalter-Regeln, nicht verifiziert. Nur die Kantonstabelle stammt aus dem Data Pack.",
+    "footer": "Keine Patientendaten werden gespeichert oder gesendet. Stichtag: {{d}}. Regeln: {{v}}.",
+    "language": "Sprache",
+    "pharmacyCanton": "Apotheke in",
     "pickCanton": "Kanton wählen",
-    "vaccine": "Impfung",
-    "histUnknown": "Impfstatus unbekannt (kein Impfausweis)",
-    "last": "Letzte Dosis",
-    "doses": "Anzahl bisherige Dosen",
+    "newPatient": "Neue Person",
+    "cleared": "Angaben gelöscht.",
+    "undo": "Rückgängig",
+    "loadExample": "Beispiel laden"
+  },
+  "patient": {
+    "title": "Person",
+    "age": "Alter",
+    "years": "Jahre",
+    "checks": "Trifft etwas davon zu?",
     "pregnant": "Schwanger",
     "immuno": "Immunschwäche",
     "chronic": "Chronische Erkrankung",
-    "show": "Antwort anzeigen",
-    "checkAll": "Alle prüfen",
-    "risks": "Abklärungen"
+    "noRecord": "Kein Impfausweis"
   },
-  "vaccine": {
-    "influenza": "Grippe (Influenza)",
-    "covid19": "COVID-19",
-    "tbe": "FSME (Zeckenenzephalitis)",
-    "herpes_zoster": "Gürtelrose (Herpes zoster)",
-    "dtp_booster": "Diphtherie-Tetanus-Pertussis (Auffrischung)",
-    "pneumococcal": "Pneumokokken",
-    "meningococcal": "Meningokokken",
-    "rsv": "RSV"
-  },
-  "status": {
-    "DUE": "Fällig",
-    "NOT_DUE": "Nicht fällig",
-    "DOCTOR": "Arzt nötig",
-    "UNKNOWN": "Weiss ich nicht"
-  },
-  "label": {
-    "uptodate": "Aktuell",
-    "booster": "Auffrischung fällig",
-    "seasonal": "Saisondosis fällig",
-    "catchup": "Nachholimpfung nötig",
-    "missing": "Information fehlt",
-    "norule": "Keine geprüfte Regel",
-    "notapp": "Nicht empfohlen",
-    "DOCTOR": "Arzt nötig",
-    "needhist": "Impfstatus prüfen"
-  },
-  "perm": {
-    "allowed": "erlaubt",
-    "not_in_cantonal_list": "nicht auf der kantonalen Liste",
-    "follow_up_doses_only": "nur Folgedosen"
-  },
-  "card": {
-    "empty": "Angaben links eingeben und Antwort anzeigen.",
-    "status": "Status",
-    "pharmacy": "Abgabe in dieser Apotheke",
-    "allowed": "Erlaubt",
-    "doctor": "Arzt nötig",
-    "coverage": "Kostenübernahme (Grundversicherung)",
-    "coverageText": "Nicht hinterlegt: Referenzdokument zu versicherten Impfungen prüfen.",
-    "reasons": "Begründung",
-    "showCalc": "Berechnung zeigen",
-    "hideCalc": "Berechnung ausblenden",
-    "source": "Quelle",
-    "cantonSource": "Kantonale Quelle",
-    "document": "Dokument",
-    "version": "Version",
+  "history": {
+    "title": "Impfgeschichte",
+    "hint": "Eine Zeile pro dokumentierte Dosis, von Hand oder vom Foto des Impfausweises.",
+    "add": "Dosis hinzufügen",
+    "vaccine": "Impfung",
     "date": "Datum",
-    "passage": "Passage",
-    "ruleDoc": "Schweizerischer Impfplan 2026 (BAG), DEMO-Platzhalter",
-    "rulePassage": "Platzhalterregel, nicht aus dem offiziellen Dokument übernommen.",
-    "generalConditions": "Allgemeine Bedingungen im Kanton",
-    "note": "Hinweis",
-    "pharmaSuisse": "pharmaSuisse (11.11.2026)",
-    "open": "Quelle öffnen",
+    "dose": "Dosis Nr.",
+    "remove": "Entfernen",
+    "empty": "Noch keine Dosen erfasst.",
+    "photo": "Foto des Impfausweises",
+    "photoAdd": "Foto aufnehmen oder wählen",
+    "photoChange": "Anderes Foto",
+    "photoHint": "Das Foto bleibt in diesem Browser. Automatisches Lesen ist in dieser Demo noch nicht aktiv: Dosen vom Foto abtippen.",
+    "photoAlt": "Foto des Impfausweises",
+    "zoom": "Foto vergrössern",
+    "close": "Schliessen",
+    "none": "Nie geimpft",
+    "noneConfirmed": "Bestätigt: nie geimpft",
+    "doseShort": "Nr."
+  },
+  "results": {
+    "title": "Ergebnis für alle Impfungen",
+    "start": "Alter eingeben, um das Ergebnis zu sehen.",
+    "needCanton": "Kanton der Apotheke oben wählen, um zu sehen, was Sie hier impfen dürfen.",
+    "hardStop": "Für diese Person ist eine ärztliche Abklärung nötig",
+    "showPatient": "Dem Patienten zeigen",
+    "lastDose": "Letzte Dosis {{d}} · {{n}} erfasst",
+    "next": "Nächster Termin: {{d}}",
     "details": "Details",
-    "select": "Wählen",
-    "na": "–",
-    "nextDate": "Nächster Termin: {{d}}",
-    "sources": "Quellen",
-    "calc": "Berechnung"
+    "hideDetails": "Details ausblenden",
+    "here": "Hier möglich",
+    "notHere": "Arzt nötig",
+    "cantonUnknown": "Kanton nicht gewählt"
+  },
+  "group": {
+    "today": "Heute möglich",
+    "doctor": "Arzt nötig",
+    "missing": "Information fehlt",
+    "done": "Aktuell nichts zu tun"
+  },
+  "pv": {
+    "title": "Ihre Impfübersicht",
+    "intro": "Aufgrund Ihrer heutigen Angaben. Ihre Apothekerin oder Ihr Apotheker beantwortet gerne Ihre Fragen.",
+    "language": "Sprache für die Person",
+    "today": "Jetzt empfohlen",
+    "todayText": "Wir können diese Impfung heute hier geben, wenn Sie möchten. Sie entscheiden.",
+    "doctor": "Bitte mit einer Ärztin oder einem Arzt besprechen",
+    "doctorText": "Für Ihre Situation sollte eine Ärztin oder ein Arzt über diese Impfung entscheiden. Das ist keine Diagnose, nur eine Vorsichtsmassnahme.",
+    "missing": "Wir brauchen mehr Angaben",
+    "missingText": "Bitte bringen Sie Ihren Impfausweis mit oder fragen Sie Ihre Ärztin oder Ihren Arzt.",
+    "done": "Im Moment nicht nötig",
+    "next": "Nächster Termin: {{d}}",
+    "general": "Die Beschreibungen sind allgemeine Informationen, keine ärztliche Beratung.",
+    "print": "Drucken",
+    "close": "Zurück",
+    "privacy": "Nichts aus diesem Gespräch wird gespeichert.",
+    "date": "Stand: {{d}}"
   },
   "r": {
     "young": "Unter 16 Jahren: Abgabe in der Apotheke nicht vorgesehen.",
@@ -107,7 +98,9 @@
     "z1": "Zweite Dosis empfohlen frühestens {{d1}}, spätestens {{d2}}.",
     "z2": "Serie mit 2 Dosen abgeschlossen.",
     "p0": "Noch keine Dosis erhalten: einmalige Dosis empfohlen.",
-    "p1": "Bereits geimpft: nach hinterlegten Regeln nichts fällig."
+    "p1": "Bereits geimpft: nach hinterlegten Regeln nichts fällig.",
+    "noEntry": "Keine Dosis erfasst: Person fragen oder Impfausweis prüfen.",
+    "noSeasonEntry": "Keine Dosis in dieser Saison erfasst."
   },
   "c": {
     "ok": "Kanton erlaubt Apotheken-Impfung ab {{m}} Jahren (ohne Rezept).",
@@ -128,18 +121,31 @@
     "due": "fällig",
     "notdue": "noch nicht fällig"
   },
-  "patient": {
-    "general": "Allgemeine Information, nicht aus den hinterlegten Regeln",
-    "show": "Dem Patienten zeigen",
-    "close": "Schliessen",
-    "print": "Drucken",
-    "bring": "Bitte Impfausweis mitbringen.",
-    "next": "Nächster Termin laut hinterlegter Regel: {{d}}.",
-    "DUE": "Nach den gültigen Empfehlungen ist bei Ihnen diese Impfung jetzt vorgesehen. Die Apotheke kann sie, wenn erlaubt, durchführen. Die Entscheidung treffen Sie gemeinsam mit der Fachperson.",
-    "NOT_DUE": "Nach Ihren Angaben ist diese Impfung im Moment nicht vorgesehen. Falls sich etwas ändert, fragen Sie erneut.",
-    "DOCTOR": "Für Ihre Situation sollte eine Ärztin oder ein Arzt die Impfung beurteilen. Das ist keine Diagnose, nur eine Vorsichtsmassnahme.",
-    "UNKNOWN": "Mit den vorhandenen Angaben kann keine sichere Aussage gemacht werden. Bitte bringen Sie Ihren Impfausweis mit oder fragen Sie eine Ärztin oder einen Arzt.",
-    "heading": "Für die Patientin / den Patienten: {{v}}"
+  "vaccine": {
+    "influenza": "Grippe (Influenza)",
+    "covid19": "COVID-19",
+    "tbe": "FSME (Zeckenenzephalitis)",
+    "herpes_zoster": "Gürtelrose (Herpes zoster)",
+    "dtp_booster": "Diphtherie-Tetanus-Pertussis (Auffrischung)",
+    "pneumococcal": "Pneumokokken",
+    "meningococcal": "Meningokokken",
+    "rsv": "RSV"
+  },
+  "label": {
+    "uptodate": "Aktuell",
+    "booster": "Auffrischung fällig",
+    "seasonal": "Saisondosis fällig",
+    "catchup": "Nachholimpfung nötig",
+    "missing": "Information fehlt",
+    "norule": "Keine geprüfte Regel",
+    "notapp": "Nicht empfohlen",
+    "DOCTOR": "Arzt nötig",
+    "needhist": "Impfstatus prüfen"
+  },
+  "perm": {
+    "allowed": "erlaubt",
+    "not_in_cantonal_list": "nicht auf der kantonalen Liste",
+    "follow_up_doses_only": "nur Folgedosen"
   },
   "explainer": {
     "influenza": "Die Grippe ist eine Virusinfektion der Atemwege. Die Impfung wird jährlich angeboten und soll vor schweren Verläufen schützen.",
@@ -151,25 +157,28 @@
     "meningococcal": "Meningokokken sind Bakterien, die Hirnhautentzündung und Blutvergiftung auslösen können. Die Impfung soll vor diesen Infektionen schützen.",
     "rsv": "RSV ist ein Virus der Atemwege, das bei älteren Menschen schwer verlaufen kann. Die Impfung soll vor schweren Verläufen schützen."
   },
-  "booklet": {
-    "title": "Impfausweis lesen",
-    "intro": "Foto hochladen und die Einträge unten prüfen oder korrigieren. Das Foto bleibt im Browser. Automatisches Lesen (lokales Modell) ist in dieser Demo noch nicht aktiv.",
-    "photoAlt": "Hochgeladener Impfausweis",
-    "found": "Gefundene Impfungen",
-    "vaccine": "Impfung",
-    "date": "Datum",
-    "dose": "Dosis Nr.",
-    "addRow": "Zeile hinzufügen",
-    "check": "Status prüfen",
-    "remove": "Entfernen",
-    "notFound": "Nicht im Ausweis gefunden: Information fehlt.",
-    "upload": "Foto wählen",
-    "noPhoto": "Kein Foto gewählt"
-  },
   "err": {
     "age": "Bitte Alter (1–120) eingeben.",
-    "canton": "Bitte Kanton wählen.",
-    "date": "Datum der letzten Dosis liegt nach dem Stichtag.",
-    "doses": "Bitte Anzahl bisheriger Dosen eingeben."
+    "date": "Datum liegt nach dem Stichtag."
+  },
+  "card": {
+    "reasons": "Begründung",
+    "coverage": "Kostenübernahme (Grundversicherung)",
+    "coverageText": "Nicht hinterlegt: Referenzdokument zu versicherten Impfungen prüfen.",
+    "showCalc": "Berechnung zeigen",
+    "hideCalc": "Berechnung ausblenden",
+    "sources": "Quellen",
+    "source": "Quelle",
+    "cantonSource": "Kantonale Quelle",
+    "document": "Dokument",
+    "version": "Version",
+    "date": "Datum",
+    "passage": "Passage",
+    "ruleDoc": "Schweizerischer Impfplan 2026 (BAG), DEMO-Platzhalter",
+    "rulePassage": "Platzhalterregel, nicht aus dem offiziellen Dokument übernommen.",
+    "generalConditions": "Allgemeine Bedingungen im Kanton",
+    "note": "Hinweis",
+    "pharmaSuisse": "pharmaSuisse (11.11.2026)",
+    "na": "–"
   }
 }

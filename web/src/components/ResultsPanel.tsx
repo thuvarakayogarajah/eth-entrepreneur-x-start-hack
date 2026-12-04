@@ -1,0 +1,132 @@
+import { useState } from 'react'
+import {
+  CalendarClockIcon,
+  CircleCheckIcon,
+  CircleHelpIcon,
+  MapPinIcon,
+  OctagonAlertIcon,
+  PresentationIcon,
+  StethoscopeIcon,
+  UserRoundIcon,
+  type LucideIcon,
+} from 'lucide-react'
+
+import { VaccineRow } from '@/components/VaccineRow'
+import { Button } from '@/components/ui/button'
+import { GROUP_ORDER, type Assessment, type Group, type Msg, type Vaccine } from '@/demo/engine'
+import { useMessages } from '@/lib/messages'
+import { cn } from '@/lib/utils'
+
+const GROUP_STYLE: Record<Group, { Icon: LucideIcon; tone: string }> = {
+  today: { Icon: CalendarClockIcon, tone: 'bg-status-due-bg text-status-due' },
+  doctor: { Icon: StethoscopeIcon, tone: 'bg-status-doc-bg text-status-doc' },
+  missing: { Icon: CircleHelpIcon, tone: 'bg-status-unk-bg text-status-unk' },
+  done: { Icon: CircleCheckIcon, tone: 'bg-status-ok-bg text-status-ok' },
+}
+
+export function ResultsPanel({ results, stops, canton, ready, none, onAddDose, onNone, onShowPatient }: {
+  results: Assessment[]
+  stops: Msg[]
+  canton: string
+  ready: boolean
+  none: Vaccine[]
+  onAddDose: (v: Vaccine) => void
+  onNone: (v: Vaccine, none: boolean) => void
+  onShowPatient: () => void
+}) {
+  const { t, msg } = useMessages()
+  const [open, setOpen] = useState<Vaccine | null>(null)
+
+  if (!ready) {
+    return (
+      <div className="flex min-h-80 flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-8 text-center text-muted-foreground">
+        <UserRoundIcon aria-hidden className="size-12" />
+        <p className="max-w-sm text-lg">{t('results.start')}</p>
+      </div>
+    )
+  }
+
+  const groups = GROUP_ORDER.map(g => ({ g, items: results.filter(r => r.group === g) })).filter(x => x.items.length)
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="mr-auto text-xl font-bold">{t('results.title')}</h2>
+        <Button size="lg" onClick={onShowPatient}>
+          <PresentationIcon aria-hidden />
+          {t('results.showPatient')}
+        </Button>
+      </div>
+
+      {/* Summary: what to do, at a glance. Each chip jumps to its group. */}
+      <nav aria-label={t('results.title')} className="flex flex-wrap gap-2">
+        {GROUP_ORDER.map(g => {
+          const n = results.filter(r => r.group === g).length
+          const { Icon, tone } = GROUP_STYLE[g]
+          return (
+            <a
+              key={g}
+              href={`#group-${g}`}
+              aria-disabled={n === 0}
+              className={cn(
+                'flex items-center gap-2 rounded-lg px-3 py-2 font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                n ? tone : 'pointer-events-none bg-muted text-muted-foreground',
+              )}
+            >
+              <Icon aria-hidden className="size-5" />
+              <span className="text-2xl leading-none">{n}</span>
+              <span className="text-sm">{t(`group.${g}`)}</span>
+            </a>
+          )
+        })}
+      </nav>
+
+      {!canton && (
+        <p role="status" className="flex items-start gap-2 rounded-lg border-2 border-status-unk bg-status-unk-bg p-3 font-bold text-status-unk">
+          <MapPinIcon aria-hidden className="mt-0.5 size-5 shrink-0" />
+          {t('results.needCanton')}
+        </p>
+      )}
+
+      {stops.length > 0 && (
+        <div role="alert" className="rounded-xl border-l-8 border-status-doc bg-status-doc-bg p-4 text-status-doc">
+          <p className="flex items-center gap-2 text-lg font-bold">
+            <OctagonAlertIcon aria-hidden className="size-6 shrink-0" />
+            {t('results.hardStop')}
+          </p>
+          <ul className="mt-1 list-disc pl-12">
+            {stops.map((m, i) => (
+              <li key={i}>{msg(m)}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {groups.map(({ g, items }) => {
+        const { Icon } = GROUP_STYLE[g]
+        return (
+          <section key={g} id={`group-${g}`} aria-labelledby={`group-${g}-title`} className="scroll-mt-4">
+            <h3 id={`group-${g}-title`} className="mb-2 flex items-center gap-2 font-bold text-muted-foreground">
+              <Icon aria-hidden className="size-5" />
+              {t(`group.${g}`)} · {items.length}
+            </h3>
+            <ul className="space-y-2">
+              {items.map(a => (
+                <VaccineRow
+                  key={a.v}
+                  a={a}
+                  canton={canton}
+                  open={open === a.v}
+                  onToggle={() => setOpen(open === a.v ? null : a.v)}
+                  onAddDose={() => onAddDose(a.v)}
+                  noneConfirmed={none.includes(a.v)}
+                  onNone={n => onNone(a.v, n)}
+                />
+              ))}
+            </ul>
+          </section>
+        )
+      })}
+    </div>
+  )
+}

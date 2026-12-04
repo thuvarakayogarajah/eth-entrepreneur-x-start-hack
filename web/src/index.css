@@ -141,8 +141,8 @@
 }
 /* Status colours (counter card, booklet table). */
 :root {
-    --status-due: oklch(0.5 0.17 27);
-    --status-due-bg: oklch(0.95 0.03 27);
+    --status-due: oklch(0.47 0.16 262);
+    --status-due-bg: oklch(0.95 0.03 262);
     --status-ok: oklch(0.5 0.12 155);
     --status-ok-bg: oklch(0.95 0.04 155);
     --status-doc: oklch(0.5 0.11 70);
@@ -151,8 +151,8 @@
     --status-unk-bg: oklch(0.94 0.015 255);
 }
 .dark {
-    --status-due: oklch(0.8 0.1 27);
-    --status-due-bg: oklch(0.3 0.06 27);
+    --status-due: oklch(0.82 0.09 262);
+    --status-due-bg: oklch(0.3 0.07 262);
     --status-ok: oklch(0.82 0.11 155);
     --status-ok-bg: oklch(0.3 0.05 155);
     --status-doc: oklch(0.85 0.12 85);

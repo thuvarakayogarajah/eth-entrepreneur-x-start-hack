@@ -265,10 +265,82 @@ export const LABEL_TONE: Record<BookletLabel, Status> = {
   DOCTOR: 'DOCTOR',
 }
 
-export type Validation = 'err.age' | 'err.canton' | 'err.date' | null
-export function validate(p: Person, last?: string): Validation {
-  if (p.age === null || Number.isNaN(p.age) || p.age < 1 || p.age > 120) return 'err.age'
-  if (!p.canton) return 'err.canton'
-  if (last && last > REFERENCE_DATE) return 'err.date'
-  return null
+// ---------------------------------------------------------------- whole-person assessment
+
+/** One documented dose from the booklet or entered by hand. */
+export type HistoryEntry = { id: number; v: Vaccine; d: string; n: number | null }
+
+export type Group = 'today' | 'doctor' | 'missing' | 'done'
+
+export type Assessment = {
+  v: Vaccine
+  label: BookletLabel
+  group: Group
+  reasons: Msg[]
+  calc: Msg[]
+  next?: string
+  pharmacy: PharmacyDecision
+  /** Is the vaccine something to act on now (due, booster, catch-up)? */
+  actionable: boolean
+  doses: number
+  last?: string
+}
+
+export const GROUP_ORDER: Group[] = ['today', 'doctor', 'missing', 'done']
+
+/**
+ * Assess all vaccines for one person from the shared history list.
+ * A vaccine without any entry counts as "information missing" (never guessed), unless the answer does not depend
+ * on the history or the pharmacist confirmed that it was never given (`none`).
+ */
+export function assessAll(
+  p: Person,
+  entries: HistoryEntry[],
+  none: readonly Vaccine[],
+  noRecord: boolean,
+  today = REFERENCE_DATE,
+): Assessment[] {
+  return VACCINES.map((v): Assessment => {
+    const rows = entries.filter(e => e.v === v && e.d).sort((a, b) => (a.d < b.d ? 1 : -1))
+    const doses = rows.length ? Math.max(rows.length, ...rows.map(r => r.n ?? 1)) : 0
+    const last = rows[0]?.d
+    const history: History = { unknown: noRecord, last: last ?? '', doses }
+    const result = evaluate(v, p, history, today)
+    const ph = pharmacy(v, p, history)
+    let label = bookletLabel(v, result)
+    let reasons = result.reasons
+
+    if (!rows.length && !noRecord && !none.includes(v)) {
+      const independent = ['r.nogrp', 'r.norule', 'r.young', 'r.preg', 'r.imm'].includes(reasons[0]?.key ?? '')
+      if (!independent) {
+        if (v === 'influenza' || v === 'covid19') {
+          reasons = [...reasons, { key: 'r.noSeasonEntry' }]
+        } else {
+          label = 'missing'
+          reasons = [{ key: 'r.noEntry' }]
+        }
+      }
+    }
+
+    const actionable = label === 'booster' || label === 'seasonal' || label === 'catchup'
+    const group: Group =
+      label === 'DOCTOR' || result.status === 'DOCTOR' || (actionable && ph.ok === false)
+        ? 'doctor'
+        : actionable
+          ? 'today'
+          : label === 'missing' || label === 'norule'
+            ? 'missing'
+            : 'done'
+    return { v, label, group, reasons, calc: result.calc, next: result.next, pharmacy: ph, actionable, doses, last }
+  })
+}
+
+/** Hard stops that apply to every vaccine, shown as one banner. */
+export function hardStops(p: Person, noRecord: boolean): Msg[] {
+  const out: Msg[] = []
+  if ((p.age ?? 0) < 16) out.push({ key: 'r.young' })
+  if (noRecord) out.push({ key: 'r.hist' })
+  if (p.pregnant) out.push({ key: 'r.preg' })
+  if (p.immunodeficient) out.push({ key: 'r.imm' })
+  return out
 }

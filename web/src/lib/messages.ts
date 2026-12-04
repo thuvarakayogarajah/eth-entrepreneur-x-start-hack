@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import type { Evaluation, Msg, PharmacyDecision } from '@/demo/engine'
+import type { Msg } from '@/demo/engine'
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -13,28 +13,21 @@ export function formatDate(iso: string, lang: string) {
   })
 }
 
-/** Translate engine messages: ISO dates are formatted for the current language, `k.*` values are translated. */
-export function useMessages() {
-  const { t, i18n } = useTranslation()
-  const lang = i18n.language
+/**
+ * Translate engine messages: ISO dates are formatted for the language, `k.*` values are translated.
+ * Pass `lng` to render in a fixed language (patient view), independent of the pharmacist's UI language.
+ */
+export function useMessages(lng?: string) {
+  const { t: uiT, i18n } = useTranslation()
+  const lang = lng ?? i18n.language
+  const t = lng ? i18n.getFixedT(lng) : uiT
   const msg = (m: Msg) => {
     const params: Record<string, string | number> = {}
     for (const [k, v] of Object.entries(m.params ?? {})) {
-      params[k] = typeof v === 'string' && ISO_DATE.test(v) ? formatDate(v, lang) : typeof v === 'string' && v.startsWith('k.') ? t(v) : v
+      params[k] =
+        typeof v === 'string' && ISO_DATE.test(v) ? formatDate(v, lang) : typeof v === 'string' && v.startsWith('k.') ? t(v) : v
     }
     return t(m.key, params)
   }
   return { t, lang, msg, date: (iso: string) => formatDate(iso, lang) }
-}
-
-/** Text for the "given in this pharmacy" column. */
-export function pharmacyText(
-  t: (k: string) => string,
-  r: Evaluation,
-  c: PharmacyDecision,
-): string {
-  if (r.status === 'DOCTOR') return t('card.doctor')
-  if (r.status === 'UNKNOWN') return t('status.UNKNOWN')
-  if (r.status !== 'DUE') return t('card.na')
-  return c.ok === true ? t('card.allowed') : c.ok === false ? t('card.doctor') : t('status.UNKNOWN')
 }
