@@ -5,7 +5,8 @@ web/dist/
 web/dev-dist/
 artifacts/
 tests/
-data/booklets/
+data/pack/03_Vaccination_booklets/
+data/pack/05_GSK_PRESENTATION.pptx
 .git/
 .vs/
 .idea/

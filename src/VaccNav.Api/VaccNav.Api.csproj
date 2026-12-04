@@ -42,9 +42,10 @@
     <ProjectReference Include="..\VaccNav.Booklet\VaccNav.Booklet.csproj" />
   </ItemGroup>
 
-  <!-- Rules, canton table and source metadata ship with the app (bundled into the single exe on publish). -->
+  <!-- Rules, canton table, source metadata, document texts and the official PDFs ship with the app (bundled into the single exe on publish).
+       Not shipped: booklet photos, the pack's spreadsheets/slides (converted into data/*.json). -->
   <ItemGroup>
-    <Content Include="..\..\data\**\*" Exclude="..\..\data\booklets\**;..\..\data\**\.gitkeep" LinkBase="data" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\data\**\*" Exclude="..\..\data\pack\*.*;..\..\data\pack\03_Vaccination_booklets\**;..\..\data\README.md;..\..\data\**\.gitkeep" LinkBase="data" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Ship the built frontend (web/dist, run `npm run build` first) as wwwroot inside the published exe. -->
