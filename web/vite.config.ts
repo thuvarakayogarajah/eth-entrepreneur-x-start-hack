@@ -1,0 +1,41 @@
+import path from 'node:path'
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+import { VitePWA } from 'vite-plugin-pwa'
+
+// Backend: ASP.NET Core on localhost (src/VaccNav.Api). Everything stays on this machine.
+const apiTarget = 'http://localhost:5163'
+
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      manifest: {
+        name: 'Vaccination Navigator',
+        short_name: 'VaccNav',
+        start_url: '/',
+        display: 'standalone',
+        icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml' }],
+      },
+      workbox: {
+        // Never cache API responses: they may contain patient data.
+        navigateFallbackDenylist: [/^\/api\//],
+      },
+    }),
+  ],
+  resolve: {
+    alias: { '@': path.resolve(__dirname, './src') },
+  },
+  server: {
+    port: 5173,
+    strictPort: true,
+    host: 'localhost',
+    proxy: { '/api': apiTarget },
+  },
+  build: {
+    outDir: 'dist',
+  },
+})

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VaccNav.Api/VaccNav.Api.csproj" />
+    <Project Path="src/VaccNav.Booklet/VaccNav.Booklet.csproj" />
+    <Project Path="src/VaccNav.Engine/VaccNav.Engine.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VaccNav.Engine.Tests/VaccNav.Engine.Tests.csproj" />
+  </Folder>
+</Solution>

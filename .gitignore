@@ -1,0 +1,23 @@
+# .NET
+bin/
+obj/
+artifacts/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# Frontend
+web/node_modules/
+web/dist/
+web/dev-dist/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Privacy: never commit real patient photos or exports
+*.local
+uploads/

@@ -1,0 +1,30 @@
+# Privacy: ports are bound to 127.0.0.1 only, so nothing is reachable from the network.
+services:
+  app:
+    build: .
+    image: vaccnav:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:80:5163"   # http://localhost
+      - "127.0.0.1:5163:5163" # http://localhost:5163 (same port as dev)
+    environment:
+      # Default: Ollama running natively on the host (uses the Mac GPU; Ollama in Docker on macOS is CPU-only).
+      Ollama__BaseUrl: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  # Optional: Ollama in a container (Linux/Windows with GPU, or CPU-only fallback).
+  # Start with: OLLAMA_BASE_URL=http://ollama:11434 docker compose --profile ollama up
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:latest
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+
+volumes:
+  ollama-models:

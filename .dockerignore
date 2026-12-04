@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+**/node_modules/
+web/dist/
+web/dev-dist/
+artifacts/
+tests/
+data/booklets/
+.git/
+.vs/
+.idea/
+.vscode/
+**/.DS_Store
+**/*.user
