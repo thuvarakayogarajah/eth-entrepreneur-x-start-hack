@@ -21,3 +21,6 @@ web/dev-dist/
 # Privacy: never commit real patient photos or exports
 *.local
 uploads/
+
+# Python caches (skills)
+__pycache__/
