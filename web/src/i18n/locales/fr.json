@@ -1,5 +1,171 @@
 {
   "app": {
-    "title": "Navigateur de vaccination"
+    "title": "Navigateur vaccinal",
+    "sub": "Assistant de comptoir pour pharmacies",
+    "demo": "DÉMO : règles fictives, non vérifiées. Seul le tableau cantonal provient du Data Pack. Les règles vaccinales seront remplacées par le moteur de règles vérifié.",
+    "footer": "Aucune donnée n’est enregistrée, rien ne quitte l’appareil. Date de référence : {{d}}. Version des règles : {{v}}.",
+    "loadExample": "Charger un exemple",
+    "language": "Langue"
+  },
+  "tabs": {
+    "counter": "Comptoir",
+    "booklet": "Carnet de vaccination"
+  },
+  "form": {
+    "situation": "Situation",
+    "age": "Âge",
+    "canton": "Canton",
+    "pickCanton": "Choisir le canton",
+    "vaccine": "Vaccin",
+    "histUnknown": "Statut vaccinal inconnu (pas de carnet)",
+    "last": "Dernière dose",
+    "doses": "Nombre de doses reçues",
+    "pregnant": "Enceinte",
+    "immuno": "Immunodéficience",
+    "chronic": "Maladie chronique",
+    "show": "Afficher la réponse",
+    "checkAll": "Tout vérifier"
+  },
+  "vaccine": {
+    "influenza": "Grippe (influenza)",
+    "covid19": "COVID-19",
+    "tbe": "FSME (encéphalite à tiques)",
+    "herpes_zoster": "Zona (herpès zoster)",
+    "dtp_booster": "Diphtérie-tétanos-coqueluche (rappel)",
+    "pneumococcal": "Pneumocoques",
+    "meningococcal": "Méningocoques",
+    "rsv": "VRS"
+  },
+  "status": {
+    "DUE": "À faire",
+    "NOT_DUE": "Pas nécessaire",
+    "DOCTOR": "Médecin requis",
+    "UNKNOWN": "Je ne sais pas"
+  },
+  "label": {
+    "uptodate": "À jour",
+    "booster": "Rappel à faire",
+    "seasonal": "Dose saisonnière à faire",
+    "catchup": "Rattrapage nécessaire",
+    "missing": "Information manquante",
+    "norule": "Aucune règle vérifiée",
+    "notapp": "Non recommandé",
+    "DOCTOR": "Médecin requis",
+    "needhist": "Vérifier le statut"
+  },
+  "perm": {
+    "allowed": "autorisé",
+    "not_in_cantonal_list": "pas sur la liste cantonale",
+    "follow_up_doses_only": "doses de suivi uniquement"
+  },
+  "card": {
+    "empty": "Saisissez les informations à gauche, puis affichez la réponse.",
+    "status": "Statut",
+    "pharmacy": "Administration en pharmacie",
+    "allowed": "Autorisée",
+    "doctor": "Médecin requis",
+    "coverage": "Prise en charge (assurance de base)",
+    "coverageText": "Non enregistrée : consulter le document de référence sur les vaccinations prises en charge.",
+    "reasons": "Justification",
+    "showCalc": "Afficher le calcul",
+    "hideCalc": "Masquer le calcul",
+    "source": "Source",
+    "cantonSource": "Source cantonale",
+    "document": "Document",
+    "version": "Version",
+    "date": "Date",
+    "passage": "Passage",
+    "ruleDoc": "Plan de vaccination suisse 2026 (OFSP), substitut DÉMO",
+    "rulePassage": "Règle fictive, non reprise du document officiel.",
+    "generalConditions": "Conditions générales du canton",
+    "note": "Remarque",
+    "pharmaSuisse": "pharmaSuisse (11.11.2026)",
+    "open": "Ouvrir la source",
+    "details": "Détails",
+    "select": "Choisir",
+    "na": "–"
+  },
+  "r": {
+    "young": "Moins de 16 ans : administration en pharmacie non prévue.",
+    "hist": "Statut vaccinal inconnu : évaluation médicale nécessaire.",
+    "preg": "Grossesse : évaluation médicale nécessaire.",
+    "imm": "Immunodéficience : évaluation médicale nécessaire.",
+    "norule": "Aucune règle vérifiée enregistrée : consulter le plan de vaccination (OFSP).",
+    "nodate": "Date de la dernière dose manquante : statut inconnu.",
+    "td": "Intervalle de {{n}} ans après la dernière dose, échéance le {{d}}.",
+    "fnone": "Aucune dose : la primovaccination doit être planifiée par un médecin.",
+    "fcatch": "Primovaccination incomplète ({{n}} dose(s) sur 3).",
+    "fb": "Rappel 10 ans après la dernière dose, échéance le {{d}}.",
+    "grp": "Groupe recommandé (âge ou maladie chronique).",
+    "nogrp": "Pas de recommandation pour cette personne selon les règles enregistrées.",
+    "season": "Dose déjà reçue cette saison ({{d}}).",
+    "z0": "Aucune dose : 2 doses recommandées.",
+    "z1": "Deuxième dose recommandée au plus tôt le {{d1}}, au plus tard le {{d2}}.",
+    "z2": "Série de 2 doses terminée.",
+    "p0": "Aucune dose reçue : une dose unique est recommandée.",
+    "p1": "Déjà vacciné : rien à faire selon les règles enregistrées."
+  },
+  "c": {
+    "ok": "Le canton autorise la vaccination en pharmacie dès {{m}} ans (sans ordonnance).",
+    "min": "Âge minimal dans le canton : {{m}} ans.",
+    "unk": "Aucune règle cantonale enregistrée : vérifier la source cantonale.",
+    "notList": "Pas sur la liste cantonale : médecin requis.",
+    "followUpOk": "Le canton n’autorise que les doses de suivi : autorisé, car une première dose a déjà été administrée.",
+    "followUpFirst": "Le canton n’autorise que les doses de suivi : la première dose doit être administrée par un médecin.",
+    "differs": "Les sources diffèrent : le texte cantonal prévaut sur pharmaSuisse."
+  },
+  "k": {
+    "age": "Âge aujourd’hui : {{a}} ans",
+    "interval": "Intervalle : {{n}} ans (dès 65 ans : 10, sinon 20)",
+    "intervalTbe": "Intervalle : 10 ans après la dernière dose (3 doses terminées)",
+    "add": "Dernière dose {{l}} + {{n}} ans = {{d}}",
+    "zoster": "Dose 1 {{l}} : au plus tôt {{d1}} (+2 mois), au plus tard {{d2}} (+6 mois)",
+    "today": "Aujourd’hui {{t}} : {{r}}",
+    "due": "à faire",
+    "notdue": "pas encore nécessaire"
+  },
+  "patient": {
+    "general": "Information générale, ne provenant pas des règles enregistrées",
+    "show": "Montrer au patient",
+    "close": "Fermer",
+    "print": "Imprimer",
+    "bring": "Veuillez apporter votre carnet de vaccination.",
+    "next": "Prochaine échéance selon la règle enregistrée : {{d}}.",
+    "DUE": "Selon les recommandations en vigueur, ce vaccin est prévu pour vous maintenant. La pharmacie peut l’administrer si c’est autorisé. Vous décidez avec le professionnel.",
+    "NOT_DUE": "D’après vos indications, ce vaccin n’est pas prévu pour le moment. Si quelque chose change, redemandez.",
+    "DOCTOR": "Dans votre situation, un médecin devrait évaluer cette vaccination. Ce n’est pas un diagnostic, seulement une précaution.",
+    "UNKNOWN": "Avec les informations disponibles, aucune réponse sûre n’est possible. Apportez votre carnet de vaccination ou demandez à un médecin.",
+    "heading": "Pour la patiente / le patient : {{v}}"
+  },
+  "explainer": {
+    "influenza": "La grippe est une infection virale des voies respiratoires. Le vaccin est proposé chaque année et vise à prévenir les formes graves.",
+    "covid19": "Le COVID-19 est une infection virale des voies respiratoires. Le vaccin vise à prévenir les formes graves.",
+    "tbe": "La FSME est une inflammation du cerveau et des méninges transmise par les tiques. Le vaccin vise à protéger contre la maladie.",
+    "herpes_zoster": "Le zona est une éruption cutanée douloureuse causée par le virus de la varicelle. Le vaccin vise à la réduire, ainsi que ses séquelles.",
+    "dtp_booster": "La diphtérie, le tétanos et la coqueluche sont des maladies bactériennes graves. Des rappels réguliers maintiennent la protection.",
+    "pneumococcal": "Les pneumocoques sont des bactéries qui peuvent notamment provoquer une pneumonie. Le vaccin vise à prévenir les infections graves.",
+    "meningococcal": "Les méningocoques sont des bactéries qui peuvent provoquer une méningite et une septicémie. Le vaccin vise à protéger contre ces infections.",
+    "rsv": "Le VRS est un virus des voies respiratoires qui peut provoquer des formes graves chez les personnes âgées. Le vaccin vise à prévenir les formes graves."
+  },
+  "booklet": {
+    "title": "Lire le carnet",
+    "intro": "Téléchargez une photo puis vérifiez ou corrigez les entrées ci-dessous. La photo reste dans le navigateur. La lecture automatique (modèle local) n’est pas encore active dans cette démo.",
+    "photoAlt": "Carnet de vaccination téléchargé",
+    "found": "Vaccins trouvés",
+    "vaccine": "Vaccin",
+    "date": "Date",
+    "dose": "Dose n°",
+    "addRow": "Ajouter une ligne",
+    "check": "Vérifier le statut",
+    "remove": "Supprimer",
+    "notFound": "Non trouvé dans le carnet : information manquante.",
+    "upload": "Choisir une photo",
+    "noPhoto": "Aucune photo choisie"
+  },
+  "err": {
+    "age": "Saisissez l’âge (1–120).",
+    "canton": "Choisissez le canton.",
+    "date": "La date de la dernière dose est après la date de référence.",
+    "doses": "Saisissez le nombre de doses reçues."
   }
 }

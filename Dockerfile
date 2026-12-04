@@ -6,6 +6,8 @@ WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY web/ ./
+# The frontend imports the generated canton table from ../data.
+COPY data/cantons.json /src/data/cantons.json
 RUN npm run build
 
 # 2) Backend publish (framework-dependent; the runtime image provides ASP.NET Core)

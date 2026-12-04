@@ -27,13 +27,18 @@ export default defineConfig({
     }),
   ],
   resolve: {
-    alias: { '@': path.resolve(__dirname, './src') },
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+      '@data': path.resolve(__dirname, '../data'),
+    },
   },
   server: {
     port: 5173,
     strictPort: true,
     host: 'localhost',
     proxy: { '/api': apiTarget },
+    // Allow importing the generated canton table from ../data.
+    fs: { allow: ['..'] },
   },
   build: {
     outDir: 'dist',

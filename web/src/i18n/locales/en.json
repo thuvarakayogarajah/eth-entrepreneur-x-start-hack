@@ -1,5 +1,171 @@
 {
   "app": {
-    "title": "Vaccination Navigator"
+    "title": "Vaccine Navigator",
+    "sub": "Counter assistant for pharmacies",
+    "demo": "DEMO: placeholder rules, not verified. Only the cantonal table comes from the data pack. The vaccination rules will be replaced by the verified rules engine.",
+    "footer": "No data is stored, nothing leaves the device. Reference date: {{d}}. Rules version: {{v}}.",
+    "loadExample": "Load example",
+    "language": "Language"
+  },
+  "tabs": {
+    "counter": "Counter",
+    "booklet": "Booklet"
+  },
+  "form": {
+    "situation": "Situation",
+    "age": "Age",
+    "canton": "Canton",
+    "pickCanton": "Select canton",
+    "vaccine": "Vaccine",
+    "histUnknown": "Vaccination history unknown (no booklet)",
+    "last": "Last dose",
+    "doses": "Doses received so far",
+    "pregnant": "Pregnant",
+    "immuno": "Immunodeficiency",
+    "chronic": "Chronic condition",
+    "show": "Show answer",
+    "checkAll": "Check all"
+  },
+  "vaccine": {
+    "influenza": "Influenza",
+    "covid19": "COVID-19",
+    "tbe": "TBE (tick-borne encephalitis)",
+    "herpes_zoster": "Shingles (herpes zoster)",
+    "dtp_booster": "Diphtheria-tetanus-pertussis (booster)",
+    "pneumococcal": "Pneumococcal",
+    "meningococcal": "Meningococcal",
+    "rsv": "RSV"
+  },
+  "status": {
+    "DUE": "Due",
+    "NOT_DUE": "Not due",
+    "DOCTOR": "Doctor needed",
+    "UNKNOWN": "I don’t know"
+  },
+  "label": {
+    "uptodate": "Up to date",
+    "booster": "Booster due",
+    "seasonal": "Seasonal dose due",
+    "catchup": "Catch-up needed",
+    "missing": "Information missing",
+    "norule": "No verified rule",
+    "notapp": "Not recommended",
+    "DOCTOR": "Doctor needed",
+    "needhist": "Check history"
+  },
+  "perm": {
+    "allowed": "allowed",
+    "not_in_cantonal_list": "not in the cantonal list",
+    "follow_up_doses_only": "follow-up doses only"
+  },
+  "card": {
+    "empty": "Enter the details on the left, then show the answer.",
+    "status": "Status",
+    "pharmacy": "Given in this pharmacy",
+    "allowed": "Allowed",
+    "doctor": "Doctor needed",
+    "coverage": "Insurance coverage (basic)",
+    "coverageText": "Not stored: check the reference document on insured vaccinations.",
+    "reasons": "Reasons",
+    "showCalc": "Show calculation",
+    "hideCalc": "Hide calculation",
+    "source": "Source",
+    "cantonSource": "Cantonal source",
+    "document": "Document",
+    "version": "Version",
+    "date": "Date",
+    "passage": "Passage",
+    "ruleDoc": "Swiss vaccination plan 2026 (FOPH), DEMO placeholder",
+    "rulePassage": "Placeholder rule, not taken from the official document.",
+    "generalConditions": "General conditions in the canton",
+    "note": "Note",
+    "pharmaSuisse": "pharmaSuisse (11.11.2026)",
+    "open": "Open source",
+    "details": "Details",
+    "select": "Select",
+    "na": "–"
+  },
+  "r": {
+    "young": "Under 16: pharmacy administration not provided for.",
+    "hist": "Vaccination history unknown: medical assessment needed.",
+    "preg": "Pregnancy: medical assessment needed.",
+    "imm": "Immunodeficiency: medical assessment needed.",
+    "norule": "No verified rule stored: check the Swiss vaccination plan (FOPH).",
+    "nodate": "Date of last dose missing: status unknown.",
+    "td": "Interval of {{n}} years after the last dose, due on {{d}}.",
+    "fnone": "No dose so far: the primary series must be planned by a doctor.",
+    "fcatch": "Primary series incomplete ({{n}} of 3 doses).",
+    "fb": "Booster 10 years after the last dose, due on {{d}}.",
+    "grp": "Recommended group (age or chronic condition).",
+    "nogrp": "No recommendation for this person under the stored rules.",
+    "season": "Dose already received this season ({{d}}).",
+    "z0": "No dose yet: 2 doses recommended.",
+    "z1": "Second dose recommended from {{d1}}, no later than {{d2}}.",
+    "z2": "2-dose series complete.",
+    "p0": "No dose received: a single dose is recommended.",
+    "p1": "Already vaccinated: nothing due under the stored rules."
+  },
+  "c": {
+    "ok": "Canton allows pharmacy vaccination from age {{m}} (no prescription).",
+    "min": "Minimum age in this canton: {{m}}.",
+    "unk": "No cantonal rule stored: check the cantonal source.",
+    "notList": "Not in the cantonal list: doctor needed.",
+    "followUpOk": "Canton allows follow-up doses only: allowed because a first dose was already given.",
+    "followUpFirst": "Canton allows follow-up doses only: the first dose must be given by a doctor.",
+    "differs": "Sources differ: the cantonal text prevails over pharmaSuisse."
+  },
+  "k": {
+    "age": "Age today: {{a}}",
+    "interval": "Interval: {{n}} years (from 65: 10, otherwise 20)",
+    "intervalTbe": "Interval: 10 years after the last dose (3 doses complete)",
+    "add": "Last dose {{l}} + {{n}} years = {{d}}",
+    "zoster": "Dose 1 {{l}}: earliest {{d1}} (+2 months), latest {{d2}} (+6 months)",
+    "today": "Today {{t}}: {{r}}",
+    "due": "due",
+    "notdue": "not due yet"
+  },
+  "patient": {
+    "general": "General information, not from the stored rules",
+    "show": "Show to patient",
+    "close": "Close",
+    "print": "Print",
+    "bring": "Please bring your vaccination booklet.",
+    "next": "Next date under the stored rule: {{d}}.",
+    "DUE": "Under the current recommendations, this vaccination is planned for you now. The pharmacy can give it if allowed. You decide together with the professional.",
+    "NOT_DUE": "Based on your details, this vaccination is not planned right now. If anything changes, ask again.",
+    "DOCTOR": "In your situation a doctor should assess this vaccination. This is not a diagnosis, only a precaution.",
+    "UNKNOWN": "With the information available, no safe answer is possible. Please bring your vaccination booklet or ask a doctor.",
+    "heading": "For the patient: {{v}}"
+  },
+  "explainer": {
+    "influenza": "Influenza is a viral infection of the airways. The vaccine is offered every year and aims to prevent severe illness.",
+    "covid19": "COVID-19 is a viral infection of the airways. The vaccine aims to prevent severe illness.",
+    "tbe": "TBE is an inflammation of the brain and its membranes spread by ticks. The vaccine aims to protect against the disease.",
+    "herpes_zoster": "Shingles is a painful skin rash caused by the chickenpox virus. The vaccine aims to reduce it and its after-effects.",
+    "dtp_booster": "Diphtheria, tetanus and whooping cough (pertussis) are serious bacterial diseases. Regular boosters maintain protection.",
+    "pneumococcal": "Pneumococci are bacteria that can cause pneumonia, among other illnesses. The vaccine aims to prevent severe infections.",
+    "meningococcal": "Meningococci are bacteria that can cause meningitis and blood poisoning. The vaccine aims to protect against these infections.",
+    "rsv": "RSV is a virus of the airways that can cause severe illness in older people. The vaccine aims to prevent severe illness."
+  },
+  "booklet": {
+    "title": "Read booklet",
+    "intro": "Upload a photo, then check or correct the entries below. The photo stays in the browser. Automatic reading (local model) is not active in this demo yet.",
+    "photoAlt": "Uploaded vaccination booklet",
+    "found": "Vaccinations found",
+    "vaccine": "Vaccine",
+    "date": "Date",
+    "dose": "Dose no.",
+    "addRow": "Add row",
+    "check": "Check status",
+    "remove": "Remove",
+    "notFound": "Not found in booklet: information missing.",
+    "upload": "Choose photo",
+    "noPhoto": "No photo chosen"
+  },
+  "err": {
+    "age": "Enter an age (1–120).",
+    "canton": "Select a canton.",
+    "date": "The last dose date is after the reference date.",
+    "doses": "Enter the number of doses received."
   }
 }

@@ -1,5 +1,171 @@
 {
   "app": {
-    "title": "Impf-Navigator"
+    "title": "Impf-Navigator",
+    "sub": "Schalterassistent für Apotheken",
+    "demo": "DEMO: Platzhalter-Regeln, nicht verifiziert. Nur die Kantonstabelle stammt aus dem Data Pack. Die Impfregeln werden durch die geprüfte Regel-Engine ersetzt.",
+    "footer": "Keine Daten werden gespeichert, nichts verlässt das Gerät. Stichtag: {{d}}. Regelversion: {{v}}.",
+    "loadExample": "Beispiel laden",
+    "language": "Sprache"
+  },
+  "tabs": {
+    "counter": "Schalter",
+    "booklet": "Impfausweis"
+  },
+  "form": {
+    "situation": "Situation",
+    "age": "Alter",
+    "canton": "Kanton",
+    "pickCanton": "Kanton wählen",
+    "vaccine": "Impfung",
+    "histUnknown": "Impfstatus unbekannt (kein Impfausweis)",
+    "last": "Letzte Dosis",
+    "doses": "Anzahl bisherige Dosen",
+    "pregnant": "Schwanger",
+    "immuno": "Immunschwäche",
+    "chronic": "Chronische Erkrankung",
+    "show": "Antwort anzeigen",
+    "checkAll": "Alle prüfen"
+  },
+  "vaccine": {
+    "influenza": "Grippe (Influenza)",
+    "covid19": "COVID-19",
+    "tbe": "FSME (Zeckenenzephalitis)",
+    "herpes_zoster": "Gürtelrose (Herpes zoster)",
+    "dtp_booster": "Diphtherie-Tetanus-Pertussis (Auffrischung)",
+    "pneumococcal": "Pneumokokken",
+    "meningococcal": "Meningokokken",
+    "rsv": "RSV"
+  },
+  "status": {
+    "DUE": "Fällig",
+    "NOT_DUE": "Nicht fällig",
+    "DOCTOR": "Arzt nötig",
+    "UNKNOWN": "Weiss ich nicht"
+  },
+  "label": {
+    "uptodate": "Aktuell",
+    "booster": "Auffrischung fällig",
+    "seasonal": "Saisondosis fällig",
+    "catchup": "Nachholimpfung nötig",
+    "missing": "Information fehlt",
+    "norule": "Keine geprüfte Regel",
+    "notapp": "Nicht empfohlen",
+    "DOCTOR": "Arzt nötig",
+    "needhist": "Impfstatus prüfen"
+  },
+  "perm": {
+    "allowed": "erlaubt",
+    "not_in_cantonal_list": "nicht auf der kantonalen Liste",
+    "follow_up_doses_only": "nur Folgedosen"
+  },
+  "card": {
+    "empty": "Angaben links eingeben und Antwort anzeigen.",
+    "status": "Status",
+    "pharmacy": "Abgabe in dieser Apotheke",
+    "allowed": "Erlaubt",
+    "doctor": "Arzt nötig",
+    "coverage": "Kostenübernahme (Grundversicherung)",
+    "coverageText": "Nicht hinterlegt: Referenzdokument zu versicherten Impfungen prüfen.",
+    "reasons": "Begründung",
+    "showCalc": "Berechnung zeigen",
+    "hideCalc": "Berechnung ausblenden",
+    "source": "Quelle",
+    "cantonSource": "Kantonale Quelle",
+    "document": "Dokument",
+    "version": "Version",
+    "date": "Datum",
+    "passage": "Passage",
+    "ruleDoc": "Schweizerischer Impfplan 2026 (BAG), DEMO-Platzhalter",
+    "rulePassage": "Platzhalterregel, nicht aus dem offiziellen Dokument übernommen.",
+    "generalConditions": "Allgemeine Bedingungen im Kanton",
+    "note": "Hinweis",
+    "pharmaSuisse": "pharmaSuisse (11.11.2026)",
+    "open": "Quelle öffnen",
+    "details": "Details",
+    "select": "Wählen",
+    "na": "–"
+  },
+  "r": {
+    "young": "Unter 16 Jahren: Abgabe in der Apotheke nicht vorgesehen.",
+    "hist": "Impfstatus unbekannt: ärztliche Abklärung nötig.",
+    "preg": "Schwangerschaft: ärztliche Abklärung nötig.",
+    "imm": "Immunschwäche: ärztliche Abklärung nötig.",
+    "norule": "Keine geprüfte Regel hinterlegt: Impfplan (BAG) konsultieren.",
+    "nodate": "Datum der letzten Dosis fehlt: Status unbekannt.",
+    "td": "Intervall {{n}} Jahre ab letzter Dosis, fällig am {{d}}.",
+    "fnone": "Keine Dosis bisher: Grundimmunisierung muss ärztlich geplant werden.",
+    "fcatch": "Grundimmunisierung unvollständig ({{n}} von 3 Dosen).",
+    "fb": "Auffrischung 10 Jahre nach letzter Dosis, fällig am {{d}}.",
+    "grp": "Empfohlene Gruppe (Alter oder chronische Erkrankung).",
+    "nogrp": "Keine Empfehlung für diese Person nach den hinterlegten Regeln.",
+    "season": "Dosis in dieser Saison bereits erhalten ({{d}}).",
+    "z0": "Noch keine Dosis: 2 Dosen empfohlen.",
+    "z1": "Zweite Dosis empfohlen frühestens {{d1}}, spätestens {{d2}}.",
+    "z2": "Serie mit 2 Dosen abgeschlossen.",
+    "p0": "Noch keine Dosis erhalten: einmalige Dosis empfohlen.",
+    "p1": "Bereits geimpft: nach hinterlegten Regeln nichts fällig."
+  },
+  "c": {
+    "ok": "Kanton erlaubt Apotheken-Impfung ab {{m}} Jahren (ohne Rezept).",
+    "min": "Mindestalter im Kanton: {{m}} Jahre.",
+    "unk": "Keine Kantonsregel hinterlegt: bitte kantonale Quelle prüfen.",
+    "notList": "Nicht auf der kantonalen Liste: Arzt nötig.",
+    "followUpOk": "Kanton erlaubt nur Folgedosen: erlaubt, da bereits eine erste Dosis erfolgt ist.",
+    "followUpFirst": "Kanton erlaubt nur Folgedosen: die erste Dosis muss ärztlich erfolgen.",
+    "differs": "Quellen unterscheiden sich: der kantonale Text hat Vorrang vor pharmaSuisse."
+  },
+  "k": {
+    "age": "Alter heute: {{a}} Jahre",
+    "interval": "Intervall: {{n}} Jahre (ab 65: 10, sonst 20)",
+    "intervalTbe": "Intervall: 10 Jahre nach letzter Dosis (3 Dosen abgeschlossen)",
+    "add": "Letzte Dosis {{l}} + {{n}} Jahre = {{d}}",
+    "zoster": "Dosis 1 {{l}}: frühestens {{d1}} (+2 Monate), spätestens {{d2}} (+6 Monate)",
+    "today": "Heute {{t}}: {{r}}",
+    "due": "fällig",
+    "notdue": "noch nicht fällig"
+  },
+  "patient": {
+    "general": "Allgemeine Information, nicht aus den hinterlegten Regeln",
+    "show": "Dem Patienten zeigen",
+    "close": "Schliessen",
+    "print": "Drucken",
+    "bring": "Bitte Impfausweis mitbringen.",
+    "next": "Nächster Termin laut hinterlegter Regel: {{d}}.",
+    "DUE": "Nach den gültigen Empfehlungen ist bei Ihnen diese Impfung jetzt vorgesehen. Die Apotheke kann sie, wenn erlaubt, durchführen. Die Entscheidung treffen Sie gemeinsam mit der Fachperson.",
+    "NOT_DUE": "Nach Ihren Angaben ist diese Impfung im Moment nicht vorgesehen. Falls sich etwas ändert, fragen Sie erneut.",
+    "DOCTOR": "Für Ihre Situation sollte eine Ärztin oder ein Arzt die Impfung beurteilen. Das ist keine Diagnose, nur eine Vorsichtsmassnahme.",
+    "UNKNOWN": "Mit den vorhandenen Angaben kann keine sichere Aussage gemacht werden. Bitte bringen Sie Ihren Impfausweis mit oder fragen Sie eine Ärztin oder einen Arzt.",
+    "heading": "Für die Patientin / den Patienten: {{v}}"
+  },
+  "explainer": {
+    "influenza": "Die Grippe ist eine Virusinfektion der Atemwege. Die Impfung wird jährlich angeboten und soll vor schweren Verläufen schützen.",
+    "covid19": "COVID-19 ist eine Virusinfektion der Atemwege. Die Impfung soll vor schweren Verläufen schützen.",
+    "tbe": "FSME ist eine durch Zecken übertragene Entzündung von Gehirn und Hirnhäuten. Die Impfung soll vor der Erkrankung schützen.",
+    "herpes_zoster": "Gürtelrose ist ein schmerzhafter Hautausschlag durch das Windpocken-Virus. Die Impfung soll sie und Spätfolgen vermindern.",
+    "dtp_booster": "Diphtherie, Tetanus und Keuchhusten (Pertussis) sind schwere bakterielle Krankheiten. Regelmässige Auffrischungen erhalten den Schutz.",
+    "pneumococcal": "Pneumokokken sind Bakterien, die unter anderem Lungenentzündung auslösen. Die Impfung soll vor schweren Infektionen schützen.",
+    "meningococcal": "Meningokokken sind Bakterien, die Hirnhautentzündung und Blutvergiftung auslösen können. Die Impfung soll vor diesen Infektionen schützen.",
+    "rsv": "RSV ist ein Virus der Atemwege, das bei älteren Menschen schwer verlaufen kann. Die Impfung soll vor schweren Verläufen schützen."
+  },
+  "booklet": {
+    "title": "Impfausweis lesen",
+    "intro": "Foto hochladen und die Einträge unten prüfen oder korrigieren. Das Foto bleibt im Browser. Automatisches Lesen (lokales Modell) ist in dieser Demo noch nicht aktiv.",
+    "photoAlt": "Hochgeladener Impfausweis",
+    "found": "Gefundene Impfungen",
+    "vaccine": "Impfung",
+    "date": "Datum",
+    "dose": "Dosis Nr.",
+    "addRow": "Zeile hinzufügen",
+    "check": "Status prüfen",
+    "remove": "Entfernen",
+    "notFound": "Nicht im Ausweis gefunden: Information fehlt.",
+    "upload": "Foto wählen",
+    "noPhoto": "Kein Foto gewählt"
+  },
+  "err": {
+    "age": "Bitte Alter (1–120) eingeben.",
+    "canton": "Bitte Kanton wählen.",
+    "date": "Datum der letzten Dosis liegt nach dem Stichtag.",
+    "doses": "Bitte Anzahl bisheriger Dosen eingeben."
   }
 }
