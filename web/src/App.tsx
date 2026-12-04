@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BookOpenIcon, FlaskConicalIcon, LockIcon, StoreIcon, SyringeIcon, TriangleAlertIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { BookletView, type BookletRow } from '@/components/BookletView'
@@ -33,12 +34,17 @@ function App() {
   }
 
   return (
-    <div className="min-h-svh bg-muted/40">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-t-8 border-t-primary bg-card px-5 py-4">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t('app.title')}
-          <small className="mt-0.5 block text-sm font-normal text-muted-foreground">{t('app.sub')}</small>
-        </h1>
+    <div className="min-h-svh bg-background">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-card px-5 py-3">
+        <div className="flex items-center gap-3">
+          <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground">
+            <SyringeIcon aria-hidden className="size-6" />
+          </span>
+          <h1 className="text-xl leading-tight font-bold">
+            {t('app.title')}
+            <small className="block text-sm font-normal text-muted-foreground">{t('app.sub')}</small>
+          </h1>
+        </div>
         <ToggleGroup
           type="single"
           variant="outline"
@@ -47,22 +53,37 @@ function App() {
           onValueChange={l => l && i18n.changeLanguage(l)}
         >
           {languages.map(l => (
-            <ToggleGroupItem key={l} value={l} lang={l}>
+            <ToggleGroupItem
+              key={l}
+              value={l}
+              lang={l}
+              className="font-bold data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+            >
               {l.toUpperCase()}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
       </header>
 
-      <div className="border-b bg-status-doc-bg px-5 py-2 text-sm text-status-doc">{t('app.demo')}</div>
+      <div role="note" className="flex items-start gap-2 border-b bg-status-doc-bg px-5 py-2 text-sm text-status-doc">
+        <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+        <span>{t('app.demo')}</span>
+      </div>
 
       <Tabs defaultValue="counter" className="mx-auto max-w-6xl px-5 py-4">
-        <div className="flex items-center gap-2">
-          <TabsList>
-            <TabsTrigger value="counter">{t('tabs.counter')}</TabsTrigger>
-            <TabsTrigger value="booklet">{t('tabs.booklet')}</TabsTrigger>
+        <div className="flex flex-wrap items-center gap-2">
+          <TabsList className="h-11 p-1">
+            <TabsTrigger value="counter" className="px-4 text-base font-bold">
+              <StoreIcon aria-hidden />
+              {t('tabs.counter')}
+            </TabsTrigger>
+            <TabsTrigger value="booklet" className="px-4 text-base font-bold">
+              <BookOpenIcon aria-hidden />
+              {t('tabs.booklet')}
+            </TabsTrigger>
           </TabsList>
-          <Button variant="outline" size="sm" className="ml-auto" onClick={loadExample}>
+          <Button variant="ghost" className="ml-auto" onClick={loadExample}>
+            <FlaskConicalIcon aria-hidden />
             {t('app.loadExample')}
           </Button>
         </div>
@@ -74,7 +95,8 @@ function App() {
         </TabsContent>
       </Tabs>
 
-      <footer className="mx-auto max-w-6xl px-5 pb-7 text-sm text-muted-foreground">
+      <footer className="mx-auto flex max-w-6xl items-center gap-2 px-5 pb-7 text-sm text-muted-foreground">
+        <LockIcon aria-hidden className="size-4 shrink-0" />
         {t('app.footer', { d: formatDate(REFERENCE_DATE, i18n.language), v: RULES_VERSION })}
       </footer>
     </div>

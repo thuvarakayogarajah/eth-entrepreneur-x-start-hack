@@ -24,7 +24,8 @@
     "immuno": "Immunschwäche",
     "chronic": "Chronische Erkrankung",
     "show": "Antwort anzeigen",
-    "checkAll": "Alle prüfen"
+    "checkAll": "Alle prüfen",
+    "risks": "Abklärungen"
   },
   "vaccine": {
     "influenza": "Grippe (Influenza)",
@@ -83,7 +84,10 @@
     "open": "Quelle öffnen",
     "details": "Details",
     "select": "Wählen",
-    "na": "–"
+    "na": "–",
+    "nextDate": "Nächster Termin: {{d}}",
+    "sources": "Quellen",
+    "calc": "Berechnung"
   },
   "r": {
     "young": "Unter 16 Jahren: Abgabe in der Apotheke nicht vorgesehen.",

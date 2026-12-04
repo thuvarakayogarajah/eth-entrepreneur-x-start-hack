@@ -1,11 +1,15 @@
+import { FileTextIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import type { CantonSource } from '@/demo/engine'
 
 function Box({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="mt-3 rounded-r-lg border-l-4 border-primary bg-muted px-4 py-3 text-sm">
-      <div className="mb-1 font-semibold">{title}</div>
+    <div className="mt-2 rounded-r-lg border-l-4 border-primary bg-muted px-4 py-3 text-sm leading-relaxed">
+      <div className="mb-1 flex items-center gap-1.5 font-bold">
+        <FileTextIcon aria-hidden className="size-4 shrink-0" />
+        {title}
+      </div>
       {children}
     </div>
   )

@@ -24,7 +24,8 @@
     "immuno": "Immunodeficiency",
     "chronic": "Chronic condition",
     "show": "Show answer",
-    "checkAll": "Check all"
+    "checkAll": "Check all",
+    "risks": "Checks"
   },
   "vaccine": {
     "influenza": "Influenza",
@@ -83,7 +84,10 @@
     "open": "Open source",
     "details": "Details",
     "select": "Select",
-    "na": "–"
+    "na": "–",
+    "nextDate": "Next date: {{d}}",
+    "sources": "Sources",
+    "calc": "Calculation"
   },
   "r": {
     "young": "Under 16: pharmacy administration not provided for.",

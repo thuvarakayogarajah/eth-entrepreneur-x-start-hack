@@ -24,7 +24,8 @@
     "immuno": "Immunodeficienza",
     "chronic": "Malattia cronica",
     "show": "Mostra la risposta",
-    "checkAll": "Controlla tutto"
+    "checkAll": "Controlla tutto",
+    "risks": "Verifiche"
   },
   "vaccine": {
     "influenza": "Influenza",
@@ -83,7 +84,10 @@
     "open": "Apri la fonte",
     "details": "Dettagli",
     "select": "Scegli",
-    "na": "–"
+    "na": "–",
+    "nextDate": "Prossima scadenza: {{d}}",
+    "sources": "Fonti",
+    "calc": "Calcolo"
   },
   "r": {
     "young": "Sotto i 16 anni: somministrazione in farmacia non prevista.",

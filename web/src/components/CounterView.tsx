@@ -1,4 +1,6 @@
-import { Check, PersonFields } from '@/components/PersonFields'
+import { CircleAlertIcon, ListChecksIcon, SearchIcon } from 'lucide-react'
+
+import { Check, FieldError, PersonFields } from '@/components/PersonFields'
 import { ResultCard } from '@/components/ResultCard'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
@@ -48,21 +50,41 @@ export function CounterView({ person, setPerson, state, setState }: {
   const p = toPerson(person)
   const needsDoses = NEEDS_DOSES.includes(state.vaccine)
 
+  const history = toHistory(state.histUnknown ? '' : state.last, state.doses, state.histUnknown)
+  const error =
+    state.view === 'empty'
+      ? null
+      : state.view === 'all'
+        ? validate(p)
+        : (validate(p, history.last) ?? (!state.histUnknown && history.doses === null && needsDoses ? 'err.doses' : null))
+  const fieldError = (key: string) => (error === key ? t(key) : undefined)
+
+  function renderError() {
+    return (
+      <div role="alert" className="flex items-center gap-3 py-8 font-bold text-status-due">
+        <CircleAlertIcon aria-hidden className="size-6 shrink-0" />
+        {t(error!)}
+      </div>
+    )
+  }
+
   function renderOne() {
-    const history = toHistory(state.histUnknown ? '' : state.last, state.doses, state.histUnknown)
-    const error =
-      validate(p, history.last) ??
-      (!state.histUnknown && history.doses === null && needsDoses ? 'err.doses' : null)
-    if (error) return <p role="alert" className="py-8 text-status-due">{t(error)}</p>
-    return <ResultCard vaccine={state.vaccine} result={evaluate(state.vaccine, p, history)} pharmacy={pharmacy(state.vaccine, p, history)} />
+    if (error) return renderError()
+    return (
+      <ResultCard
+        vaccine={state.vaccine}
+        canton={p.canton}
+        result={evaluate(state.vaccine, p, history)}
+        pharmacy={pharmacy(state.vaccine, p, history)}
+      />
+    )
   }
 
   function renderAll() {
-    const error = validate(p)
-    if (error) return <p role="alert" className="py-8 text-status-due">{t(error)}</p>
+    if (error) return renderError()
     return (
       <>
-        <h2 className="mb-2 text-xl font-semibold">{t('form.checkAll')}</h2>
+        <h2 className="mb-2 text-xl font-bold">{t('form.checkAll')}</h2>
         <Table>
           <TableHeader>
             <TableRow>
@@ -119,11 +141,12 @@ export function CounterView({ person, setPerson, state, setState }: {
   }
 
   return (
-    <div className="grid gap-5 md:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-      <Card>
+    <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+      {/* Sticky on wide screens so a fact can be changed while the answer stays in view. */}
+      <Card className="md:sticky md:top-4">
         <CardContent>
-          <h2 className="text-lg font-semibold">{t('form.situation')}</h2>
-          <PersonFields idPrefix="c" value={person} onChange={setPerson}>
+          <h2 className="text-lg font-bold">{t('form.situation')}</h2>
+          <PersonFields idPrefix="c" value={person} onChange={setPerson} errors={{ age: fieldError('err.age'), canton: fieldError('err.canton') }}>
             <div className="mt-3 grid gap-1.5">
               <Label htmlFor="c-vac">{t('form.vaccine')}</Label>
               <Select value={state.vaccine} onValueChange={v => set({ vaccine: v as Vaccine })}>
@@ -144,28 +167,56 @@ export function CounterView({ person, setPerson, state, setState }: {
               <>
                 <div className="mt-3 grid gap-1.5">
                   <Label htmlFor="c-last">{t('form.last')}</Label>
-                  <Input id="c-last" type="date" max={REFERENCE_DATE} value={state.last} onChange={e => set({ last: e.target.value })} />
+                  <Input
+                    id="c-last"
+                    type="date"
+                    max={REFERENCE_DATE}
+                    value={state.last}
+                    aria-invalid={!!fieldError('err.date')}
+                    aria-describedby={fieldError('err.date') ? 'c-last-error' : undefined}
+                    onChange={e => set({ last: e.target.value })}
+                  />
+                  <FieldError id="c-last-error" message={fieldError('err.date')} />
                 </div>
                 {needsDoses && (
                   <div className="mt-3 grid gap-1.5">
                     <Label htmlFor="c-doses">{t('form.doses')}</Label>
-                    <Input id="c-doses" type="number" min={0} max={10} value={state.doses} onChange={e => set({ doses: e.target.value })} />
+                    <Input
+                      id="c-doses"
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      max={10}
+                      className="w-28"
+                      value={state.doses}
+                      aria-invalid={!!fieldError('err.doses')}
+                      aria-describedby={fieldError('err.doses') ? 'c-doses-error' : undefined}
+                      onChange={e => set({ doses: e.target.value })}
+                    />
+                    <FieldError id="c-doses-error" message={fieldError('err.doses')} />
                   </div>
                 )}
               </>
             )}
           </PersonFields>
-          <Button className="mt-4 w-full" onClick={() => set({ view: 'one' })}>
+          <Button size="lg" className="mt-5 w-full" onClick={() => set({ view: 'one' })}>
+            <SearchIcon aria-hidden />
             {t('form.show')}
           </Button>
           <Button variant="outline" className="mt-2 w-full" onClick={() => set({ view: 'all' })}>
+            <ListChecksIcon aria-hidden />
             {t('form.checkAll')}
           </Button>
         </CardContent>
       </Card>
-      <Card aria-live="polite">
+      <Card aria-live="polite" className="min-h-64">
         <CardContent>
-          {state.view === 'empty' && <p className="py-8 text-muted-foreground">{t('card.empty')}</p>}
+          {state.view === 'empty' && (
+            <div className="flex flex-col items-center justify-center gap-3 py-16 text-center text-muted-foreground">
+              <SearchIcon aria-hidden className="size-10" />
+              <p className="max-w-xs">{t('card.empty')}</p>
+            </div>
+          )}
           {state.view === 'one' && renderOne()}
           {state.view === 'all' && renderAll()}
         </CardContent>

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
-import { ChevronDownIcon, XIcon } from 'lucide-react'
+import { ChevronDownIcon, CircleAlertIcon, ImageUpIcon, PlusIcon, ScanSearchIcon, XIcon } from 'lucide-react'
 
 import { PersonFields } from '@/components/PersonFields'
 import { CantonSourceBox, RuleSourceBox } from '@/components/SourceBox'
@@ -90,35 +90,42 @@ export function BookletView({ person, setPerson, rows, setRows }: {
   const error = validate(p)
 
   return (
-    <div className="grid gap-5 md:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-      <Card>
+    <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+      <Card className="md:sticky md:top-4">
         <CardContent>
-          <h2 className="text-lg font-semibold">{t('booklet.title')}</h2>
+          <h2 className="text-lg font-bold">{t('booklet.title')}</h2>
           <p className="my-2 text-sm text-muted-foreground">{t('booklet.intro')}</p>
-          <label className="flex items-center gap-3">
+          <label className="mt-3 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed p-5 text-center transition-colors hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
             <input
               type="file"
               accept="image/*"
-              className="peer sr-only"
+              className="sr-only"
               onChange={e => {
                 const f = e.target.files?.[0]
                 setPhoto(f ? URL.createObjectURL(f) : null)
                 setPhotoName(f?.name ?? '')
               }}
             />
-            <span className={buttonVariants({ variant: 'outline' }) + ' cursor-pointer peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50'}>
-              {t('booklet.upload')}
-            </span>
-            <span className="truncate text-sm text-muted-foreground">{photoName || t('booklet.noPhoto')}</span>
+            <ImageUpIcon aria-hidden className="size-8 text-muted-foreground" />
+            <span className={buttonVariants({ variant: 'outline' })}>{t('booklet.upload')}</span>
+            <span className="max-w-full truncate text-sm text-muted-foreground">{photoName || t('booklet.noPhoto')}</span>
           </label>
           {photo && <img src={photo} alt={t('booklet.photoAlt')} className="mt-3 max-h-64 rounded-lg border" />}
-          <PersonFields idPrefix="b" value={person} onChange={setPerson} />
+          <PersonFields
+            idPrefix="b"
+            value={person}
+            onChange={setPerson}
+            errors={{
+              age: checked && error === 'err.age' ? t(error) : undefined,
+              canton: checked && error === 'err.canton' ? t(error) : undefined,
+            }}
+          />
         </CardContent>
       </Card>
 
       <Card>
         <CardContent>
-          <h3 className="mb-2 font-semibold">{t('booklet.found')}</h3>
+          <h2 className="mb-2 text-lg font-bold">{t('booklet.found')}</h2>
           <Table>
             <TableHeader>
               <TableRow>
@@ -162,15 +169,20 @@ export function BookletView({ person, setPerson, rows, setRows }: {
           </Table>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setRows([...rows, { id: Date.now(), v: 'dtp_booster', d: '', n: 1 }])}>
+              <PlusIcon aria-hidden />
               {t('booklet.addRow')}
             </Button>
-            <Button onClick={() => setChecked(true)}>{t('booklet.check')}</Button>
+            <Button onClick={() => setChecked(true)}>
+              <ScanSearchIcon aria-hidden />
+              {t('booklet.check')}
+            </Button>
           </div>
 
           {checked && error && (
-            <p role="alert" className="mt-4 text-status-due">
+            <div role="alert" className="mt-4 flex items-center gap-2 font-bold text-status-due">
+              <CircleAlertIcon aria-hidden className="size-5 shrink-0" />
               {t(error)}
-            </p>
+            </div>
           )}
           {checked && !error && (
             <Table className="mt-4">
