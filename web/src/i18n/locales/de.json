@@ -180,5 +180,10 @@
     "note": "Hinweis",
     "pharmaSuisse": "pharmaSuisse (11.11.2026)",
     "na": "–"
+  },
+  "canton": {
+    "title": "In welchem Kanton ist diese Apotheke?",
+    "hint": "Einmal wählen, wird auf diesem Gerät gemerkt. Jederzeit änderbar.",
+    "change": "Kanton der Apotheke ändern"
   }
 }

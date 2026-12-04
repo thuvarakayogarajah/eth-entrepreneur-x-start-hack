@@ -21,6 +21,8 @@ export default defineConfig({
         icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml' }],
       },
       workbox: {
+        // Precache fonts and canton coats of arms too, so the app works fully offline.
+        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
         // Never cache API responses: they may contain patient data.
         navigateFallbackDenylist: [/^\/api\//],
       },

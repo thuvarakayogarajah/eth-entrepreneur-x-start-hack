@@ -3,6 +3,7 @@ import { FlaskConicalIcon, LockIcon, TriangleAlertIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { AppHeader } from '@/components/AppHeader'
+import { CantonPicker } from '@/components/CantonPicker'
 import { HistoryCard } from '@/components/HistoryCard'
 import { PatientCard } from '@/components/PatientCard'
 import { PatientView } from '@/components/PatientView'
@@ -32,6 +33,8 @@ function App() {
   const [patient, setPatient] = useState<PatientState>(EMPTY_PATIENT)
   const [focusId, setFocusId] = useState<number | null>(null)
   const [patientView, setPatientView] = useState(false)
+  // First visit on this device: ask for the pharmacy's canton straight away.
+  const [pickerOpen, setPickerOpen] = useState(() => !canton)
   const [patientLang, setPatientLang] = useState(i18n.language)
   const [undo, setUndo] = useState<PatientState | null>(null)
   const undoTimer = useRef<number | undefined>(undefined)
@@ -102,7 +105,7 @@ function App() {
 
   return (
     <div className="min-h-svh bg-background">
-      <AppHeader canton={canton} onCanton={chooseCanton} onNewPatient={newPatient} canUndo={!!undo} onUndo={undoNewPatient} />
+      <AppHeader canton={canton} onPickCanton={() => setPickerOpen(true)} onNewPatient={newPatient} canUndo={!!undo} onUndo={undoNewPatient} />
 
       <div role="note" className="border-b bg-status-doc-bg text-sm text-status-doc">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1.5 sm:px-6">
@@ -128,6 +131,7 @@ function App() {
           none={patient.none}
           onAddDose={addDose}
           onNone={setNone}
+          onPickCanton={() => setPickerOpen(true)}
           onShowPatient={() => {
             setPatientLang(i18n.language)
             setPatientView(true)
@@ -139,6 +143,17 @@ function App() {
         <LockIcon aria-hidden className="size-4 shrink-0" />
         {t('app.footer', { d: formatDate(REFERENCE_DATE, i18n.language), v: RULES_VERSION })}
       </footer>
+
+      {pickerOpen && (
+        <CantonPicker
+          value={canton}
+          onPick={c => {
+            chooseCanton(c)
+            setPickerOpen(false)
+          }}
+          onClose={() => setPickerOpen(false)}
+        />
+      )}
 
       {patientView && ready && (
         <PatientView results={results} lang={patientLang} onLang={setPatientLang} onClose={() => setPatientView(false)} />

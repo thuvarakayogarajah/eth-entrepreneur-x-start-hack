@@ -180,5 +180,10 @@
     "note": "Remarque",
     "pharmaSuisse": "pharmaSuisse (11.11.2026)",
     "na": "–"
+  },
+  "canton": {
+    "title": "Dans quel canton se trouve cette pharmacie ?",
+    "hint": "À choisir une fois, mémorisé sur cet appareil. Modifiable à tout moment.",
+    "change": "Changer le canton de la pharmacie"
   }
 }

@@ -1,11 +1,11 @@
 import { MapPinIcon, RotateCcwIcon, SyringeIcon, UserPlusIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { CantonFlag } from '@/components/CantonPicker'
 import { Button } from '@/components/ui/button'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { CANTONS } from '@/demo/engine'
 import { languages } from '@/i18n'
+import { cn } from '@/lib/utils'
 
 export function LanguageSwitch({ value, onChange, label }: { value: string; onChange: (l: string) => void; label: string }) {
   return (
@@ -24,9 +24,9 @@ export function LanguageSwitch({ value, onChange, label }: { value: string; onCh
   )
 }
 
-export function AppHeader({ canton, onCanton, onNewPatient, canUndo, onUndo }: {
+export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo }: {
   canton: string
-  onCanton: (c: string) => void
+  onPickCanton: () => void
   onNewPatient: () => void
   canUndo: boolean
   onUndo: () => void
@@ -45,24 +45,27 @@ export function AppHeader({ canton, onCanton, onNewPatient, canUndo, onUndo }: {
           </h1>
         </div>
 
-        <div className="flex items-center gap-2">
-          <label htmlFor="pharmacy-canton" className="flex items-center gap-1.5 text-sm font-bold whitespace-nowrap">
-            <MapPinIcon aria-hidden className="size-4" />
-            {t('app.pharmacyCanton')}
-          </label>
-          <Select value={canton} onValueChange={onCanton}>
-            <SelectTrigger id="pharmacy-canton" className="w-44" aria-invalid={!canton || undefined}>
-              <SelectValue placeholder={t('app.pickCanton')} />
-            </SelectTrigger>
-            <SelectContent>
-              {CANTONS.map(c => (
-                <SelectItem key={c.code} value={c.code}>
-                  {c.code} · {c.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <Button
+          variant="outline"
+          className={cn('h-12 gap-2 px-3', !canton && 'border-status-unk bg-status-unk-bg text-status-unk')}
+          aria-label={canton ? `${t('app.pharmacyCanton')} ${canton}. ${t('canton.change')}` : t('app.pickCanton')}
+          onClick={onPickCanton}
+        >
+          {canton ? (
+            <>
+              <CantonFlag code={canton} className="h-8" />
+              <span className="text-left leading-tight">
+                <span className="block text-xs font-normal text-muted-foreground">{t('app.pharmacyCanton')}</span>
+                <span className="block text-base font-bold">{canton}</span>
+              </span>
+            </>
+          ) : (
+            <>
+              <MapPinIcon aria-hidden />
+              {t('app.pickCanton')}
+            </>
+          )}
+        </Button>
 
         <LanguageSwitch value={i18n.language} onChange={l => i18n.changeLanguage(l)} label={t('app.language')} />
 

@@ -24,7 +24,7 @@ const GROUP_STYLE: Record<Group, { Icon: LucideIcon; tone: string }> = {
   done: { Icon: CircleCheckIcon, tone: 'bg-status-ok-bg text-status-ok' },
 }
 
-export function ResultsPanel({ results, stops, canton, ready, none, onAddDose, onNone, onShowPatient }: {
+export function ResultsPanel({ results, stops, canton, ready, none, onAddDose, onNone, onPickCanton, onShowPatient }: {
   results: Assessment[]
   stops: Msg[]
   canton: string
@@ -32,6 +32,7 @@ export function ResultsPanel({ results, stops, canton, ready, none, onAddDose, o
   none: Vaccine[]
   onAddDose: (v: Vaccine) => void
   onNone: (v: Vaccine, none: boolean) => void
+  onPickCanton: () => void
   onShowPatient: () => void
 }) {
   const { t, msg } = useMessages()
@@ -82,10 +83,11 @@ export function ResultsPanel({ results, stops, canton, ready, none, onAddDose, o
       </nav>
 
       {!canton && (
-        <p role="status" className="flex items-start gap-2 rounded-lg border-2 border-status-unk bg-status-unk-bg p-3 font-bold text-status-unk">
-          <MapPinIcon aria-hidden className="mt-0.5 size-5 shrink-0" />
-          {t('results.needCanton')}
-        </p>
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border-2 border-status-unk bg-status-unk-bg p-3 font-bold text-status-unk">
+          <MapPinIcon aria-hidden className="size-5 shrink-0" />
+          <span className="mr-auto">{t('results.needCanton')}</span>
+          <Button onClick={onPickCanton}>{t('app.pickCanton')}</Button>
+        </div>
       )}
 
       {stops.length > 0 && (

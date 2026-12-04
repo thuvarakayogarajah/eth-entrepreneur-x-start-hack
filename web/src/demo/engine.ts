@@ -323,13 +323,14 @@ export function assessAll(
     }
 
     const actionable = label === 'booster' || label === 'seasonal' || label === 'catchup'
+    // Missing information wins: without the history the "doctor" result would be a guess.
     const group: Group =
-      label === 'DOCTOR' || result.status === 'DOCTOR' || (actionable && ph.ok === false)
-        ? 'doctor'
-        : actionable
-          ? 'today'
-          : label === 'missing' || label === 'norule'
-            ? 'missing'
+      label === 'missing' || label === 'norule'
+        ? 'missing'
+        : label === 'DOCTOR' || result.status === 'DOCTOR' || (actionable && ph.ok === false)
+          ? 'doctor'
+          : actionable
+            ? 'today'
             : 'done'
     return { v, label, group, reasons, calc: result.calc, next: result.next, pharmacy: ph, actionable, doses, last }
   })
