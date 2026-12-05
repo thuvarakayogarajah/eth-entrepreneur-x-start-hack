@@ -37,11 +37,13 @@ public class PipelineTests
         return (Stream)new MemoryStream(img.Encode(SKEncodedImageFormat.Jpeg, 80).ToArray());
     }).ToList();
 
-    private static BookletPipeline Pipeline(IVisionReader reader, int deadlineSeconds = 45, bool secondPass = false)
+    private static BookletPipeline Pipeline(IVisionReader reader, int deadlineSeconds = 45, bool secondPass = false,
+        IModelLoader? loader = null)
     {
         var options = new BookletOptions { Today = new DateOnly(2026, 12, 5), DeadlineSeconds = deadlineSeconds, SecondPass = secondPass };
         var analyzer = new BookletAnalyzer(ProductCatalogTests.Catalog, new CoreVaccineFingerprint(), options);
-        return new BookletPipeline(new BookletReaders(reader, null), analyzer, ProductCatalogTests.Catalog, options, TimeProvider.System);
+        return new BookletPipeline(new BookletReaders(reader, null), analyzer, ProductCatalogTests.Catalog, options, TimeProvider.System,
+            loader ?? NoModelLoader.Instance);
     }
 
     [Fact]
@@ -114,5 +116,26 @@ public class PipelineTests
         var down = new BookletReaderUnavailableException("Ollama is not reachable.", new HttpRequestException("refused"));
         var reader = new ScriptedReader((_, _) => throw down);
         await Assert.ThrowsAsync<BookletReaderUnavailableException>(() => Pipeline(reader).ReadAsync(BlankPhotos(2), CancellationToken.None));
+    }
+
+    private sealed class SlowLoader(TimeSpan delay) : IModelLoader
+    {
+        public async Task<bool> EnsureLoadedAsync(CancellationToken ct) { await Task.Delay(delay, ct); return true; }
+    }
+
+    [Fact]
+    public async Task Model_loading_does_not_count_against_the_time_limit()
+    {
+        // Loading takes longer than the whole limit; the page itself is read at once and must not time out.
+        var reader = new ScriptedReader((_, _) => Ok("Diphtherie / Tetanus"));
+        var progress = new Collect();
+        var r = await Pipeline(reader, deadlineSeconds: 1, loader: new SlowLoader(TimeSpan.FromSeconds(1.5)))
+            .ReadAsync(BlankPhotos(1), CancellationToken.None, progress);
+
+        Assert.Equal(PageStatus.Read, Assert.Single(r.Pages).Status);
+        Assert.DoesNotContain("READ_TIMEOUT", r.Warnings);
+        // The UI is told the model is loading, then that it is done.
+        Assert.Contains(progress.Reports, p => p.ModelLoading);
+        Assert.False(progress.Reports[^1].ModelLoading);
     }
 }

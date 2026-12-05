@@ -80,7 +80,7 @@
     "read_other": "Leggi libretto ({{count}} pagine)",
     "reading_one": "Lettura di 1 pagina …",
     "reading_other": "Lettura di {{count}} pagine …",
-    "readingHint": "Di solito richiede 10–20 secondi, al massimo 45. Quanto letto fino ad allora viene mostrato.",
+    "readingHint": "Di solito richiede 10–20 secondi, al massimo 30. Quanto letto fino ad allora viene mostrato.",
     "converting": "Preparazione delle pagine …",
     "unavailable": "La lettura automatica non è disponibile su questo dispositivo. Inserisci le dosi a mano.",
     "summary_one": "1 voce trovata su {{pages}} pagine.",
@@ -212,6 +212,7 @@
     "progress": {
       "label": "Avanzamento della lettura",
       "preparing": "Preparazione delle foto …",
+      "loadingModel": "Caricamento del modello di lettura (solo dopo l’avvio o una lunga pausa) …",
       "pages": "Pagina {{done}} di {{total}} letta …",
       "rows": "Rilettura delle righe incerte: {{done}} di {{total}} …",
       "checking": "Verifica delle voci …",

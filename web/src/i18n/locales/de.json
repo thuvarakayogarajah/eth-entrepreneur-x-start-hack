@@ -80,7 +80,7 @@
     "read_other": "Büchlein lesen ({{count}} Seiten)",
     "reading_one": "1 Seite wird gelesen …",
     "reading_other": "{{count}} Seiten werden gelesen …",
-    "readingHint": "Das dauert meist 10–20 Sekunden, höchstens 45. Was bis dann gelesen ist, wird angezeigt.",
+    "readingHint": "Das dauert meist 10–20 Sekunden, höchstens 30. Was bis dann gelesen ist, wird angezeigt.",
     "converting": "Seiten werden vorbereitet …",
     "unavailable": "Automatisches Lesen ist auf diesem Gerät nicht verfügbar. Bitte die Dosen von Hand eintragen.",
     "summary_one": "1 Eintrag auf {{pages}} Seiten gefunden.",
@@ -212,6 +212,7 @@
     "progress": {
       "label": "Fortschritt beim Lesen",
       "preparing": "Fotos werden vorbereitet …",
+      "loadingModel": "Lesemodell wird geladen (nur nach dem Start oder einer längeren Pause) …",
       "pages": "Seite {{done}} von {{total}} gelesen …",
       "rows": "Unsichere Zeilen nochmals lesen: {{done}} von {{total}} …",
       "checking": "Einträge werden geprüft …",

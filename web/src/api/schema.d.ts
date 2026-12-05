@@ -390,6 +390,8 @@ export interface components {
             rows: number | string;
             /** Format: int32 */
             rowsRead: number | string;
+            /** @default false */
+            modelLoading: boolean;
         };
         SituationResult: {
             id: string;
