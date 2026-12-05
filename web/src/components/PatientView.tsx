@@ -43,7 +43,9 @@ export function PatientView({ results, lang, onLang, onClose }: {
   const [stageFor, setStageFor] = useState<Vaccine | null>(null)
   const opener = useRef<HTMLButtonElement | null>(null)
   const stageOpen = useRef(false)
-  stageOpen.current = stageFor !== null
+  useEffect(() => {
+    stageOpen.current = stageFor !== null
+  })
   const closeStage = () => {
     setStageFor(null)
     requestAnimationFrame(() => opener.current?.focus())
