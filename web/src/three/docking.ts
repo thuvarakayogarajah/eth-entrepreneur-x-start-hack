@@ -52,7 +52,10 @@ export function dockingTargets(root: THREE.Object3D, part: string, count: number
       candidates.push(local(new THREE.Vector3(0, tip, 0), new THREE.Vector3(0, 1, 0), m))
     }
   } else {
-    const sampler = new MeshSurfaceSampler(mesh).setRandomGenerator(rand).build()
+    const sampler = new MeshSurfaceSampler(mesh)
+    // setRandomGenerator exists in three r187 but is missing from @types/three.
+    ;(sampler as unknown as { setRandomGenerator(f: () => number): void }).setRandomGenerator(rand)
+    sampler.build()
     for (let i = 0; i < Math.max(200, count * 4); i++) {
       const p = new THREE.Vector3()
       const n = new THREE.Vector3()
