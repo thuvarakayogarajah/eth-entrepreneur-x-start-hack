@@ -88,7 +88,9 @@
     "situations": "Special situation",
     "situationPharmacy": "Possible here",
     "situationDoctor": "Doctor needed",
-    "situationAsk": "Open question"
+    "situationAsk": "Open question",
+    "fillIn": "These details are still missing",
+    "fillInHint": "From the booklet or the person. The result updates at once."
   },
   "group": {
     "today": "Give today",

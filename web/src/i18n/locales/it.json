@@ -88,7 +88,9 @@
     "situations": "Situazione particolare",
     "situationPharmacy": "Possibile qui",
     "situationDoctor": "Serve un medico",
-    "situationAsk": "Domanda aperta"
+    "situationAsk": "Domanda aperta",
+    "fillIn": "Mancano ancora questi dati",
+    "fillInHint": "Dal libretto o dalla persona. Il risultato si aggiorna subito."
   },
   "group": {
     "today": "Possibile oggi",

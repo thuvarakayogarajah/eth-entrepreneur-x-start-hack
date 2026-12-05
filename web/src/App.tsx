@@ -98,7 +98,7 @@ function App() {
   function addDose(v: Vaccine) {
     const rec = patient.history[v]
     if (!rec || !rec.count) update({ history: { ...patient.history, [v]: { ...VACCINATED } } })
-    setScreen('history')
+    // The overview shows the missing history inline, so the field is right there.
     setFocus(f => ({ v, k: (f?.k ?? 0) + 1 }))
   }
 
@@ -175,7 +175,7 @@ function App() {
           <div className="mt-6">
             {step === 'person' && <PatientCard value={patient} onChange={update} extraChecks={extraChecks} />}
             {step === 'history' && (
-              <HistoryCard key={session} value={patient} onChange={update} focus={focus} missing={results.filter(needsHistory).map(r => r.v)} />
+              <HistoryCard key={session} value={patient} onChange={update} focus={focus} />
             )}
             {step === 'questions' && (
               <section aria-labelledby="questions-title" className="rounded-xl border bg-card p-5">
@@ -211,6 +211,10 @@ function App() {
                 none={noneOf(patient.history)}
                 onAddDose={addDose}
                 onNone={setNone}
+                history={patient.history}
+                onHistory={h => update({ history: h })}
+                historyNeeded={results.filter(needsHistory).map(r => r.v)}
+                focus={focus}
                 onPickCanton={() => setPickerOpen(true)}
                 onShowPatient={() => {
                   setPatientLang(i18n.language)

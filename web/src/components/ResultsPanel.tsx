@@ -16,12 +16,14 @@ import {
 } from 'lucide-react'
 
 import { RiskQuestion } from '@/components/RiskQuestion'
+import { HistoryRows } from '@/components/HistoryRows'
 import { CantonSourceBox, PassageSourceBox } from '@/components/SourceBox'
 import { VaccineCard } from '@/components/VaccineCard'
 import { Button } from '@/components/ui/button'
 import { GROUP_ORDER, type Assessment, type Group, type Msg, type RiskFlag, type SituationResult, type Vaccine } from '@/lib/rules'
 import { useMessages } from '@/lib/messages'
 import { cn } from '@/lib/utils'
+import type { History } from '@/lib/history'
 import { useSound } from '@/lib/useSound'
 import { canAnimateNow, prefersReducedMotion } from '@/three/canAnimate'
 import { PATHOGENS_BY_VACCINE } from '@/three/pathogens'
@@ -33,7 +35,7 @@ const GROUP_STYLE: Record<Group, { Icon: LucideIcon; tone: string }> = {
   done: { Icon: CircleCheckIcon, tone: 'bg-status-ok-bg text-status-ok' },
 }
 
-export function ResultsPanel({ error, results, questions, answers, onAnswer, stops, situations, canton, ready, none, onAddDose, onNone, onPickCanton, onShowPatient }: {
+export function ResultsPanel({ error, results, questions, answers, onAnswer, stops, situations, canton, ready, none, onAddDose, onNone, onPickCanton, onShowPatient, history, onHistory, historyNeeded, focus }: {
   /** The rules engine (local API) did not answer. */
   error: boolean
   results: Assessment[]
@@ -51,6 +53,11 @@ export function ResultsPanel({ error, results, questions, answers, onAnswer, sto
   onNone: (v: Vaccine, none: boolean) => void
   onPickCanton: () => void
   onShowPatient: () => void
+  history: History
+  onHistory: (h: History) => void
+  /** Vaccines whose result is missing because of the history: their entry fields are shown under "Missing information". */
+  historyNeeded: Vaccine[]
+  focus: { v: Vaccine; k: number } | null
 }) {
   const { t, msg } = useMessages()
   const { play } = useSound()
@@ -206,6 +213,13 @@ export function ResultsPanel({ error, results, questions, answers, onAnswer, sto
               {t(`group.${g}`)}
               <span className="text-muted-foreground">· {items.length}</span>
             </h3>
+            {g === 'missing' && historyNeeded.length > 0 && (
+              <div className="mb-4 rounded-xl border-2 border-dashed border-status-unk bg-status-unk-bg/40 p-4">
+                <p className="font-bold">{t('results.fillIn')}</p>
+                <p className="text-sm text-muted-foreground">{t('results.fillInHint')}</p>
+                <HistoryRows className="mt-3" history={history} onHistory={onHistory} only={historyNeeded} focus={focus} />
+              </div>
+            )}
             <ul className="grid grid-flow-row-dense gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {items.map(a => (
                 <VaccineCard

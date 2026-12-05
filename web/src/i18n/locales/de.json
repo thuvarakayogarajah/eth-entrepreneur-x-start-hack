@@ -88,7 +88,9 @@
     "situations": "Besondere Situation",
     "situationPharmacy": "Hier möglich",
     "situationDoctor": "Arzt nötig",
-    "situationAsk": "Offene Frage"
+    "situationAsk": "Offene Frage",
+    "fillIn": "Diese Angaben fehlen noch",
+    "fillInHint": "Aus dem Impfausweis oder von der Person. Das Ergebnis passt sich sofort an."
   },
   "group": {
     "today": "Heute möglich",
