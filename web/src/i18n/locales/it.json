@@ -84,6 +84,38 @@
       "reader_unavailable": "La lettura automatica non è disponibile. Inserisci le dosi a mano.",
       "network": "Il servizio locale non risponde. Inserisci le dosi a mano.",
       "unknown": "Lettura non riuscita. Riprova o inserisci le dosi a mano."
+    },
+    "list": {
+      "title": "Letto dal libretto",
+      "birthdate": "Data di nascita",
+      "birthdateMissing": "non trovata",
+      "noEntry": "Nessuna voce per",
+      "empty": "Nessuna vaccinazione trovata su queste pagine.",
+      "sure": "Sicuro",
+      "check": "Da verificare",
+      "read": "Letto",
+      "nothing": "niente di leggibile",
+      "countsFor": "Vale per",
+      "unmapped": "non attribuito",
+      "ambiguous": "Data non chiaramente leggibile: sono mostrate tutte le letture possibili",
+      "or": "o",
+      "noDate": "data illeggibile",
+      "dose": "dose {{n}}",
+      "doseOf": "dose {{n}} di {{total}}",
+      "booster": "richiamo",
+      "where": "pagina {{page}}, riga {{row}}",
+      "match": {
+        "Partial": "riconosciuto in parte",
+        "Fuzzy": "nome simile, da verificare"
+      },
+      "source": {
+        "Label": "etichetta stampata",
+        "Handwriting": "scrittura a mano"
+      },
+      "provenance": {
+        "Copied": "ricopiato",
+        "PatientReported": "secondo la persona"
+      }
     }
   },
   "results": {
@@ -211,6 +243,33 @@
     "pneumococcal": "Pneumococco",
     "meningococcal": "Meningococco",
     "rsv": "VRS"
+  },
+  "antigen": {
+    "diphtheria": "Difterite",
+    "tetanus": "Tetano",
+    "pertussis": "Pertosse",
+    "polio": "Polio",
+    "hib": "Hib",
+    "hepatitis_a": "Epatite A",
+    "hepatitis_b": "Epatite B",
+    "measles": "Morbillo",
+    "mumps": "Orecchioni",
+    "rubella": "Rosolia",
+    "varicella": "Varicella",
+    "influenza": "Influenza",
+    "covid19": "COVID-19",
+    "tbe": "TBE",
+    "herpes_zoster": "Herpes zoster",
+    "pneumococcal": "Pneumococchi",
+    "meningococcal_acwy": "Meningococchi ACWY",
+    "meningococcal_b": "Meningococco B",
+    "rsv": "RSV",
+    "hpv": "HPV",
+    "cholera": "Colera",
+    "yellow_fever": "Febbre gialla",
+    "typhoid": "Tifo",
+    "rabies": "Rabbia",
+    "japanese_encephalitis": "Encefalite giapponese"
   },
   "label": {
     "uptodate": "Aggiornato",

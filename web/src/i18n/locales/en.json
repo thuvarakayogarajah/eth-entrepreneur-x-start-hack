@@ -84,6 +84,38 @@
       "reader_unavailable": "Automatic reading is not available. Please type the doses you see.",
       "network": "The local service is not responding. Please type the doses you see.",
       "unknown": "Reading failed. Please try again or type the doses you see."
+    },
+    "list": {
+      "title": "Read from the booklet",
+      "birthdate": "Date of birth",
+      "birthdateMissing": "not found",
+      "noEntry": "No entry for",
+      "empty": "No vaccinations found on these pages.",
+      "sure": "Sure",
+      "check": "Check",
+      "read": "Read",
+      "nothing": "nothing readable",
+      "countsFor": "Counts for",
+      "unmapped": "not mapped",
+      "ambiguous": "Date not clearly readable: every possible reading is shown",
+      "or": "or",
+      "noDate": "date not readable",
+      "dose": "dose {{n}}",
+      "doseOf": "dose {{n}} of {{total}}",
+      "booster": "booster",
+      "where": "page {{page}}, row {{row}}",
+      "match": {
+        "Partial": "partly recognised",
+        "Fuzzy": "similar name, please check"
+      },
+      "source": {
+        "Label": "printed label",
+        "Handwriting": "handwriting"
+      },
+      "provenance": {
+        "Copied": "copied from another record",
+        "PatientReported": "reported by the person"
+      }
     }
   },
   "results": {
@@ -211,6 +243,33 @@
     "pneumococcal": "Pneumococcal",
     "meningococcal": "Meningococcal",
     "rsv": "RSV"
+  },
+  "antigen": {
+    "diphtheria": "Diphtheria",
+    "tetanus": "Tetanus",
+    "pertussis": "Pertussis",
+    "polio": "Polio",
+    "hib": "Hib",
+    "hepatitis_a": "Hepatitis A",
+    "hepatitis_b": "Hepatitis B",
+    "measles": "Measles",
+    "mumps": "Mumps",
+    "rubella": "Rubella",
+    "varicella": "Varicella",
+    "influenza": "Influenza",
+    "covid19": "COVID-19",
+    "tbe": "TBE",
+    "herpes_zoster": "Herpes zoster",
+    "pneumococcal": "Pneumococcal",
+    "meningococcal_acwy": "Meningococcal ACWY",
+    "meningococcal_b": "Meningococcal B",
+    "rsv": "RSV",
+    "hpv": "HPV",
+    "cholera": "Cholera",
+    "yellow_fever": "Yellow fever",
+    "typhoid": "Typhoid",
+    "rabies": "Rabies",
+    "japanese_encephalitis": "Japanese encephalitis"
   },
   "label": {
     "uptodate": "Up to date",

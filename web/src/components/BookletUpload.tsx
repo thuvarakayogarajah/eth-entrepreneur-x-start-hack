@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { CameraIcon, CircleAlertIcon, ImageUpIcon, LoaderCircleIcon, LockIcon, PlusIcon, ScanTextIcon, XIcon, ZoomInIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { BookletEntries } from '@/components/BookletEntries'
 import { CameraCapture } from '@/components/CameraCapture'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { BookletReadError, bookletStatus, readBooklet, type BookletResult, type ReadError } from '@/lib/bookletApi'
@@ -265,6 +266,9 @@ export function BookletUpload({ photos, onPhotos, result, onResult }: {
           </p>
         )}
       </div>
+
+      {/* Outside the live region: the summary above is announced, the full list is not read out. */}
+      {result && !reading && <BookletEntries result={result} />}
 
       <p className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
         <LockIcon aria-hidden className="size-4 shrink-0" />

@@ -84,6 +84,38 @@
       "reader_unavailable": "Automatisches Lesen ist nicht verfügbar. Bitte die Dosen von Hand eintragen.",
       "network": "Der lokale Dienst antwortet nicht. Bitte die Dosen von Hand eintragen.",
       "unknown": "Lesen fehlgeschlagen. Bitte erneut versuchen oder die Dosen von Hand eintragen."
+    },
+    "list": {
+      "title": "Aus dem Büchlein gelesen",
+      "birthdate": "Geburtsdatum",
+      "birthdateMissing": "nicht gefunden",
+      "noEntry": "Kein Eintrag für",
+      "empty": "Auf diesen Seiten wurden keine Impfungen gefunden.",
+      "sure": "Sicher",
+      "check": "Prüfen",
+      "read": "Gelesen",
+      "nothing": "nichts lesbar",
+      "countsFor": "Zählt für",
+      "unmapped": "nicht zugeordnet",
+      "ambiguous": "Datum nicht eindeutig lesbar: alle möglichen Lesarten werden gezeigt",
+      "or": "oder",
+      "noDate": "Datum nicht lesbar",
+      "dose": "Dosis {{n}}",
+      "doseOf": "Dosis {{n}} von {{total}}",
+      "booster": "Auffrischung",
+      "where": "Seite {{page}}, Zeile {{row}}",
+      "match": {
+        "Partial": "teilweise erkannt",
+        "Fuzzy": "ähnlicher Name, bitte prüfen"
+      },
+      "source": {
+        "Label": "gedrucktes Etikett",
+        "Handwriting": "Handschrift"
+      },
+      "provenance": {
+        "Copied": "abgeschrieben",
+        "PatientReported": "Angabe der Person"
+      }
     }
   },
   "results": {
@@ -211,6 +243,33 @@
     "pneumococcal": "Pneumokokken",
     "meningococcal": "Meningokokken",
     "rsv": "RSV"
+  },
+  "antigen": {
+    "diphtheria": "Diphtherie",
+    "tetanus": "Tetanus",
+    "pertussis": "Pertussis",
+    "polio": "Polio",
+    "hib": "Hib",
+    "hepatitis_a": "Hepatitis A",
+    "hepatitis_b": "Hepatitis B",
+    "measles": "Masern",
+    "mumps": "Mumps",
+    "rubella": "Röteln",
+    "varicella": "Varizellen",
+    "influenza": "Influenza",
+    "covid19": "COVID-19",
+    "tbe": "FSME",
+    "herpes_zoster": "Herpes zoster",
+    "pneumococcal": "Pneumokokken",
+    "meningococcal_acwy": "Meningokokken ACWY",
+    "meningococcal_b": "Meningokokken B",
+    "rsv": "RSV",
+    "hpv": "HPV",
+    "cholera": "Cholera",
+    "yellow_fever": "Gelbfieber",
+    "typhoid": "Typhus",
+    "rabies": "Tollwut",
+    "japanese_encephalitis": "Japanische Enzephalitis"
   },
   "label": {
     "uptodate": "Aktuell",
