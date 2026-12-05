@@ -102,8 +102,6 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo,
         </Button>
         )}
 
-        <LanguageSwitch value={i18n.language} onChange={l => i18n.changeLanguage(l)} label={t('app.language')} />
-
         {canUndo ? (
           <Button variant="secondary" onClick={onUndo} aria-live="polite">
             <RotateCcwIcon aria-hidden />
@@ -117,6 +115,8 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo,
           </Button>
           )
         )}
+
+        <LanguageSwitch value={i18n.language} onChange={l => i18n.changeLanguage(l)} label={t('app.language')} />
 
         {/* Sound and light / dark: icon only, top right corner. */}
         <Button
