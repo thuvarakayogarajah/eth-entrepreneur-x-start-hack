@@ -1,0 +1,29 @@
+# Hard stops (KLV commentary D03 p. 3-4) and open questions. Reference date 2026-12-05.
+- name: pregnancy -> doctor for every vaccine
+  person: { age: 30, canton: ZH, pregnant: true, immunodeficient: false, chronic: false }
+  stops: [r.preg]
+  expectAll: { label: DOCTOR, group: doctor }
+
+- name: no vaccination record -> doctor for every vaccine
+  person: { age: 70, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  noRecord: true
+  stops: [r.hist]
+  expectAll: { label: DOCTOR, group: doctor }
+
+- name: under 16 -> not for the pharmacy
+  person: { age: 15, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  stops: [r.young]
+  expectAll: { label: DOCTOR, group: doctor }
+
+- name: 70, nothing asked yet -> ask pregnancy and immunodeficiency, chronic does not matter at 70
+  person: { age: 70, canton: ZH, pregnant: null, immunodeficient: null, chronic: null }
+  questions: [pregnant, immunodeficient]
+  expect:
+    influenza: { label: missing, group: missing, reason: r.ask }
+
+- name: 50, only chronic not asked -> it changes flu, so it is asked
+  person: { age: 50, canton: ZH, pregnant: false, immunodeficient: false, chronic: null }
+  questions: [chronic]
+  expect:
+    influenza: { label: missing, group: missing, reason: r.ask }
+    dtp_booster: { label: missing, group: missing, reason: r.noEntry }

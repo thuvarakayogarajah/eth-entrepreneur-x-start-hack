@@ -65,7 +65,8 @@
     "notHere": "Doctor needed",
     "cantonUnknown": "Canton not set",
     "questions": "Questions that change the result",
-    "questionsHint": "Ask the person; the result updates immediately."
+    "questionsHint": "Ask the person; the result updates immediately.",
+    "engineDown": "The rules engine is not answering. Start the app with Docker or “dotnet run”, then reload."
   },
   "group": {
     "today": "Give today",

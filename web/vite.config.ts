@@ -5,7 +5,8 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // Backend: ASP.NET Core on localhost (src/VaccNav.Api). Everything stays on this machine.
-const apiTarget = 'http://localhost:5163'
+// API_TARGET overrides it, e.g. when Docker already uses 5163.
+const apiTarget = process.env.API_TARGET ?? 'http://localhost:5163'
 
 export default defineConfig({
   plugins: [

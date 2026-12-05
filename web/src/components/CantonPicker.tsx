@@ -3,7 +3,7 @@ import { MapPinIcon, XIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
-import { CANTONS } from '@/demo/engine'
+import { CANTONS } from '@/lib/rules'
 import { CANTON_FLAGS } from '@/lib/cantonFlags'
 import { useScrollLock } from '@/lib/useScrollLock'
 import { cn } from '@/lib/utils'

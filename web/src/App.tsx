@@ -9,9 +9,10 @@ import { PatientCard } from '@/components/PatientCard'
 import { PatientView } from '@/components/PatientView'
 import { ResultsPanel } from '@/components/ResultsPanel'
 import { Button } from '@/components/ui/button'
-import { REFERENCE_DATE, assessWithOpenQuestions, hardStops, type Vaccine } from '@/demo/engine'
+import { REFERENCE_DATE, type Vaccine } from '@/lib/rules'
 import { formatDate } from '@/lib/messages'
-import { EMPTY_PATIENT, ageError, newEntryId, openQuestions, toPerson, validEntries, type PatientState } from '@/lib/patient'
+import { EMPTY_PATIENT, ageError, newEntryId, toRequest, type PatientState } from '@/lib/patient'
+import { useAssessment } from '@/lib/useAssessment'
 
 const RULES_VERSION = 'DEMO 0.3'
 const CANTON_KEY = 'vaccnav.pharmacyCanton'
@@ -99,11 +100,11 @@ function App() {
   }
 
   const ready = ageError(patient.age) === null
-  const person = toPerson(patient, canton)
-  const { results, questions } = ready
-    ? assessWithOpenQuestions(person, openQuestions(patient), validEntries(patient.entries), patient.none, patient.noRecord)
-    : { results: [], questions: [] }
-  const stops = ready ? hardStops(person, patient.noRecord) : []
+  const request = ready ? JSON.stringify(toRequest(patient, canton)) : null
+  const assessment = useAssessment(request)
+  const results = ready ? (assessment.data?.results ?? []) : []
+  const questions = ready ? (assessment.data?.questions ?? []) : []
+  const stops = ready ? (assessment.data?.stops ?? []) : []
 
   return (
     <div className="min-h-svh bg-background">
@@ -126,6 +127,7 @@ function App() {
           <HistoryCard value={patient} onChange={update} focusId={focusId} />
         </div>
         <ResultsPanel
+          error={assessment.error}
           results={results}
           questions={questions}
           answers={patient}

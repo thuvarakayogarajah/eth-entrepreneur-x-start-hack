@@ -65,7 +65,8 @@
     "notHere": "Médecin requis",
     "cantonUnknown": "Canton non choisi",
     "questions": "Questions qui changent le résultat",
-    "questionsHint": "Posez la question, le résultat se met à jour immédiatement."
+    "questionsHint": "Posez la question, le résultat se met à jour immédiatement.",
+    "engineDown": "Le moteur de règles ne répond pas. Démarrez l’app avec Docker ou « dotnet run » puis rechargez."
   },
   "group": {
     "today": "Possible aujourd’hui",

@@ -4,7 +4,7 @@ import { BanIcon, CalendarIcon, ChevronDownIcon, PlusIcon, ShieldCheckIcon, Shie
 import { CantonSourceBox, PassageSourceBox } from '@/components/SourceBox'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
-import { LABEL_TONE, type Assessment } from '@/demo/engine'
+import { LABEL_TONE, type Assessment } from '@/lib/rules'
 import { useMessages } from '@/lib/messages'
 import { cn } from '@/lib/utils'
 

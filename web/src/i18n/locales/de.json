@@ -65,7 +65,8 @@
     "notHere": "Arzt nötig",
     "cantonUnknown": "Kanton nicht gewählt",
     "questions": "Fragen, die das Ergebnis ändern",
-    "questionsHint": "Die Person fragen, das Ergebnis passt sich sofort an."
+    "questionsHint": "Die Person fragen, das Ergebnis passt sich sofort an.",
+    "engineDown": "Die Regel-Engine antwortet nicht. App über Docker oder «dotnet run» starten und neu laden."
   },
   "group": {
     "today": "Heute möglich",

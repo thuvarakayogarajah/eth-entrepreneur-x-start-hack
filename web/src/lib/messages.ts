@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import type { Msg } from '@/demo/engine'
+import type { Msg } from '@/lib/rules'
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 

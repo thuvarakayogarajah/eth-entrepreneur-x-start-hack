@@ -1,0 +1,44 @@
+# Influenza (D01 p. 15, 24, 25) and COVID-19 (D01 p. 16). Reference date 2026-12-05.
+- name: flu from 65, nothing this season on record -> seasonal dose due
+  person: { age: 70, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  expect:
+    influenza: { label: seasonal, group: today, pharmacy: true }
+
+- name: flu already given this season
+  person: { age: 70, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries: [{ vaccine: influenza, date: 2026-10-20 }]
+  expect:
+    influenza: { label: uptodate, group: done, reason: r.grp }
+
+- name: flu given last season -> due again
+  person: { age: 70, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries: [{ vaccine: influenza, date: 2025-10-20 }]
+  expect:
+    influenza: { label: seasonal, group: today }
+
+- name: flu under 65 without risk -> not recommended
+  person: { age: 40, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  expect:
+    influenza: { label: notapp, group: done, reason: r.nogrp }
+
+- name: flu under 65 with chronic condition -> recommended (complication risk, p. 24)
+  person: { age: 40, canton: ZH, pregnant: false, immunodeficient: false, chronic: true }
+  expect:
+    influenza: { label: seasonal, group: today }
+
+- name: covid from 65, last dose 4 months ago -> wait until 6 months
+  person: { age: 70, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries: [{ vaccine: covid19, date: 2026-08-01 }]
+  expect:
+    covid19: { label: uptodate, group: done, next: 2027-02-01, reason: r.covidAge }
+
+- name: covid from 65, last dose 9 months ago -> due
+  person: { age: 70, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries: [{ vaccine: covid19, date: 2026-03-15 }]
+  expect:
+    covid19: { label: seasonal, group: today, next: 2026-09-15 }
+
+- name: covid under 65 with chronic condition -> not encoded, point to the BAG recommendation
+  person: { age: 50, canton: ZH, pregnant: false, immunodeficient: false, chronic: true }
+  expect:
+    covid19: { label: norule, group: missing, reason: r.covidRisk }

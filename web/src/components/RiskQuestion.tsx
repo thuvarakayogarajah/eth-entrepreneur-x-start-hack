@@ -1,7 +1,7 @@
 import { BabyIcon, HeartPulseIcon, ShieldAlertIcon, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import type { RiskFlag } from '@/demo/engine'
+import type { RiskFlag } from '@/lib/rules'
 import { cn } from '@/lib/utils'
 
 const RISK_META: Record<RiskFlag, { label: string; Icon: LucideIcon }> = {

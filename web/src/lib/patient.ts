@@ -1,4 +1,4 @@
-import { REFERENCE_DATE, RISK_FLAGS, type HistoryEntry, type Person, type RiskFlag, type Vaccine } from '@/demo/engine'
+import { REFERENCE_DATE, RISK_FLAGS, type AssessRequest, type HistoryEntry, type RiskFlag, type Vaccine } from '@/lib/rules'
 
 /** Everything about the current patient. Lives in memory only and is cleared with "New patient". */
 export type PatientState = {
@@ -30,13 +30,17 @@ export function ageError(age: string): 'err.age' | null {
   return age === '' || !Number.isInteger(n) || n < 1 || n > 120 ? 'err.age' : null
 }
 
-export function toPerson(s: PatientState, canton: string): Person {
+/** The request for the rules engine. Unanswered risk checks stay null: the engine asks instead of assuming. */
+export function toRequest(s: PatientState, canton: string): AssessRequest {
   return {
     age: Number(s.age),
     canton,
-    pregnant: s.pregnant === true,
-    immunodeficient: s.immunodeficient === true,
-    chronic: s.chronic === true,
+    pregnant: s.pregnant,
+    immunodeficient: s.immunodeficient,
+    chronic: s.chronic,
+    noRecord: s.noRecord,
+    entries: validEntries(s.entries).map(e => ({ vaccine: e.v, date: e.d, dose: e.n })),
+    none: s.none,
   }
 }
 

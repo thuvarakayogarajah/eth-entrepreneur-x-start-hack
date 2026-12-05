@@ -5,7 +5,7 @@ import { RiskQuestion } from '@/components/RiskQuestion'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { RISK_FLAGS } from '@/demo/engine'
+import { RISK_FLAGS } from '@/lib/rules'
 import { ageError, type PatientState } from '@/lib/patient'
 import { cn } from '@/lib/utils'
 

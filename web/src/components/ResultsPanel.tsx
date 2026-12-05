@@ -7,6 +7,7 @@ import {
   MessageCircleQuestionIcon,
   OctagonAlertIcon,
   PresentationIcon,
+  ServerCrashIcon,
   StethoscopeIcon,
   UserRoundIcon,
   type LucideIcon,
@@ -15,7 +16,7 @@ import {
 import { RiskQuestion } from '@/components/RiskQuestion'
 import { VaccineRow } from '@/components/VaccineRow'
 import { Button } from '@/components/ui/button'
-import { GROUP_ORDER, type Assessment, type Group, type Msg, type RiskFlag, type Vaccine } from '@/demo/engine'
+import { GROUP_ORDER, type Assessment, type Group, type Msg, type RiskFlag, type Vaccine } from '@/lib/rules'
 import { useMessages } from '@/lib/messages'
 import { cn } from '@/lib/utils'
 
@@ -26,7 +27,9 @@ const GROUP_STYLE: Record<Group, { Icon: LucideIcon; tone: string }> = {
   done: { Icon: CircleCheckIcon, tone: 'bg-status-ok-bg text-status-ok' },
 }
 
-export function ResultsPanel({ results, questions, answers, onAnswer, stops, canton, ready, none, onAddDose, onNone, onPickCanton, onShowPatient }: {
+export function ResultsPanel({ error, results, questions, answers, onAnswer, stops, canton, ready, none, onAddDose, onNone, onPickCanton, onShowPatient }: {
+  /** The rules engine (local API) did not answer. */
+  error: boolean
   results: Assessment[]
   /** Unanswered risk checks that would change at least one result. */
   questions: RiskFlag[]
@@ -43,6 +46,15 @@ export function ResultsPanel({ results, questions, answers, onAnswer, stops, can
 }) {
   const { t, msg } = useMessages()
   const [open, setOpen] = useState<Vaccine | null>(null)
+
+  if (ready && error) {
+    return (
+      <div role="alert" className="flex min-h-80 flex-col items-center justify-center gap-3 rounded-xl border-2 border-destructive p-8 text-center text-destructive">
+        <ServerCrashIcon aria-hidden className="size-12" />
+        <p className="max-w-md text-lg font-bold">{t('results.engineDown')}</p>
+      </div>
+    )
+  }
 
   if (!ready) {
     return (

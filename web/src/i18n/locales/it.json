@@ -65,7 +65,8 @@
     "notHere": "Serve il medico",
     "cantonUnknown": "Cantone non scelto",
     "questions": "Domande che cambiano il risultato",
-    "questionsHint": "Chieda alla persona: il risultato si aggiorna subito."
+    "questionsHint": "Chieda alla persona: il risultato si aggiorna subito.",
+    "engineDown": "Il motore delle regole non risponde. Avvia l’app con Docker o «dotnet run», poi ricarica."
   },
   "group": {
     "today": "Possibile oggi",

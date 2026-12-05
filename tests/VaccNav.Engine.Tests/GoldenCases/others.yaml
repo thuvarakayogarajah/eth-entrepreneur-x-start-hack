@@ -1,0 +1,52 @@
+# TBE (D01 p. 22), shingles (D01 p. 15), pneumococcal (D01 p. 15-16, 19), RSV (D05). Reference date 2026-12-05.
+- name: TBE booster 10 years after the third dose -> due
+  person: { age: 50, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries: [{ vaccine: tbe, date: 2015-04-01, dose: 3 }]
+  expect:
+    tbe: { label: booster, group: today, next: 2025-04-01 }
+
+- name: TBE primary series incomplete -> catch-up
+  person: { age: 50, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries: [{ vaccine: tbe, date: 2026-01-10, dose: 1 }]
+  expect:
+    tbe: { label: catchup, group: today, reason: r.fcatch }
+
+- name: TBE in Ticino -> not a risk area, exposure decides
+  person: { age: 50, canton: TI, pregnant: false, immunodeficient: false, chronic: false }
+  expect:
+    tbe: { label: missing, group: missing, reason: r.tbeTicino }
+
+- name: shingles from 65, confirmed never vaccinated -> first dose
+  person: { age: 70, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  none: [herpes_zoster]
+  expect:
+    herpes_zoster: { label: catchup, group: today, reason: r.z0 }
+
+- name: shingles second dose not before 2 months after the first -> nothing to do today
+  person: { age: 70, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries: [{ vaccine: herpes_zoster, date: 2026-11-01 }]
+  expect:
+    herpes_zoster: { label: catchup, group: done, next: 2027-01-01, reason: r.z1 }
+
+- name: pneumococcal from 65, never vaccinated, Aargau does not list it -> doctor needed
+  person: { age: 70, canton: AG, pregnant: false, immunodeficient: false, chronic: false }
+  none: [pneumococcal]
+  expect:
+    pneumococcal: { label: catchup, group: doctor, pharmacy: false, pharmacyReason: c.notList }
+
+- name: pneumococcal in Neuchatel - cantonal list says no, pharmaSuisse says yes -> doctor, sources differ
+  person: { age: 70, canton: NE, pregnant: false, immunodeficient: false, chronic: false }
+  none: [pneumococcal]
+  expect:
+    pneumococcal: { label: catchup, group: doctor, pharmacy: false, pharmacyReason: c.notList, pharmacyFlag: c.differs }
+
+- name: pneumococcal already given -> the earlier vaccine type decides, ask
+  person: { age: 70, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries: [{ vaccine: pneumococcal, date: 2020-01-01 }]
+  expect:
+    pneumococcal: { label: missing, group: missing, reason: r.pPrev }
+
+- name: RSV not covered by basic insurance for non-pregnant persons; no rule yet
+  person: { age: 80, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  expect:
+    rsv: { label: norule, group: missing, coverage: cov.rsvNotCovered }

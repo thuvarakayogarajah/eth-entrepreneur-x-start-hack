@@ -20,6 +20,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/assess": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Status, pharmacy permission, coverage and sources for all core vaccines of one person. */
+        post: operations["Assess"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/booklet/status": {
         parameters: {
             query?: never;
@@ -75,6 +92,41 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Assessment: {
+            v: string;
+            coverage: components["schemas"]["Coverage"];
+            label: string;
+            group: string;
+            reasons: components["schemas"]["Msg"][];
+            calc: components["schemas"]["Msg"][];
+            sources: components["schemas"]["SourceRef"][];
+            /** Format: date */
+            next: null | string;
+            pharmacy: components["schemas"]["PharmacyDecision"];
+            actionable: boolean;
+            /** Format: int32 */
+            doses: number | string;
+            /** Format: date */
+            last: null | string;
+        };
+        AssessRequest: {
+            /** Format: int32 */
+            age: number | string;
+            canton: string;
+            pregnant: null | boolean;
+            immunodeficient: null | boolean;
+            chronic: null | boolean;
+            noRecord: boolean;
+            entries: components["schemas"]["HistoryEntry"][];
+            none: string[];
+        };
+        AssessResponse: {
+            /** Format: date */
+            referenceDate: string;
+            results: components["schemas"]["Assessment"][];
+            questions: string[];
+            stops: components["schemas"]["Msg"][];
+        };
         BirthdateReading: {
             /** Format: date */
             value: null | string;
@@ -135,6 +187,15 @@ export interface components {
             modelInstalled: boolean;
             secondPass: boolean;
         };
+        CantonSource: {
+            title: string;
+            url: string;
+            date: string;
+            note: null | string;
+            generalConditions: string;
+            pharmaSuisse: string;
+            differs: boolean;
+        };
         ConfirmedEntry: {
             id: string;
             include: boolean;
@@ -160,6 +221,10 @@ export interface components {
         ConfirmResult: {
             history: components["schemas"]["VaccinationHistory"];
             problems: components["schemas"]["ConfirmProblem"][];
+        };
+        Coverage: {
+            key: string;
+            source?: null | components["schemas"]["SourceRef"];
         };
         DateCandidate: {
             /** Format: date */
@@ -197,6 +262,24 @@ export interface components {
             provenance: components["schemas"]["Provenance"];
             sourceEntryId: null | string;
         };
+        HistoryEntry: {
+            vaccine: string;
+            /** Format: date */
+            date: null | string;
+            /** Format: int32 */
+            dose?: null | number | string;
+        };
+        HttpValidationProblemDetails: {
+            type?: null | string;
+            title?: null | string;
+            /** Format: int32 */
+            status?: null | number | string;
+            detail?: null | string;
+            instance?: null | string;
+            errors?: {
+                [key: string]: string[];
+            };
+        };
         /** Format: binary */
         IFormFile: string;
         IFormFileCollection: components["schemas"]["IFormFile"][];
@@ -210,8 +293,26 @@ export interface components {
         };
         /** @enum {unknown} */
         MatchKind: "Exact" | "Partial" | "Fuzzy" | "None";
+        Msg: {
+            key: string;
+            params?: null | Record<string, never>;
+        };
+        PharmacyDecision: {
+            ok: null | boolean;
+            msgs: components["schemas"]["Msg"][];
+            sources: components["schemas"]["CantonSource"][];
+        };
         /** @enum {unknown} */
         Provenance: "Original" | "Copied" | "PatientReported";
+        SourceRef: {
+            doc: string;
+            title: string;
+            version: string;
+            url: null | string;
+            /** Format: int32 */
+            page: number | string;
+            passage?: null | string;
+        };
         VaccinationHistory: {
             /** Format: date */
             birthdate: null | string;
@@ -241,6 +342,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    Assess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssessRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
             };
         };
     };
