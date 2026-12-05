@@ -108,7 +108,35 @@
     "print": "Print",
     "close": "Back",
     "privacy": "Nothing from this conversation is stored.",
-    "date": "As of {{d}}"
+    "date": "As of {{d}}",
+    "subtitle": "{{app}} · Pharmacy in the canton of {{c}}",
+    "name": "Name",
+    "nameHint": "fill in by hand",
+    "canton": "Canton of the pharmacy",
+    "fact": {
+      "yes": "Yes",
+      "no": "No",
+      "notAsked": "Not asked"
+    },
+    "overview": "Your vaccinations at a glance",
+    "col": {
+      "vaccine": "Vaccination",
+      "last": "Last dose",
+      "doses": "Doses",
+      "status": "Status"
+    },
+    "status": {
+      "today": "Recommended now",
+      "doctor": "Discuss with a doctor",
+      "missing": "Information missing",
+      "done": "Not needed for now"
+    },
+    "noRecord": "No dose on record",
+    "nextWindow": "Next dose: {{d}} to {{d2}}",
+    "sources": "Basis of this information",
+    "reviewedBy": "Reviewed by (professional)",
+    "dateSignature": "Date, signature",
+    "footer": "{{app}} · Rules {{v}} · Reference date {{d}}"
   },
   "r": {
     "young": "Under 16: pharmacy administration not provided for.",

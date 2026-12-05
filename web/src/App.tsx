@@ -135,7 +135,7 @@ function App() {
     <div className="min-h-svh bg-background">
       <AppHeader canton={canton} onPickCanton={() => setPickerOpen(true)} onNewPatient={newPatient} canUndo={!!undo} onUndo={undoNewPatient} />
 
-      <div role="note" className="border-b bg-status-doc-bg text-sm text-status-doc">
+      <div role="note" className="border-b bg-status-doc-bg text-sm text-status-doc print:hidden">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1.5 sm:px-6">
           <TriangleAlertIcon aria-hidden className="size-4 shrink-0" />
           <span className="mr-auto">{t('app.demo')}</span>
@@ -146,7 +146,7 @@ function App() {
         </div>
       </div>
 
-      <main className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+      <main className="mx-auto grid max-w-7xl print:hidden grid-cols-1 items-start gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
         <div className="space-y-5">
           <PatientCard value={patient} onChange={update} extraChecks={extraChecks} />
           <HistoryCard key={session} value={patient} onChange={update} focus={focus} missing={results.filter(needsHistory).map(r => r.v)} />
@@ -172,7 +172,7 @@ function App() {
         />
       </main>
 
-      <footer className="mx-auto flex max-w-7xl items-center gap-2 px-4 pb-7 text-sm text-muted-foreground sm:px-6">
+      <footer className="mx-auto flex max-w-7xl print:hidden items-center gap-2 px-4 pb-7 text-sm text-muted-foreground sm:px-6">
         <LockIcon aria-hidden className="size-4 shrink-0" />
         {t('app.footer', { d: formatDate(REFERENCE_DATE, i18n.language), v: RULES_VERSION })}
       </footer>
@@ -190,7 +190,7 @@ function App() {
       )}
 
       {patientView && ready && (
-        <PatientView results={results} lang={patientLang} onLang={setPatientLang} onClose={() => {
+        <PatientView results={results} person={patient} canton={canton} rulesVersion={RULES_VERSION} lang={patientLang} onLang={setPatientLang} onClose={() => {
             play('dismiss')
             setPatientView(false)
           }} />

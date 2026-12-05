@@ -108,7 +108,35 @@
     "print": "Drucken",
     "close": "Zurück",
     "privacy": "Nichts aus diesem Gespräch wird gespeichert.",
-    "date": "Stand: {{d}}"
+    "date": "Stand: {{d}}",
+    "subtitle": "{{app}} · Apotheke im Kanton {{c}}",
+    "name": "Name",
+    "nameHint": "von Hand eintragen",
+    "canton": "Kanton der Apotheke",
+    "fact": {
+      "yes": "Ja",
+      "no": "Nein",
+      "notAsked": "Nicht gefragt"
+    },
+    "overview": "Ihre Impfungen auf einen Blick",
+    "col": {
+      "vaccine": "Impfung",
+      "last": "Letzte Dosis",
+      "doses": "Dosen",
+      "status": "Stand"
+    },
+    "status": {
+      "today": "Jetzt empfohlen",
+      "doctor": "Mit Arzt/Ärztin besprechen",
+      "missing": "Angaben fehlen",
+      "done": "Im Moment nicht nötig"
+    },
+    "noRecord": "Keine Dosis erfasst",
+    "nextWindow": "Nächste Dosis: {{d}} bis {{d2}}",
+    "sources": "Grundlage dieser Angaben",
+    "reviewedBy": "Geprüft durch (Fachperson)",
+    "dateSignature": "Datum, Unterschrift",
+    "footer": "{{app}} · Regeln {{v}} · Stichtag {{d}}"
   },
   "r": {
     "young": "Unter 16 Jahren: Abgabe in der Apotheke nicht vorgesehen.",

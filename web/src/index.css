@@ -171,10 +171,38 @@
     --color-status-unk-bg: var(--status-unk-bg);
 }
 
-/* Print only the patient sheet. */
+/* Print only the patient sheet: an A4 report, always in the light palette, with page numbers. */
+@page {
+    size: A4;
+    margin: 14mm 14mm 16mm;
+    @bottom-right { content: counter(page) " / " counter(pages); font-size: 8pt; color: #5e5e5e; }
+}
 @media print {
+    html, body { background: #fff !important; }
     body * { visibility: hidden; }
     .patient-sheet, .patient-sheet * { visibility: visible; }
-    .patient-sheet { position: absolute; inset: 0 auto auto 0; width: 100%; border: 0; }
+    .patient-sheet { position: absolute; inset: 0 auto auto 0; width: 100%; height: auto; overflow: visible; border: 0; background: #fff; }
     .patient-sheet button { display: none; }
+    .dark {
+        --background: oklch(0.985 0.004 230);
+        --foreground: oklch(0.22 0.03 240);
+        --card: oklch(1 0 0);
+        --card-foreground: oklch(0.22 0.03 240);
+        --primary: oklch(0.5 0.09 220);
+        --primary-foreground: oklch(0.99 0 0);
+        --muted: oklch(0.965 0.008 230);
+        --muted-foreground: oklch(0.46 0.03 240);
+        --accent: oklch(0.95 0.02 215);
+        --accent-foreground: oklch(0.3 0.06 225);
+        --border: oklch(0.9 0.012 230);
+        --status-due: oklch(0.47 0.16 262);
+        --status-due-bg: oklch(0.95 0.03 262);
+        --status-ok: oklch(0.5 0.12 155);
+        --status-ok-bg: oklch(0.95 0.04 155);
+        --status-doc: oklch(0.5 0.11 70);
+        --status-doc-bg: oklch(0.96 0.05 85);
+        --status-unk: oklch(0.45 0.04 255);
+        --status-unk-bg: oklch(0.94 0.015 255);
+    }
+    .print-exact { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

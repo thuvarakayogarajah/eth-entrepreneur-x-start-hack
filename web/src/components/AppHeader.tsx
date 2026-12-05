@@ -36,7 +36,7 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo 
   const sound = useSound()
   const SoundIcon = sound.enabled ? Volume2Icon : VolumeXIcon
   return (
-    <header className="border-b bg-card">
+    <header className="border-b bg-card print:hidden">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
         <div className="mr-auto flex items-center gap-3">
           <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground">

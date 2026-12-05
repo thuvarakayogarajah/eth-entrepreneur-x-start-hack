@@ -108,7 +108,35 @@
     "print": "Stampa",
     "close": "Indietro",
     "privacy": "Nulla di questa conversazione viene salvato.",
-    "date": "Aggiornato al {{d}}"
+    "date": "Aggiornato al {{d}}",
+    "subtitle": "{{app}} · Farmacia nel cantone {{c}}",
+    "name": "Nome",
+    "nameHint": "da compilare a mano",
+    "canton": "Cantone della farmacia",
+    "fact": {
+      "yes": "Sì",
+      "no": "No",
+      "notAsked": "Non chiesto"
+    },
+    "overview": "Le sue vaccinazioni in sintesi",
+    "col": {
+      "vaccine": "Vaccinazione",
+      "last": "Ultima dose",
+      "doses": "Dosi",
+      "status": "Stato"
+    },
+    "status": {
+      "today": "Raccomandato ora",
+      "doctor": "Da discutere con un medico",
+      "missing": "Mancano informazioni",
+      "done": "Non necessario per ora"
+    },
+    "noRecord": "Nessuna dose registrata",
+    "nextWindow": "Prossima dose: dal {{d}} al {{d2}}",
+    "sources": "Base di queste informazioni",
+    "reviewedBy": "Verificato da (professionista)",
+    "dateSignature": "Data, firma",
+    "footer": "{{app}} · Regole {{v}} · Data di riferimento {{d}}"
   },
   "r": {
     "young": "Sotto i 16 anni: somministrazione in farmacia non prevista.",

@@ -6,6 +6,7 @@ import { PathogenPoster } from '@/components/PathogenPoster'
 import { Button } from '@/components/ui/button'
 import { REFERENCE_DATE, type Assessment, type Group, type Vaccine } from '@/lib/rules'
 import { useMessages } from '@/lib/messages'
+import { fact, reportRows, reportSources } from '@/lib/report'
 import { useSound } from '@/lib/useSound'
 import { useScrollLock } from '@/lib/useScrollLock'
 import { cn } from '@/lib/utils'
@@ -13,6 +14,14 @@ import { PATHOGENS_BY_VACCINE } from '@/three/pathogens'
 
 // three.js is only downloaded when the 3D view is opened.
 const PathogenStage = lazy(() => import('@/components/PathogenStage'))
+
+/** Status pill per group: the patient's wording, colour plus icon (never colour alone). */
+const STATUS: Record<Group, { Icon: LucideIcon; tone: string }> = {
+  today: { Icon: CalendarCheckIcon, tone: 'bg-status-due-bg text-status-due' },
+  doctor: { Icon: StethoscopeIcon, tone: 'bg-status-doc-bg text-status-doc' },
+  missing: { Icon: CircleHelpIcon, tone: 'bg-status-unk-bg text-status-unk' },
+  done: { Icon: CircleCheckIcon, tone: 'bg-status-ok-bg text-status-ok' },
+}
 
 const SECTION: Record<Group, { title: string; text?: string; Icon: LucideIcon; tone: string }> = {
   today: { title: 'pv.today', text: 'pv.todayText', Icon: CalendarCheckIcon, tone: 'border-primary bg-accent text-accent-foreground' },
@@ -25,8 +34,12 @@ const SECTION: Record<Group, { title: string; text?: string; Icon: LucideIcon; t
  * Plain-language view for the patient: big type, no rule details, its own language
  * (the patient may not speak the pharmacist's language). Printable as a take-home sheet.
  */
-export function PatientView({ results, lang, onLang, onClose }: {
+export function PatientView({ results, person, canton, rulesVersion, lang, onLang, onClose }: {
   results: Assessment[]
+  /** The facts the answers rest on, as answered at the counter (never assumed). */
+  person: { age: string; pregnant: boolean | null; immunodeficient: boolean | null; chronic: boolean | null }
+  canton: string
+  rulesVersion: string
   lang: string
   onLang: (l: string) => void
   onClose: () => void
@@ -65,6 +78,8 @@ export function PatientView({ results, lang, onLang, onClose }: {
   }, [])
 
   const by = (g: Group) => results.filter(r => r.group === g)
+  const rows = reportRows(results)
+  const sources = reportSources(results)
 
   return (
     <div
@@ -74,8 +89,8 @@ export function PatientView({ results, lang, onLang, onClose }: {
       lang={lang}
       className="patient-sheet fixed inset-0 z-50 overflow-auto bg-background"
     >
-      <div className="mx-auto max-w-4xl px-5 py-6 sm:px-8 sm:py-10">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-8 sm:py-10 print:max-w-none print:p-0">
+        <div className="flex flex-wrap items-center gap-3 print:hidden">
           <Button ref={back} variant="outline" size="lg" onClick={onClose}>
             <ArrowLeftIcon aria-hidden />
             {t('pv.close')}
@@ -92,89 +107,170 @@ export function PatientView({ results, lang, onLang, onClose }: {
           </div>
         </div>
 
-        <h1 id="pv-title" className="mt-8 text-4xl font-bold">
-          {t('pv.title')}
-        </h1>
-        <p className="mt-2 text-xl text-muted-foreground">{t('pv.date', { d: date(REFERENCE_DATE) })}</p>
-        <p className="mt-4 text-xl leading-relaxed">{t('pv.intro')}</p>
+        {/* The report: a take-home sheet that reads like a document (header, person, overview table,
+            explanations, sources, signature). Same layout on screen and on paper. */}
+        <article className="mt-6 overflow-hidden rounded-2xl border bg-card print:mt-0 print:rounded-none print:border-0">
+          <div aria-hidden className="h-2 bg-primary print-exact" />
+          <div className="px-5 py-6 sm:px-8">
+            <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+              <div>
+                <h1 id="pv-title" className="text-3xl font-bold sm:text-4xl">
+                  {t('pv.title')}
+                </h1>
+                <p className="mt-1 text-lg text-muted-foreground">{t('pv.subtitle', { app: t('app.title'), c: canton || '–' })}</p>
+              </div>
+              <p className="text-lg text-muted-foreground">{t('pv.date', { d: date(REFERENCE_DATE) })}</p>
+            </header>
 
-        <div className="mt-8 space-y-8">
-          {(['today', 'doctor'] as const).map(g => {
-            const items = by(g)
-            if (!items.length) return null
-            const s = SECTION[g]
-            return (
-              <section key={g}>
-                <h2 className="flex items-center gap-3 text-2xl font-bold">
-                  <s.Icon aria-hidden className="size-8 shrink-0" />
-                  {t(s.title)}
-                </h2>
-                <ul className="mt-3 space-y-3">
-                  {items.map(a => (
-                    <li key={a.v} className={cn('flex flex-col-reverse gap-4 rounded-xl border-l-8 p-5 sm:flex-row sm:items-center', s.tone)}>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="text-2xl font-bold">{t(`vaccine.${a.v}`)}</h3>
-                        <p className="mt-2 text-xl leading-relaxed text-foreground">{t(`explainer.${a.v}`)}</p>
-                        <p className="mt-2 text-xl leading-relaxed font-bold text-foreground">{t(s.text!)}</p>
-                        <Button
-                          variant="outline"
-                          size="lg"
-                          className="mt-4"
-                          onClick={e => {
-                            opener.current = e.currentTarget
-                            play('present')
-                            setStageFor(a.v)
-                          }}
-                        >
-                          <BoxIcon aria-hidden />
-                          {t('pathogen3d.show')}
-                        </Button>
-                      </div>
-                      <div className="flex shrink-0 gap-1">
-                        {PATHOGENS_BY_VACCINE[a.v].map(id => (
-                          <PathogenPoster key={id} id={id} className="size-24" />
-                        ))}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )
-          })}
+            {/* Person: what the answers rest on. No name is ever entered in the app; it is written on the sheet. */}
+            <section aria-labelledby="pv-person" className="mt-6 rounded-xl bg-muted p-5 print-exact">
+              <h2 id="pv-person" className="sr-only">{t('patient.title')}</h2>
+              <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
+                <span className="text-sm font-bold tracking-wide text-muted-foreground uppercase">{t('pv.name')}</span>
+                <span aria-hidden className="min-w-48 flex-1 border-b border-foreground/40 pb-1" />
+                <span className="text-sm text-muted-foreground italic">{t('pv.nameHint')}</span>
+              </div>
+              <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-5">
+                {[
+                  ['patient.age', person.age ? `${person.age} ${t('patient.years')}` : '–'],
+                  ['pv.canton', canton || '–'],
+                  ['patient.pregnant', t(`pv.fact.${fact(person.pregnant)}`)],
+                  ['patient.immuno', t(`pv.fact.${fact(person.immunodeficient)}`)],
+                  ['patient.chronic', t(`pv.fact.${fact(person.chronic)}`)],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="text-xs font-bold tracking-wide text-muted-foreground uppercase">{t(k)}</dt>
+                    <dd className="text-lg font-bold">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
 
-          {(['missing', 'done'] as const).map(g => {
-            const items = by(g)
-            if (!items.length) return null
-            const s = SECTION[g]
-            return (
-              <section key={g}>
-                <h2 className="flex items-center gap-3 text-2xl font-bold">
-                  <s.Icon aria-hidden className="size-8 shrink-0" />
-                  {t(s.title)}
-                </h2>
-                {s.text && <p className="mt-2 text-xl leading-relaxed">{t(s.text)}</p>}
-                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-                  {items.map(a => (
-                    <li key={a.v} className="rounded-lg border bg-card px-4 py-3 text-xl">
-                      <span className="font-bold">{t(`vaccine.${a.v}`)}</span>
-                      {a.next && g === 'done' && (
-                        <span className="block text-lg text-muted-foreground">{t('pv.next', { d: date(a.next) })}</span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )
-          })}
-        </div>
+            <p className="mt-5 text-xl leading-relaxed print:text-base">{t('pv.intro')}</p>
 
-        <p className="mt-10 border-t pt-4 text-lg text-muted-foreground">
-          <i>{t('pv.general')}</i>
-        </p>
-        <p className="mt-2 flex items-center gap-2 text-lg text-muted-foreground">
-          <LockIcon aria-hidden className="size-5 shrink-0" />
-          {t('pv.privacy')}
-        </p>
+            {/* Overview: every vaccine, what is on record and where it stands. */}
+            <section aria-labelledby="pv-overview" className="mt-8 print:mt-5">
+              <h2 id="pv-overview" className="flex items-center gap-3 text-2xl font-bold">
+                <span aria-hidden className="h-7 w-1.5 rounded-full bg-primary print-exact" />
+                {t('pv.overview')}
+              </h2>
+              <table className="mt-3 w-full border-collapse text-left text-lg print:text-base">
+                <thead>
+                  <tr className="bg-foreground text-background print-exact">
+                    <th scope="col" className="rounded-tl-lg px-3 py-2 text-sm font-bold">{t('pv.col.vaccine')}</th>
+                    <th scope="col" className="hidden px-3 py-2 text-sm font-bold sm:table-cell">{t('pv.col.last')}</th>
+                    <th scope="col" className="hidden px-3 py-2 text-sm font-bold sm:table-cell">{t('pv.col.doses')}</th>
+                    <th scope="col" className="rounded-tr-lg px-3 py-2 text-sm font-bold">{t('pv.col.status')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r, i) => {
+                    const st = STATUS[r.group]
+                    return (
+                      <tr key={r.v} className={cn('break-inside-avoid border-b align-top', i % 2 === 0 && 'bg-muted/60 print-exact')}>
+                        <th scope="row" className="px-3 py-2.5 font-bold">
+                          {t(`vaccine.${r.v}`)}
+                          {/* On narrow screens the record moves under the name. */}
+                          <span className="block text-base font-normal text-muted-foreground sm:hidden">
+                            {r.last ? `${t('pv.col.last')}: ${date(r.last)}` : t('pv.noRecord')}
+                          </span>
+                        </th>
+                        <td className="hidden px-3 py-2.5 whitespace-nowrap sm:table-cell">{r.last ? date(r.last) : '–'}</td>
+                        <td className="hidden px-3 py-2.5 sm:table-cell">{r.doses ?? '–'}</td>
+                        <td className="px-3 py-2.5">
+                          <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-base font-bold whitespace-nowrap print-exact', st.tone)}>
+                            <st.Icon aria-hidden className="size-4 shrink-0" />
+                            {t(`pv.status.${r.group}`)}
+                          </span>
+                          {r.next && (
+                            <span className="mt-1 block text-base text-muted-foreground">
+                              {r.latest ? t('pv.nextWindow', { d: date(r.next), d2: date(r.latest) }) : t('pv.next', { d: date(r.next) })}
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+              {rows.some(r => r.group === 'missing') && <p className="mt-3 text-lg">{t('pv.missingText')}</p>}
+            </section>
+
+            {/* Plain-language explanation of what is recommended or needs a doctor. */}
+            {(['today', 'doctor'] as const).map(g => {
+              const items = by(g)
+              if (!items.length) return null
+              const s = SECTION[g]
+              return (
+                <section key={g} className="mt-8 print:mt-5">
+                  <h2 className="flex items-center gap-3 text-2xl font-bold">
+                    <s.Icon aria-hidden className="size-8 shrink-0" />
+                    {t(s.title)}
+                  </h2>
+                  <ul className="mt-3 space-y-3">
+                    {items.map(a => (
+                      <li key={a.v} className={cn('flex break-inside-avoid flex-col-reverse gap-4 rounded-xl border-l-8 p-5 sm:flex-row sm:items-center print:p-3.5 print-exact', s.tone)}>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-2xl font-bold print:text-xl">{t(`vaccine.${a.v}`)}</h3>
+                          <p className="mt-2 text-xl leading-relaxed text-foreground print:mt-1 print:text-base">{t(`explainer.${a.v}`)}</p>
+                          <p className="mt-2 text-xl leading-relaxed font-bold text-foreground print:mt-1 print:text-base">{t(s.text!)}</p>
+                          <Button
+                            variant="outline"
+                            size="lg"
+                            className="mt-4"
+                            onClick={e => {
+                              opener.current = e.currentTarget
+                              play('present')
+                              setStageFor(a.v)
+                            }}
+                          >
+                            <BoxIcon aria-hidden />
+                            {t('pathogen3d.show')}
+                          </Button>
+                        </div>
+                        <div className="flex shrink-0 gap-1">
+                          {PATHOGENS_BY_VACCINE[a.v].map(id => (
+                            <PathogenPoster key={id} id={id} className="size-24 print:size-16" />
+                          ))}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )
+            })}
+
+            {/* Where the answers come from, then the limits of this sheet. */}
+            <section aria-labelledby="pv-sources" className="mt-8 print:mt-5 break-inside-avoid rounded-xl bg-muted p-5 text-base print-exact">
+              <h2 id="pv-sources" className="font-bold">{t('pv.sources')}</h2>
+              <ul className="mt-1 space-y-0.5 text-muted-foreground">
+                {sources.map(s => (
+                  <li key={s.doc}>
+                    {s.title} <span className="whitespace-nowrap">({s.version})</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-muted-foreground italic">{t('pv.general')}</p>
+              <p className="mt-1 flex items-center gap-2 text-muted-foreground">
+                <LockIcon aria-hidden className="size-4 shrink-0" />
+                {t('pv.privacy')}
+              </p>
+              <p className="mt-3 border-t border-foreground/10 pt-2 text-sm text-muted-foreground">
+                {t('pv.footer', { app: t('app.title'), v: rulesVersion, d: date(REFERENCE_DATE) })}
+              </p>
+            </section>
+
+            {/* Signature lines for the pharmacist on the printed sheet. */}
+            <div className="mt-12 grid break-inside-avoid gap-10 sm:grid-cols-2 print:mt-10 print:grid-cols-2">
+              {['pv.reviewedBy', 'pv.dateSignature'].map(k => (
+                <div key={k} className="border-t border-foreground/60 pt-1.5 text-sm text-muted-foreground">
+                  {t(k)}
+                </div>
+              ))}
+            </div>
+
+          </div>
+        </article>
       </div>
 
       {stageFor && (

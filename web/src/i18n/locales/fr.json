@@ -108,7 +108,35 @@
     "print": "Imprimer",
     "close": "Retour",
     "privacy": "Rien de cet entretien n’est enregistré.",
-    "date": "État : {{d}}"
+    "date": "État : {{d}}",
+    "subtitle": "{{app}} · Pharmacie dans le canton {{c}}",
+    "name": "Nom",
+    "nameHint": "à remplir à la main",
+    "canton": "Canton de la pharmacie",
+    "fact": {
+      "yes": "Oui",
+      "no": "Non",
+      "notAsked": "Pas demandé"
+    },
+    "overview": "Vos vaccins en un coup d’œil",
+    "col": {
+      "vaccine": "Vaccin",
+      "last": "Dernière dose",
+      "doses": "Doses",
+      "status": "Statut"
+    },
+    "status": {
+      "today": "Recommandé maintenant",
+      "doctor": "À discuter avec un médecin",
+      "missing": "Informations manquantes",
+      "done": "Pas nécessaire pour l’instant"
+    },
+    "noRecord": "Aucune dose enregistrée",
+    "nextWindow": "Prochaine dose : du {{d}} au {{d2}}",
+    "sources": "Base de ces informations",
+    "reviewedBy": "Vérifié par (professionnel·le)",
+    "dateSignature": "Date, signature",
+    "footer": "{{app}} · Règles {{v}} · Date de référence {{d}}"
   },
   "r": {
     "young": "Moins de 16 ans : administration en pharmacie non prévue.",
