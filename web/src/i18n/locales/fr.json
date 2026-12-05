@@ -307,7 +307,7 @@
     "read_other": "Lire le carnet ({{count}} pages)",
     "reading_one": "Lecture de 1 page …",
     "reading_other": "Lecture de {{count}} pages …",
-    "readingHint": "Cela prend en général 10 à 20 secondes, au plus 45. Ce qui a été lu d’ici là est affiché.",
+    "readingHint": "Cela prend en général 10 à 20 secondes, au plus 30. Ce qui a été lu d’ici là est affiché.",
     "converting": "Préparation des pages …",
     "unavailable": "La lecture automatique n’est pas disponible sur cet appareil. Veuillez saisir les doses à la main.",
     "summary_one": "1 entrée trouvée sur {{pages}} pages.",
@@ -439,6 +439,7 @@
     "progress": {
       "label": "Progression de la lecture",
       "preparing": "Préparation des photos …",
+      "loadingModel": "Chargement du modèle de lecture (seulement après le démarrage ou une longue pause) …",
       "pages": "Page {{done}} sur {{total}} lue …",
       "rows": "Relecture des lignes incertaines : {{done}} sur {{total}} …",
       "checking": "Vérification des entrées …",

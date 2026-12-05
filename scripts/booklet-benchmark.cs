@@ -7,6 +7,7 @@
 //   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:8b --second-model glm-ocr --only B1,B2
 //   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b --no-second-pass
 //   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b --second-pass-all   (read every row twice, for comparison)
+//   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b --deadline 600   (no cutoff: the real reading time)
 // Writes artifacts/benchmark/<model>-<time>.json (git-ignored). All data is fictional.
 #:project ../src/VaccNav.Booklet/VaccNav.Booklet.csproj
 #:property PublishAot=false
@@ -40,7 +41,8 @@ var truthDir = Path.Combine(root, "tests", "VaccNav.Booklet.Tests", "GroundTruth
 if (!Directory.Exists(photosDir) || !Directory.Exists(truthDir)) { Console.Error.WriteLine("Run from the repo root."); return 1; }
 
 var ollama = new OllamaOptions { BaseUrl = baseUrl, Model = model, FallbackModel = null, SecondPassModel = secondModel.Length > 0 ? secondModel : null };
-var options = new BookletOptions { SecondPass = secondPass, SecondPassOnlyUncertain = !secondPassAll, Today = new DateOnly(2026, 12, 5) };
+var deadline = int.TryParse(Arg("--deadline"), out var d) && d > 0 ? d : new BookletOptions().DeadlineSeconds;
+var options = new BookletOptions { SecondPass = secondPass, SecondPassOnlyUncertain = !secondPassAll, DeadlineSeconds = deadline, Today = new DateOnly(2026, 12, 5) };
 var client = new OllamaApiClient(new HttpClient { BaseAddress = new Uri(baseUrl), Timeout = TimeSpan.FromMinutes(10) });
 
 var (running, installed) = await OllamaVisionReader.ProbeAsync(client, CancellationToken.None);
@@ -52,10 +54,15 @@ var gate = new SemaphoreSlim(options.MaxParallel);
 var primary = new OllamaVisionReader(client, ollama, model, null, gate, NullLogger.Instance);
 IVisionReader? secondary = ollama.SecondPassModel is { } sm ? new OllamaVisionReader(client, ollama, sm, null, gate, NullLogger.Instance) : null;
 var catalog = ProductCatalog.Load(Path.Combine(root, "data", "booklet", "products.csv"));
+var loader = new OllamaModelLoader(client, ollama, NullLogger<OllamaModelLoader>.Instance);
 var pipeline = new BookletPipeline(new BookletReaders(primary, secondary),
-    new BookletAnalyzer(catalog, new CoreVaccineFingerprint(), options), catalog, options, TimeProvider.System);
+    new BookletAnalyzer(catalog, new CoreVaccineFingerprint(), options), catalog, options, TimeProvider.System, loader);
 
-Console.WriteLine($"Model {model}{(secondary is null ? "" : " + " + secondModel)}, second pass {(!secondPass ? "off" : secondPassAll ? "all rows" : "uncertain rows")}");
+Console.WriteLine($"Model {model}{(secondary is null ? "" : " + " + secondModel)}, second pass {(!secondPass ? "off" : secondPassAll ? "all rows" : "uncertain rows")}, deadline {deadline} s");
+// Load the model before timing, so the first booklet measures reading only (as in the app after warm-up).
+var loadWatch = Stopwatch.StartNew();
+if (!await loader.EnsureLoadedAsync(CancellationToken.None)) { Console.Error.WriteLine($"Could not load {model}."); return 1; }
+Console.WriteLine($"Model loaded in {loadWatch.Elapsed.TotalSeconds:F1} s (not counted below)");
 Console.WriteLine();
 Console.WriteLine("Booklet  Rows  Found  Date  Antigens  Dose  Auto  AutoOK  Review  Extra   Time");
 

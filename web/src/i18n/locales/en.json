@@ -307,7 +307,7 @@
     "read_other": "Read booklet ({{count}} pages)",
     "reading_one": "Reading 1 page …",
     "reading_other": "Reading {{count}} pages …",
-    "readingHint": "This usually takes 10–20 seconds, at most 45. Whatever has been read by then is shown.",
+    "readingHint": "This usually takes 10–20 seconds, at most 30. Whatever has been read by then is shown.",
     "converting": "Preparing pages …",
     "unavailable": "Automatic reading is not available on this device. Please type the doses you see.",
     "summary_one": "1 entry found on {{pages}} pages.",
@@ -439,6 +439,7 @@
     "progress": {
       "label": "Reading progress",
       "preparing": "Preparing photos …",
+      "loadingModel": "Loading the reading model (only after a start or a long pause) …",
       "pages": "Page {{done}} of {{total}} read …",
       "rows": "Reading uncertain rows again: {{done}} of {{total}} …",
       "checking": "Checking entries …",

@@ -12,7 +12,8 @@ namespace VaccNav.Booklet;
 /// 4) fixed-logic analysis (normalise, consensus, plausibility, impact).
 /// </summary>
 public sealed class BookletPipeline(
-    BookletReaders readers, BookletAnalyzer analyzer, ProductCatalog catalog, BookletOptions options, TimeProvider time)
+    BookletReaders readers, BookletAnalyzer analyzer, ProductCatalog catalog, BookletOptions options, TimeProvider time,
+    IModelLoader loader)
 {
     public DateOnly Today => options.Today ?? DateOnly.FromDateTime(time.GetLocalNow().Date);
 
@@ -21,6 +22,8 @@ public sealed class BookletPipeline(
         var watch = Stopwatch.StartNew();
         var counter = new ProgressCounter(progress);
         var pages = new List<PageImage>();
+        // Load the model while the photos are prepared. `ct` only stops the waiting, never the load (see IModelLoader).
+        var modelReady = loader.EnsureLoadedAsync(ct);
         try
         {
             for (var i = 0; i < photos.Count; i++)
@@ -30,7 +33,16 @@ public sealed class BookletPipeline(
             }
 
             counter.Start(pages.Count);
-            // One time limit for the whole booklet (R7.5); `ct` is the caller (request aborted: stop everything).
+            if (!modelReady.IsCompleted)
+            {
+                counter.ModelLoading(true);
+                await modelReady;
+                counter.ModelLoading(false);
+            }
+            // A failed load is not an error here: the reader tries the model (and its fallback) and reports why it failed.
+
+            // One time limit for the reading (R7.5), started once the model is loaded: loading is a one-time cost that can
+            // take longer than the limit on a busy device. `ct` is the caller (request aborted: stop everything).
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
             deadline.CancelAfter(TimeSpan.FromSeconds(options.DeadlineSeconds));
             var reads = await Task.WhenAll(pages.Select((p, i) => ReadPageAsync(i + 1, p, counter, deadline.Token, ct)));
@@ -120,17 +132,20 @@ public sealed class BookletPipeline(
 
 /// <summary>
 /// How far the reading is (R7.4): pages read of all pages, and uncertain rows read a second time of those queued so far
-/// (the number of rows grows while pages come in). Counts only, never content.
+/// (the number of rows grows while pages come in). <see cref="ModelLoading"/>: waiting for the reading model to load
+/// (first booklet after a start or a long pause); the time limit has not started yet. Counts only, never content.
 /// </summary>
-public sealed record ReadProgress(int Pages, int PagesRead, int Rows, int RowsRead);
+public sealed record ReadProgress(int Pages, int PagesRead, int Rows, int RowsRead, bool ModelLoading = false);
 
 /// <summary>Thread-safe counters; pages and rows finish in parallel. Each report is a consistent snapshot.</summary>
 internal sealed class ProgressCounter(IProgress<ReadProgress>? progress)
 {
     private readonly Lock _gate = new();
     private int _pages, _pagesRead, _rows, _rowsRead;
+    private bool _modelLoading;
 
     public void Start(int pages) => Update(() => _pages = pages);
+    public void ModelLoading(bool loading) => Update(() => _modelLoading = loading);
     public void PageDone() => Update(() => _pagesRead++);
     public void RowQueued() => Update(() => _rows++);
     public void RowDone() => Update(() => _rowsRead++);
@@ -142,7 +157,7 @@ internal sealed class ProgressCounter(IProgress<ReadProgress>? progress)
         lock (_gate)
         {
             change();
-            progress.Report(new ReadProgress(_pages, _pagesRead, _rows, _rowsRead));
+            progress.Report(new ReadProgress(_pages, _pagesRead, _rows, _rowsRead, _modelLoading));
         }
     }
 }

@@ -308,7 +308,8 @@ export function BookletUpload({ photos, onPhotos, result, onResult, children }: 
 
 /**
  * R7.4: how far the reading is. Pages first (one reading each), then the uncertain rows read a second time; the bar
- * covers both. A progressbar for screen readers, outside the live region so it is not read out at every step.
+ * covers both. Before that, after a start or a long pause, the reading model may still be loading (not part of the
+ * time limit). A progressbar for screen readers, outside the live region so it is not read out at every step.
  */
 function ReadingProgress({ progress }: { progress: ReadProgress | null }) {
   const { t } = useTranslation()
@@ -325,8 +326,9 @@ function ReadingProgress({ progress }: { progress: ReadProgress | null }) {
   const rowsRead = Number(progress?.rowsRead ?? 0)
   const total = pages + rows
   const percent = total > 0 ? Math.round(((pagesRead + rowsRead) / total) * 100) : 0
-  const text =
-    pages === 0
+  const text = progress?.modelLoading
+    ? t('booklet.progress.loadingModel')
+    : pages === 0
       ? t('booklet.progress.preparing')
       : pagesRead < pages
         ? t('booklet.progress.pages', { done: pagesRead, total: pages })
