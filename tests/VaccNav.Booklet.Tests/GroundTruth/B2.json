@@ -1,0 +1,243 @@
+{
+ "booklet": "B2",
+ "canton": "NE",
+ "birthdate": "1959-08-02",
+ "holdout": false,
+ "photos": [
+  {
+   "file": "B2_Rochat_p1-2.jpg",
+   "pages": [
+    {
+     "page": 1,
+     "side": "left",
+     "page_header": "Impfausweis · Certificat de vaccination · Certificato di vaccinazione",
+     "birthdate_raw": "02.08.1959",
+     "rows": []
+    },
+    {
+     "page": 2,
+     "side": "right",
+     "page_header": "Diphtérie · Tétanos · Coqueluche · Poliomyélite",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "1977",
+       "product_raw": "rappel Tétanos (recopié)",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1977-01-01"
+        ],
+        "precision": "Year",
+        "antigens": [
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": true,
+        "provenance": "Copied",
+        "confidence": "High",
+        "flags": [
+         "COPIED"
+        ]
+       }
+      },
+      {
+       "row": 2,
+       "date_raw": "14.5.84",
+       "product_raw": "Td",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1984-05-14"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 3,
+       "date_raw": "07.09.2004",
+       "product_raw": null,
+       "label": {
+        "brand": "Td-pur",
+        "subtitle": "Diphtérie-Tétanos",
+        "lot": "4402312C",
+        "exp": "06.2006"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2004-09-07"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "file": "B2_Rochat_p3-4.jpg",
+   "pages": [
+    {
+     "page": 3,
+     "side": "left",
+     "page_header": "Grippe saisonnière (influenza)",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "21.10.2024",
+       "product_raw": null,
+       "label": {
+        "brand": "Vaxigrip Tetra",
+        "subtitle": "Grippe 2024/25",
+        "lot": "X3K521V",
+        "exp": "06.2025"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2024-10-21"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "influenza"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 2,
+       "date_raw": "03.11.2025",
+       "product_raw": null,
+       "label": {
+        "brand": "Vaxigrip",
+        "subtitle": "Grippe 2025/26",
+        "lot": "Y1M207V",
+        "exp": "06.2026"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2025-11-03"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "influenza"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 3,
+       "date_raw": "03.11.2025",
+       "product_raw": "Spikevax LP.8.1 lot 3008471",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2025-11-03"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "covid19"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "NeedsReview",
+        "flags": [
+         "PAGE_HEADER_MISMATCH"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "page": 4,
+     "side": "right",
+     "page_header": "Autres vaccinations",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "15.10.2026",
+       "product_raw": null,
+       "label": {
+        "brand": "Shingrix",
+        "subtitle": "Zona (Herpès zoster)",
+        "lot": "AZOSE21BB",
+        "exp": "03.2028"
+       },
+       "notes_raw": "1re dose",
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2026-10-15"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "herpes_zoster"
+        ],
+        "dose": 1,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "missing_vaccines": [
+  "tbe",
+  "pneumococcal",
+  "meningococcal",
+  "rsv"
+ ],
+ "note": "Ground truth read by eye from data/pack/03_Vaccination_booklets. date_raw etc. = a perfect verbatim transcription; expect = what the fixed logic must make of it."
+}

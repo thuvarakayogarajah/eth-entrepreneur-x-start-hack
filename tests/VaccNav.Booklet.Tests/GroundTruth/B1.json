@@ -1,0 +1,499 @@
+{
+ "booklet": "B1",
+ "canton": "ZH",
+ "birthdate": "1992-03-14",
+ "holdout": false,
+ "photos": [
+  {
+   "file": "B1_Meier_p1-2.jpg",
+   "pages": [
+    {
+     "page": 1,
+     "side": "left",
+     "page_header": "Impfausweis · Certificat de vaccination · Certificato di vaccinazione",
+     "birthdate_raw": "14.03.1992",
+     "rows": []
+    },
+    {
+     "page": 2,
+     "side": "right",
+     "page_header": "Diphtherie · Tetanus · Pertussis · Poliomyelitis",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "16.6.92",
+       "product_raw": "DiTePer + Polio",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1992-06-16"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "pertussis",
+         "polio",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 2,
+       "date_raw": "20.8.92",
+       "product_raw": "DiTePer + Polio",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1992-08-20"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "pertussis",
+         "polio",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 3,
+       "date_raw": "22.10.92",
+       "product_raw": "DiTePer + Polio",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1992-10-22"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "pertussis",
+         "polio",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 4,
+       "date_raw": "5.11.93",
+       "product_raw": "DTP-Polio",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1993-11-05"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "pertussis",
+         "polio",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 5,
+       "date_raw": "12.9.97",
+       "product_raw": "DTPa-IPV",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1997-09-12"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "pertussis",
+         "polio",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 6,
+       "date_raw": "03.10.2006",
+       "product_raw": "dT",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2006-10-03"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 7,
+       "date_raw": "22.05.2017",
+       "product_raw": null,
+       "label": {
+        "brand": "Boostrix",
+        "subtitle": "dTpa",
+        "lot": "AC37B514BA",
+        "exp": "11.2018"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2017-05-22"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "pertussis",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "file": "B1_Meier_p3-4.jpg",
+   "pages": [
+    {
+     "page": 3,
+     "side": "left",
+     "page_header": "Masern · Mumps · Röteln",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "28.5.93",
+       "product_raw": "MMR-vl",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1993-05-28"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "measles",
+         "mumps",
+         "rubella"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 2,
+       "date_raw": "12.9.97",
+       "product_raw": "MMR",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1997-09-12"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "measles",
+         "mumps",
+         "rubella"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      }
+     ]
+    },
+    {
+     "page": 4,
+     "side": "right",
+     "page_header": "Frühsommer-Meningoenzephalitis (FSME)",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "3.4.15",
+       "product_raw": null,
+       "label": {
+        "brand": "FSME-Immun 0,5 ml",
+        "subtitle": "Erwachsene",
+        "lot": "VR2Q41",
+        "exp": "08.2016"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2015-04-03"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "tbe"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": [
+         "SAME_LOT_DIFFERENT_DATES"
+        ]
+       }
+      },
+      {
+       "row": 2,
+       "date_raw": "08.05.2015",
+       "product_raw": null,
+       "label": {
+        "brand": "FSME-Immun 0,5 ml",
+        "subtitle": "Erwachsene",
+        "lot": "VR2Q41",
+        "exp": "08.2016"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2015-05-08"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "tbe"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": [
+         "SAME_LOT_DIFFERENT_DATES"
+        ]
+       }
+      },
+      {
+       "row": 3,
+       "date_raw": "19/1.16",
+       "product_raw": "FSME Immun",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2016-01-19",
+         "2016-11-19"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "tbe"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "NeedsReview",
+        "flags": [
+         "DATE_AMBIGUOUS"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "file": "B1_Meier_p5-6.jpg",
+   "pages": [
+    {
+     "page": 5,
+     "side": "left",
+     "page_header": "Andere Impfungen",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "14.6.2004",
+       "product_raw": null,
+       "label": {
+        "brand": "Engerix-B 20",
+        "subtitle": "Hepatitis B",
+        "lot": "AHBVB611AE",
+        "exp": "02.2006"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2004-06-14"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "hepatitis_b"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 2,
+       "date_raw": "13.12.2004",
+       "product_raw": null,
+       "label": {
+        "brand": "Engerix-B 20",
+        "subtitle": "Hepatitis B",
+        "lot": "AHBVB698AB",
+        "exp": "07.2006"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2004-12-13"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "hepatitis_b"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 3,
+       "date_raw": "12.06.21",
+       "product_raw": "Comirnaty Ch. FE2083",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2021-06-12"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "covid19"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 4,
+       "date_raw": "10.07.21",
+       "product_raw": "Comirnaty Ch. FF0680",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2021-07-10"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "covid19"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      }
+     ]
+    },
+    {
+     "page": 6,
+     "side": "right",
+     "page_header": "Grippe (Influenza)",
+     "birthdate_raw": null,
+     "rows": []
+    }
+   ]
+  }
+ ],
+ "missing_vaccines": [
+  "influenza",
+  "herpes_zoster",
+  "pneumococcal",
+  "meningococcal",
+  "rsv"
+ ],
+ "note": "Ground truth read by eye from data/pack/03_Vaccination_booklets. date_raw etc. = a perfect verbatim transcription; expect = what the fixed logic must make of it."
+}

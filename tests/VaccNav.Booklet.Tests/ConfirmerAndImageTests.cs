@@ -1,0 +1,102 @@
+using VaccNav.Booklet.Imaging;
+using VaccNav.Booklet.Reading;
+using VaccNav.Engine.History;
+
+namespace VaccNav.Booklet.Tests;
+
+public class ConfirmerTests
+{
+    private static readonly DateOnly Today = new(2026, 12, 5);
+
+    private static ConfirmedEntry Entry(string id, DateOnly? date, params string[] antigens) =>
+        new(id, true, date, DatePrecision.Day, antigens, "Test", null, false, Provenance.Original);
+
+    [Fact]
+    public void Combination_vaccine_gives_one_dose_per_antigen()
+    {
+        var r = BookletConfirmer.Confirm(new ConfirmRequest(new DateOnly(1981, 1, 23),
+            [Entry("p2r6", new DateOnly(2006, 9, 14), "diphtheria", "tetanus", "pertussis", "polio")]), Today);
+        Assert.Empty(r.Problems);
+        Assert.Equal(4, r.History.Doses.Count);
+        Assert.All(r.History.Doses, d => Assert.Equal("p2r6", d.SourceEntryId));
+    }
+
+    [Fact]
+    public void Unusable_entries_are_reported_not_guessed()
+    {
+        var r = BookletConfirmer.Confirm(new ConfirmRequest(new DateOnly(1981, 1, 23),
+        [
+            Entry("a", null, "tetanus"),
+            Entry("b", new DateOnly(2010, 1, 1)),
+            Entry("c", new DateOnly(2010, 1, 1), "brandname"),
+            Entry("d", new DateOnly(2027, 1, 1), "tetanus"),
+            Entry("e", new DateOnly(1970, 1, 1), "tetanus"),
+            Entry("f", new DateOnly(2010, 1, 1), "tetanus") with { Include = false },
+        ]), Today);
+        Assert.Empty(r.History.Doses);
+        Assert.Equal(
+            ["a:DATE_MISSING", "b:ANTIGENS_MISSING", "c:ANTIGEN_UNKNOWN", "d:DATE_IN_FUTURE", "e:DATE_BEFORE_BIRTH"],
+            r.Problems.Select(p => $"{p.EntryId}:{p.Code}"));
+    }
+}
+
+public class ImageTests
+{
+    private static string Photo(string name) => Path.Combine(AppContext.BaseDirectory, "booklets", name);
+
+    public static TheoryData<string> Photos => new(
+        Directory.Exists(Path.Combine(AppContext.BaseDirectory, "booklets"))
+            ? Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "booklets"), "*.jpg").Select(Path.GetFileName).OfType<string>()
+            : []);
+
+    [Theory]
+    [MemberData(nameof(Photos))]
+    public void Spread_is_split_near_the_middle(string file)
+    {
+        using var stream = File.OpenRead(Photo(file));
+        using var image = ImagePrep.Prepare(stream);
+        Assert.InRange(image.Width, 1900, 2100); // within 5 % of the target width it is not rescaled
+
+        var fold = ImagePrep.FindFold(image);
+        Assert.NotNull(fold);
+        Assert.InRange(fold!.Value / (double)image.Width, 0.42, 0.58);
+
+        var pages = ImagePrep.SplitSpread(image, 1);
+        try
+        {
+            Assert.Equal(["left", "right"], pages.Select(p => p.Side));
+            Assert.All(pages, p => Assert.True(p.Image.Width < image.Width * 0.62));
+        }
+        finally
+        {
+            foreach (var p in pages) p.Dispose();
+        }
+    }
+
+    [Fact]
+    public void Row_crop_is_enlarged_and_bad_boxes_are_ignored()
+    {
+        using var stream = File.OpenRead(Photo("B2_Rochat_p1-2.jpg"));
+        using var image = ImagePrep.Prepare(stream);
+        using var crop = ImagePrep.CropRow(image, [0.5, 0.3, 0.9, 0.4]);
+        Assert.NotNull(crop);
+        Assert.True(crop!.Width > 0.4 * image.Width);
+        Assert.Null(ImagePrep.CropRow(image, [0.5, 0.3]));
+        Assert.Null(ImagePrep.CropRow(image, [0.5, 0.3, 0.5, 0.3]));
+        Assert.NotEmpty(ImagePrep.ToJpeg(crop));
+    }
+
+    [Fact]
+    public void Ollama_must_be_local()
+    {
+        OllamaVisionReader.EnsureLocal("http://localhost:11434");
+        OllamaVisionReader.EnsureLocal("http://127.0.0.1:11434");
+        OllamaVisionReader.EnsureLocal("http://host.docker.internal:11434");
+        Assert.Throws<InvalidOperationException>(() => OllamaVisionReader.EnsureLocal("https://api.example.com"));
+        Assert.Throws<InvalidOperationException>(() => OllamaVisionReader.EnsureLocal("http://192.168.1.20:11434"));
+    }
+
+    [Fact]
+    public void Schemas_require_every_field() =>
+        Assert.Contains("\"birthdate_raw\"", Prompts.PageSchema().ToJsonString());
+}

@@ -17,11 +17,770 @@
           }
         }
       }
+    },
+    "/api/booklet/status": {
+      "get": {
+        "tags": [
+          "Booklet"
+        ],
+        "summary": "Is the local reading model available? If not, the UI offers manual entry.",
+        "operationId": "GetBookletStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookletStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/booklet/read": {
+      "post": {
+        "tags": [
+          "Booklet"
+        ],
+        "summary": "Photos of booklet pages in, transcribed and checked entries out. Nothing is stored.",
+        "operationId": "ReadBooklet",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "photos"
+                ],
+                "type": "object",
+                "properties": {
+                  "photos": {
+                    "$ref": "#/components/schemas/IFormFileCollection"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookletResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/booklet/confirm": {
+      "post": {
+        "tags": [
+          "Booklet"
+        ],
+        "summary": "Entries as confirmed by the pharmacist in, clean vaccination history out.",
+        "operationId": "ConfirmBooklet",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BirthdateReading": {
+        "required": [
+          "value",
+          "confidence",
+          "raw"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "confidence": {
+            "type": "string"
+          },
+          "raw": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "BookletEntry": {
+        "required": [
+          "id",
+          "page",
+          "row",
+          "date",
+          "product",
+          "productRaw",
+          "label",
+          "antigens",
+          "match",
+          "source",
+          "doseNumber",
+          "doseTotal",
+          "booster",
+          "provenance",
+          "confidence",
+          "flags",
+          "impact",
+          "alternatives",
+          "crop"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "row": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "date": {
+            "$ref": "#/components/schemas/EntryDate"
+          },
+          "product": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "productRaw": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "label": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LabelTranscript"
+              }
+            ]
+          },
+          "antigens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "match": {
+            "$ref": "#/components/schemas/MatchKind"
+          },
+          "source": {
+            "$ref": "#/components/schemas/EntrySource"
+          },
+          "doseNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "doseTotal": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "booster": {
+            "type": "boolean"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/EntryConfidence"
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "impact": {
+            "$ref": "#/components/schemas/Impact"
+          },
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntryAlternative"
+            }
+          },
+          "crop": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "BookletPage": {
+        "required": [
+          "page",
+          "photo",
+          "side",
+          "header",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "photo": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "side": {
+            "type": "string"
+          },
+          "header": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "BookletResult": {
+        "required": [
+          "birthdate",
+          "pages",
+          "entries",
+          "reviewQueue",
+          "missingVaccines",
+          "model",
+          "secondPass",
+          "warnings",
+          "elapsedMs"
+        ],
+        "type": "object",
+        "properties": {
+          "birthdate": {
+            "$ref": "#/components/schemas/BirthdateReading"
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookletPage"
+            }
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookletEntry"
+            }
+          },
+          "reviewQueue": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "missingVaccines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "model": {
+            "type": "string"
+          },
+          "secondPass": {
+            "type": "boolean"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "elapsedMs": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "BookletStatus": {
+        "required": [
+          "running",
+          "model",
+          "fallbackModel",
+          "modelInstalled",
+          "secondPass"
+        ],
+        "type": "object",
+        "properties": {
+          "running": {
+            "type": "boolean"
+          },
+          "model": {
+            "type": "string"
+          },
+          "fallbackModel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "modelInstalled": {
+            "type": "boolean"
+          },
+          "secondPass": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ConfirmedEntry": {
+        "required": [
+          "id",
+          "include",
+          "date",
+          "precision",
+          "antigens",
+          "product",
+          "doseNumber",
+          "booster",
+          "provenance"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "include": {
+            "type": "boolean"
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "precision": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DatePrecision"
+              }
+            ]
+          },
+          "antigens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "product": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "doseNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "booster": {
+            "type": "boolean"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        }
+      },
+      "ConfirmProblem": {
+        "required": [
+          "entryId",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "ConfirmRequest": {
+        "required": [
+          "birthdate",
+          "entries"
+        ],
+        "type": "object",
+        "properties": {
+          "birthdate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConfirmedEntry"
+            }
+          }
+        }
+      },
+      "ConfirmResult": {
+        "required": [
+          "history",
+          "problems"
+        ],
+        "type": "object",
+        "properties": {
+          "history": {
+            "$ref": "#/components/schemas/VaccinationHistory"
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConfirmProblem"
+            }
+          }
+        }
+      },
+      "DateCandidate": {
+        "required": [
+          "date",
+          "precision"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "precision": {
+            "$ref": "#/components/schemas/DatePrecision"
+          }
+        }
+      },
+      "DatePrecision": {
+        "enum": [
+          "Day",
+          "Month",
+          "Year",
+          null
+        ]
+      },
+      "EntryAlternative": {
+        "required": [
+          "pass",
+          "date",
+          "product",
+          "antigens"
+        ],
+        "type": "object",
+        "properties": {
+          "pass": {
+            "type": "string"
+          },
+          "date": {
+            "$ref": "#/components/schemas/EntryDate"
+          },
+          "product": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "antigens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "EntryConfidence": {
+        "enum": [
+          "High",
+          "NeedsReview"
+        ]
+      },
+      "EntryDate": {
+        "required": [
+          "value",
+          "precision",
+          "candidates",
+          "raw"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "precision": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DatePrecision"
+              }
+            ]
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DateCandidate"
+            }
+          },
+          "raw": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "EntrySource": {
+        "enum": [
+          "Label",
+          "Handwriting"
+        ]
+      },
+      "HistoryDose": {
+        "required": [
+          "antigen",
+          "date",
+          "precision",
+          "product",
+          "doseNumber",
+          "booster",
+          "provenance",
+          "sourceEntryId"
+        ],
+        "type": "object",
+        "properties": {
+          "antigen": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "precision": {
+            "$ref": "#/components/schemas/DatePrecision"
+          },
+          "product": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "doseNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "booster": {
+            "type": "boolean"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "sourceEntryId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "IFormFile": {
+        "type": "string",
+        "format": "binary"
+      },
+      "IFormFileCollection": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/IFormFile"
+        }
+      },
+      "Impact": {
+        "enum": [
+          "None",
+          "NoImpact",
+          "ImpactsResult"
+        ]
+      },
+      "LabelTranscript": {
+        "required": [
+          "brand",
+          "subtitle",
+          "lot",
+          "exp"
+        ],
+        "type": "object",
+        "properties": {
+          "brand": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subtitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lot": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "exp": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MatchKind": {
+        "enum": [
+          "Exact",
+          "Partial",
+          "Fuzzy",
+          "None"
+        ]
+      },
+      "Provenance": {
+        "enum": [
+          "Original",
+          "Copied",
+          "PatientReported"
+        ]
+      },
+      "VaccinationHistory": {
+        "required": [
+          "birthdate",
+          "doses"
+        ],
+        "type": "object",
+        "properties": {
+          "birthdate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "doses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryDose"
+            }
+          }
+        }
+      }
     }
   },
   "tags": [
     {
       "name": "VaccNav.Api"
+    },
+    {
+      "name": "Booklet"
     }
   ]
 }

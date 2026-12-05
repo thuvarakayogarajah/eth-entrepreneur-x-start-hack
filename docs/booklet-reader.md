@@ -1,0 +1,65 @@
+# Booklet reader (Part B)
+
+Photo of a paper vaccination booklet in, list of vaccinations with a status per entry out. The vision model only
+**transcribes**; every decision (dates, antigens, plausibility, what needs review) is fixed logic in `src/VaccNav.Booklet`.
+Everything runs on this device: photos stay in memory and go only to Ollama on localhost (`Ollama:BaseUrl` is rejected
+at startup if it is not a local address).
+
+## Pipeline
+
+| Step | Code | What happens |
+|---|---|---|
+| 1. Prepare | `Imaging/ImagePrep.cs` (SkiaSharp) | EXIF rotation, scale to ~2000 px wide, contrast ×1.15, split the double page at the fold (darkest column between 35 and 65 % of the width) |
+| 2. Read pages | `Reading/OllamaVisionReader.cs`, `Reading/Prompts.cs` | One call per page, JSON schema output (`PageTranscript`): page header, birthdate (only date of birth, never name/address), one row per filled table line with bbox, `date_raw`, `product_raw`, `label` {brand, subtitle, lot, exp}, `notes_raw`, `legibility`. Verbatim, `?` for unreadable characters, label EXP never in `date_raw` |
+| 3. Read rows again | `BookletPipeline.cs` | Each row cut out by its bbox, enlarged, read a second time (optionally with `Ollama:SecondPassModel`). Pages and rows run in parallel (`Booklet:MaxParallel`) |
+| 4. Normalise | `Normalize/DateParser.cs`, `ProductCatalog.cs`, `NoteParser.cs` | Date → value + precision (day/month/year) + candidates; product → antigens via `data/booklet/products.csv`; "1re dose", "1/2", "Booster", "recopié", "lt. Pat" |
+| 5. Consensus | `Analysis/BookletAnalyzer.cs` | Both readings agree → `High`. They differ → `NeedsReview`, flag `READINGS_DIFFER`, both readings offered. Printed labels win over handwriting |
+| 6. Plausibility | same | Future date, before birth, date = label EXP, same antigen within 14 days, product vs. page header (hint only), same lot on different dates (info) |
+| 7. Impact | same + `IHistoryEvaluator` | For each uncertain entry the evaluator runs with every reading and once without the entry. Same result → `NoImpact` (shown, does not block); different → `ImpactsResult` (in `reviewQueue`, the pharmacist must confirm) |
+
+Date rules: Swiss order day.month.year. Two-digit years take the century that puts the date between birthdate and today
+("28.5.93" → 1993). A `/` mixed with dots may be a `1` ("19/1.16" → 19.01.2016 or 19.11.2016, ambiguous). `?.06.2013`
+→ month precision.
+
+Product rules: exact match on word groups after folding case/accents/punctuation ("DiTe Per" = "DiTePer"), several
+matches combine ("DiTePer + Polio"). Fuzzy only if nothing matched exactly, only words of 5+ letters, similarity ≥ 0.8 and
+clearly better than any other antigen set → `PRODUCT_FUZZY`, must be confirmed. Unknown words next to a match
+(`DTPa-lPV`) → `PRODUCT_PARTIAL`. No match → no antigens, "information missing". The page header never assigns antigens.
+
+## API (stateless)
+
+| Endpoint | |
+|---|---|
+| `GET /api/booklet/status` | Ollama running? model installed? The UI offers manual entry when not |
+| `POST /api/booklet/read` | multipart `photos` (up to 8, in page order) → `BookletResult` with row crops as `data:` URLs. 503 `reader_unavailable` → manual entry |
+| `POST /api/booklet/confirm` | entries as confirmed/corrected in the review screen → `VaccinationHistory` (one dose per antigen) + problems (missing date, unknown antigen, future date…) |
+
+The frontend holds the state between the two calls; the backend stores nothing.
+
+## For the engine team
+
+`VaccNav.Engine.History.IHistoryEvaluator` returns a fingerprint of the outcome (e.g. status + next date per vaccine).
+Register the engine's implementation in DI; until then `CoreVaccineFingerprint` is used, which is deliberately
+conservative: any uncertain entry that touches a core vaccine counts as `ImpactsResult`. With the real engine, Meier's
+TBE "19/1.16" becomes `NoImpact` (booster due either way). `VaccinationHistory` / `HistoryDose` is the input `/evaluate`
+should take.
+
+## Tests and benchmark
+
+- `tests/VaccNav.Booklet.Tests`: date parser, product table, notes, consensus/plausibility/impact, confirm, image split
+  on all 12 photos, and `GroundTruth/B1–B5.json` (a perfect transcription must give exactly the expected entries).
+- Model benchmark against the ground truth (needs Ollama and the model):
+  ```bash
+  ollama pull qwen3-vl:4b
+  dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b
+  dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:8b --second-model <other-model>
+  ```
+  Prints accuracy per field, precision of auto-accepted entries (target 100 %), review share and time. B4 and B5 are
+  held out: tune prompts on B1–B3 only and report B4–B5 separately.
+
+## Decisions that differ from the first draft
+
+- C# instead of Python (Pillow/OpenCV/rapidfuzz/asyncio): SkiaSharp, own Levenshtein, `Task.WhenAll`.
+- Stamp text is not transcribed (`stamp: true/false` only): it is not needed and holds names and addresses.
+- API names are camelCase (`reviewQueue`, `missingVaccines`); `missingVaccines` lists core vaccine ids.
+- Patient-reported entries ("lt. Pat") always go through the impact check; copied entries ("recopié") are info only.
