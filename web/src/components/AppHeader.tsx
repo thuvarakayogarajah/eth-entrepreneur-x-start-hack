@@ -1,10 +1,12 @@
-import { MapPinIcon, RotateCcwIcon, SyringeIcon, UserPlusIcon, Volume2Icon, VolumeXIcon } from 'lucide-react'
+import { useState } from 'react'
+import { MapPinIcon, MonitorIcon, MoonIcon, RotateCcwIcon, SunIcon, SyringeIcon, UserPlusIcon, Volume2Icon, VolumeXIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { CantonFlag } from '@/components/CantonPicker'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { languages } from '@/i18n'
+import { applyTheme, nextTheme, readThemePref, writeThemePref, type ThemePref } from '@/lib/theme'
 import { useSound } from '@/lib/useSound'
 import { cn } from '@/lib/utils'
 
@@ -35,6 +37,14 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo 
   const { t, i18n } = useTranslation()
   const sound = useSound()
   const SoundIcon = sound.enabled ? Volume2Icon : VolumeXIcon
+  const [theme, setTheme] = useState<ThemePref>(readThemePref)
+  const ThemeIcon = { system: MonitorIcon, light: SunIcon, dark: MoonIcon }[theme]
+  const cycleTheme = () => {
+    const next = nextTheme(theme)
+    setTheme(next)
+    writeThemePref(next)
+    applyTheme(next)
+  }
   return (
     <header className="border-b bg-card print:hidden">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
@@ -71,6 +81,12 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo 
         </Button>
 
         <LanguageSwitch value={i18n.language} onChange={l => i18n.changeLanguage(l)} label={t('app.language')} />
+
+        {/* Cycles automatic (device setting) -> light -> dark. */}
+        <Button variant="outline" aria-label={`${t('app.theme')}: ${t(`theme.${theme}`)}`} title={t('app.theme')} onClick={cycleTheme}>
+          <ThemeIcon aria-hidden />
+          {t(`theme.${theme}`)}
+        </Button>
 
         <Button variant="outline" aria-pressed={sound.enabled} onClick={() => sound.setEnabled(!sound.enabled)}>
           <SoundIcon aria-hidden />

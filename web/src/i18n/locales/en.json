@@ -11,7 +11,8 @@
     "cleared": "Patient data cleared.",
     "undo": "Undo",
     "loadExample": "Load example",
-    "sound": "Sounds"
+    "sound": "Sounds",
+    "theme": "Appearance"
   },
   "patient": {
     "title": "Patient",
@@ -513,5 +514,10 @@
     "mpox": "Mpox vaccination: the indication includes advice from a specialised doctor. A doctor is needed.",
     "tetanusInjury": "Tetanus prophylaxis after an injury: primary series complete ({{n}} doses recorded or confirmed), the pharmacy may vaccinate without a doctor's order.",
     "tetanusNoPrimary": "Tetanus prophylaxis after an injury: primary series not complete. A doctor is needed."
+  },
+  "theme": {
+    "system": "Automatic",
+    "light": "Light",
+    "dark": "Dark"
   }
 }

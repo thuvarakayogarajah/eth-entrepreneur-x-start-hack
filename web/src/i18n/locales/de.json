@@ -11,7 +11,8 @@
     "cleared": "Angaben gelöscht.",
     "undo": "Rückgängig",
     "loadExample": "Beispiel laden",
-    "sound": "Töne"
+    "sound": "Töne",
+    "theme": "Darstellung"
   },
   "patient": {
     "title": "Person",
@@ -513,5 +514,10 @@
     "mpox": "Mpox-Impfung: die Indikation umfasst eine Beratung durch eine spezialisierte ärztliche Fachperson. Ärztin oder Arzt nötig.",
     "tetanusInjury": "Tetanus-Prophylaxe nach Verletzung: Grundimmunisierung vollständig ({{n}} Dosen erfasst oder bestätigt), Apotheke darf ohne ärztliche Anordnung impfen.",
     "tetanusNoPrimary": "Tetanus-Prophylaxe nach Verletzung: Grundimmunisierung nicht vollständig. Ärztin oder Arzt nötig."
+  },
+  "theme": {
+    "system": "Automatisch",
+    "light": "Hell",
+    "dark": "Dunkel"
   }
 }

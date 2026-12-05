@@ -11,7 +11,8 @@
     "cleared": "Données effacées.",
     "undo": "Annuler",
     "loadExample": "Charger un exemple",
-    "sound": "Sons"
+    "sound": "Sons",
+    "theme": "Affichage"
   },
   "patient": {
     "title": "Personne",
@@ -513,5 +514,10 @@
     "mpox": "Vaccination contre le mpox : l'indication comprend un conseil par un médecin spécialisé. Un médecin est nécessaire.",
     "tetanusInjury": "Prophylaxie antitétanique après une blessure : primovaccination complète ({{n}} doses saisies ou confirmées), la pharmacie peut vacciner sans prescription médicale.",
     "tetanusNoPrimary": "Prophylaxie antitétanique après une blessure : primovaccination incomplète. Un médecin est nécessaire."
+  },
+  "theme": {
+    "system": "Automatique",
+    "light": "Clair",
+    "dark": "Sombre"
   }
 }

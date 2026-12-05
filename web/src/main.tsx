@@ -5,12 +5,11 @@ import './i18n'
 import App from './App.tsx'
 import { loadEngine } from './lib/engine'
 import { SoundProvider } from './lib/SoundProvider'
+import { applyTheme, followSystem, readThemePref } from './lib/theme'
 
-// Follow the system light/dark setting (shadcn uses the .dark class).
-const dark = window.matchMedia('(prefers-color-scheme: dark)')
-const applyTheme = () => document.documentElement.classList.toggle('dark', dark.matches)
-applyTheme()
-dark.addEventListener('change', applyTheme)
+// Light / dark mode: the remembered choice, or the device setting ("system"). shadcn uses the .dark class.
+applyTheme(readThemePref())
+followSystem(() => readThemePref())
 
 // Start the in-browser rules engine while the first screen renders (the first answer is then instant).
 loadEngine().catch(err => console.error('Rules engine failed to start', err))
