@@ -26,6 +26,8 @@ export type EntryDecision = {
 /** The review of one reading. `applied` is null until the history was taken over into the assessment. */
 export type BookletReview = {
   decisions: Record<string, EntryDecision>
+  /** The birth date as the pharmacist confirmed or corrected it; undefined while not checked (null: not known). */
+  birthdate?: string | null
   applied: { doses: number; problems: ConfirmProblem[] } | null
 }
 

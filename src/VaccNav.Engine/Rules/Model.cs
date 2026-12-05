@@ -61,7 +61,9 @@ public sealed record SourceRef(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Passage = null);
 
 /// <summary>The facts the rules use. Risk flags are already answered here; open questions are handled by the caller.</summary>
-public sealed record Person(int Age, string Canton, bool Pregnant, bool Immunodeficient, bool Chronic, bool DtpPrimaryComplete = false)
+/// <param name="Birthdate">From the confirmed booklet, when known: gives the exact age at each dose.</param>
+public sealed record Person(int Age, string Canton, bool Pregnant, bool Immunodeficient, bool Chronic, bool DtpPrimaryComplete = false,
+    DateOnly? Birthdate = null)
 {
     public Person With(string flag, bool value) => flag switch
     {

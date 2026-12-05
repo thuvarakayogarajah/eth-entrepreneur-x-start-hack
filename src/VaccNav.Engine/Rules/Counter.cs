@@ -11,7 +11,9 @@ public sealed record AssessRequest(
     bool? DtpPrimary,
     bool NoRecord,
     IReadOnlyList<HistoryEntry> Entries,
-    IReadOnlyList<string> None);
+    IReadOnlyList<string> None,
+    /// <summary>Birth date from the confirmed booklet, if known. Must match <see cref="Age"/>.</summary>
+    DateOnly? Birthdate = null);
 
 public sealed record AssessResponse(
     DateOnly ReferenceDate,
@@ -26,10 +28,12 @@ public sealed record AssessResponse(
 public static class Counter
 {
     /// <summary>Input errors per field; empty when the request is valid.</summary>
-    public static Dictionary<string, string[]> Validate(AssessRequest req)
+    public static Dictionary<string, string[]> Validate(AssessRequest req, DateOnly today)
     {
         var errors = new Dictionary<string, string[]>();
         if (req.Age is < 1 or > 120) errors["age"] = ["Age must be 1-120."];
+        if (req.Birthdate is { } b && (b > today || RulesEngine.AgeOn(b, today) != req.Age))
+            errors["birthdate"] = ["Birth date does not match the age."];
         var unknown = (req.Entries ?? []).Select(e => e.Vaccine).Concat(req.None ?? [])
             .Where(v => !RulesEngine.Vaccines.Contains(v)).Distinct().ToArray();
         if (unknown.Length > 0) errors["vaccine"] = [$"Unknown vaccine: {string.Join(", ", unknown)}"];
@@ -40,7 +44,7 @@ public static class Counter
     public static AssessResponse Assess(RulesEngine engine, AssessRequest req, DateOnly today)
     {
         var person = new Person(req.Age, req.Canton ?? "", req.Pregnant == true, req.Immunodeficient == true, req.Chronic == true,
-            req.DtpPrimary == true);
+            req.DtpPrimary == true, req.Birthdate);
         string?[] open =
         [
             req.Pregnant is null ? RiskFlags.Pregnant : null,

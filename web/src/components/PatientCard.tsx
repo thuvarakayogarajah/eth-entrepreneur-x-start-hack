@@ -1,4 +1,4 @@
-import { CircleAlertIcon, FileXIcon, MinusIcon, PlusIcon } from 'lucide-react'
+import { BookOpenIcon, CircleAlertIcon, FileXIcon, MinusIcon, PlusIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { RiskQuestion } from '@/components/RiskQuestion'
@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { PERSON_CHECKS, type RiskFlag } from '@/lib/rules'
-import { ageError, type PatientState } from '@/lib/patient'
+import { ageError, ageOn, birthdateFits, type PatientState } from '@/lib/patient'
 import { cn } from '@/lib/utils'
 
 const MIN_AGE = 1
@@ -88,6 +88,9 @@ export function PatientCard({ value, onChange, extraChecks = [] }: {
             ))}
           </div>
         </div>
+        {value.birthdate && (
+          <BirthdateNote birthdate={value.birthdate} fits={birthdateFits(value)} onUseAge={a => onChange({ age: String(a) })} />
+        )}
         {error && (
           <p id="age-error" className="mt-1.5 flex items-center gap-1.5 text-sm font-bold text-destructive">
             <CircleAlertIcon aria-hidden className="size-4 shrink-0" />
@@ -117,5 +120,26 @@ export function PatientCard({ value, onChange, extraChecks = [] }: {
         </fieldset>
       </CardContent>
     </Card>
+  )
+}
+
+/** The birth date from the checked booklet: used for the exact age at each dose, but only while it matches the age. */
+function BirthdateNote({ birthdate, fits, onUseAge }: { birthdate: string; fits: boolean; onUseAge: (age: number) => void }) {
+  const { t } = useTranslation()
+  const [y, m, d] = birthdate.split('-')
+  const age = ageOn(birthdate)
+  return fits ? (
+    <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
+      <BookOpenIcon aria-hidden className="size-4 shrink-0" />
+      {t('patient.birthdate', { d: `${d}.${m}.${y}` })}
+    </p>
+  ) : (
+    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-status-doc">
+      <CircleAlertIcon aria-hidden className="size-4 shrink-0" />
+      {t('patient.birthdateMismatch', { d: `${d}.${m}.${y}`, a: age })}
+      <Button size="sm" variant="outline" onClick={() => onUseAge(age)}>
+        {t('patient.useAge', { a: age })}
+      </Button>
+    </div>
   )
 }

@@ -139,6 +139,8 @@ export interface components {
             noRecord: boolean;
             entries: components["schemas"]["HistoryEntry"][];
             none: string[];
+            /** Format: date */
+            birthdate?: null | string;
         };
         AssessResponse: {
             /** Format: date */

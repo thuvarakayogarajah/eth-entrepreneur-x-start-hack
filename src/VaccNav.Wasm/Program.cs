@@ -32,12 +32,13 @@ namespace VaccNav.Wasm
         {
             var req = JsonSerializer.Deserialize(requestJson, CounterJson.Default.AssessRequest)
                 ?? throw new ArgumentException("Empty request.");
-            var errors = Counter.Validate(req);
+            var today = new RulesOptions().Today;
+            var errors = Counter.Validate(req, today);
             if (errors.Count > 0)
             {
                 throw new ArgumentException(string.Join(" ", errors.SelectMany(e => e.Value)));
             }
-            var response = Counter.Assess(Engine.Value, req, new RulesOptions().Today);
+            var response = Counter.Assess(Engine.Value, req, today);
             return JsonSerializer.Serialize(response, CounterJson.Default.AssessResponse);
         }
 

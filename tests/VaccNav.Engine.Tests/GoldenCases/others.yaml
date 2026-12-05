@@ -15,7 +15,8 @@
   person: { age: 50, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
   entries: [{ vaccine: tbe, date: 2026-11-20 }]
   expect:
-    tbe: { label: catchup, group: done, next: 2026-12-20, reason: r.fdose2 }
+    # Ongoing series, next dose in the future -> up to date for now (R3 status definition).
+    tbe: { label: uptodate, group: done, next: 2026-12-20, reason: r.fdose2 }
 
 - name: TBE two doses -> third dose 6 to 12 months after the first
   person: { age: 50, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
@@ -38,7 +39,8 @@
   person: { age: 70, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
   entries: [{ vaccine: herpes_zoster, date: 2026-11-01 }]
   expect:
-    herpes_zoster: { label: catchup, group: done, next: 2027-01-01, reason: r.z1 }
+    # Ongoing series, next dose in the future -> up to date for now (R3 status definition).
+    herpes_zoster: { label: uptodate, group: done, next: 2027-01-01, reason: r.z1 }
 
 - name: pneumococcal from 65, never vaccinated, Aargau does not list it -> doctor needed
   person: { age: 70, canton: AG, pregnant: false, immunodeficient: false, chronic: false }

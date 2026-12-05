@@ -26,7 +26,10 @@
     "yes": "Ja",
     "no": "Nein",
     "notAsked": "Noch nicht gefragt",
-    "dtpPrimary": "Grundimmunisierung Diphtherie/Tetanus vollständig (mind. 3 Dosen)"
+    "dtpPrimary": "Grundimmunisierung Diphtherie/Tetanus vollständig (mind. 3 Dosen)",
+    "birthdate": "Geboren {{d}} (aus dem Büchlein)",
+    "birthdateMismatch": "Geburtsdatum {{d}} aus dem Büchlein passt nicht zum Alter und wird nicht verwendet. Laut Büchlein:",
+    "useAge": "Alter {{a}} übernehmen"
   },
   "history": {
     "title": "Impfgeschichte",
@@ -159,7 +162,9 @@
         "DATE_IN_FUTURE": "Nicht verwendet: Datum liegt in der Zukunft.",
         "DATE_BEFORE_BIRTH": "Nicht verwendet: Datum vor der Geburt.",
         "other": "Nicht verwendet."
-      }
+      },
+      "birthUnknown": "Unbekannt",
+      "birthHint": "Mit dem Geburtsdatum ist das Alter bei jeder Dosis genau bekannt (z. B. Tetanus-Intervall). Bitte im Büchlein prüfen."
     }
   },
   "results": {
@@ -262,6 +267,7 @@
     "due": "fällig",
     "notdue": "noch nicht fällig",
     "ageAtDose": "Letzte Dosis {{l}}, vor {{e}} vollen Jahren: Alter bei dieser Dosis {{g1}} oder {{g2}} Jahre",
+    "ageAtDoseBirth": "Letzte Dosis {{l}}, geboren {{b}}: Alter bei dieser Dosis {{g}} Jahre",
     "bandChild": "unter 16",
     "bandYoung": "16–24 Jahre",
     "bandAdult": "25–64 Jahre",
