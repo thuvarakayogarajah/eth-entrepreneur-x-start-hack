@@ -82,12 +82,6 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo 
 
         <LanguageSwitch value={i18n.language} onChange={l => i18n.changeLanguage(l)} label={t('app.language')} />
 
-        {/* Cycles automatic (device setting) -> light -> dark. */}
-        <Button variant="outline" aria-label={`${t('app.theme')}: ${t(`theme.${theme}`)}`} title={t('app.theme')} onClick={cycleTheme}>
-          <ThemeIcon aria-hidden />
-          {t(`theme.${theme}`)}
-        </Button>
-
         <Button variant="outline" aria-pressed={sound.enabled} onClick={() => sound.setEnabled(!sound.enabled)}>
           <SoundIcon aria-hidden />
           {t('app.sound')}
@@ -104,6 +98,18 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo 
             {t('app.newPatient')}
           </Button>
         )}
+
+        {/* Theme, icon only, top right. Cycles automatic (device setting) -> light -> dark; the tooltip names the mode. */}
+        <Button
+          variant="outline"
+          size="icon"
+          className="size-10"
+          aria-label={`${t('app.theme')}: ${t(`theme.${theme}`)}`}
+          title={`${t('app.theme')}: ${t(`theme.${theme}`)}`}
+          onClick={cycleTheme}
+        >
+          <ThemeIcon aria-hidden />
+        </Button>
       </div>
     </header>
   )
