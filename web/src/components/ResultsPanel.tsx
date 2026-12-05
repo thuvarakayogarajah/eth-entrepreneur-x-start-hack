@@ -4,6 +4,7 @@ import {
   CircleCheckIcon,
   CircleHelpIcon,
   MapPinIcon,
+  MessageCircleQuestionIcon,
   OctagonAlertIcon,
   PresentationIcon,
   StethoscopeIcon,
@@ -11,9 +12,10 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
+import { RiskQuestion } from '@/components/RiskQuestion'
 import { VaccineRow } from '@/components/VaccineRow'
 import { Button } from '@/components/ui/button'
-import { GROUP_ORDER, type Assessment, type Group, type Msg, type Vaccine } from '@/demo/engine'
+import { GROUP_ORDER, type Assessment, type Group, type Msg, type RiskFlag, type Vaccine } from '@/demo/engine'
 import { useMessages } from '@/lib/messages'
 import { cn } from '@/lib/utils'
 
@@ -24,8 +26,12 @@ const GROUP_STYLE: Record<Group, { Icon: LucideIcon; tone: string }> = {
   done: { Icon: CircleCheckIcon, tone: 'bg-status-ok-bg text-status-ok' },
 }
 
-export function ResultsPanel({ results, stops, canton, ready, none, onAddDose, onNone, onPickCanton, onShowPatient }: {
+export function ResultsPanel({ results, questions, answers, onAnswer, stops, canton, ready, none, onAddDose, onNone, onPickCanton, onShowPatient }: {
   results: Assessment[]
+  /** Unanswered risk checks that would change at least one result. */
+  questions: RiskFlag[]
+  answers: Record<RiskFlag, boolean | null>
+  onAnswer: (f: RiskFlag, v: boolean | null) => void
   stops: Msg[]
   canton: string
   ready: boolean
@@ -88,6 +94,21 @@ export function ResultsPanel({ results, stops, canton, ready, none, onAddDose, o
           <span className="mr-auto">{t('results.needCanton')}</span>
           <Button onClick={onPickCanton}>{t('app.pickCanton')}</Button>
         </div>
+      )}
+
+      {questions.length > 0 && (
+        <section aria-labelledby="open-questions" className="rounded-xl border-2 border-dashed border-status-unk bg-status-unk-bg/50 p-4">
+          <h3 id="open-questions" className="flex items-center gap-2 text-lg font-bold">
+            <MessageCircleQuestionIcon aria-hidden className="size-6 shrink-0" />
+            {t('results.questions')}
+          </h3>
+          <p className="mb-3 text-sm text-muted-foreground">{t('results.questionsHint')}</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {questions.map(f => (
+              <RiskQuestion key={f} idPrefix="rq" flag={f} value={answers[f]} onChange={v => onAnswer(f, v)} />
+            ))}
+          </div>
+        </section>
       )}
 
       {stops.length > 0 && (

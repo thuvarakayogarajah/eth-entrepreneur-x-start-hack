@@ -1,11 +1,12 @@
-import { REFERENCE_DATE, type HistoryEntry, type Person, type Vaccine } from '@/demo/engine'
+import { REFERENCE_DATE, RISK_FLAGS, type HistoryEntry, type Person, type RiskFlag, type Vaccine } from '@/demo/engine'
 
 /** Everything about the current patient. Lives in memory only and is cleared with "New patient". */
 export type PatientState = {
   age: string
-  pregnant: boolean
-  immunodeficient: boolean
-  chronic: boolean
+  /** Risk checks: true / false, or null while not asked yet (never assumed). */
+  pregnant: boolean | null
+  immunodeficient: boolean | null
+  chronic: boolean | null
   noRecord: boolean
   entries: HistoryEntry[]
   /** Vaccines the pharmacist confirmed were never given. */
@@ -15,9 +16,9 @@ export type PatientState = {
 
 export const EMPTY_PATIENT: PatientState = {
   age: '',
-  pregnant: false,
-  immunodeficient: false,
-  chronic: false,
+  pregnant: null,
+  immunodeficient: null,
+  chronic: null,
   noRecord: false,
   entries: [],
   none: [],
@@ -30,7 +31,17 @@ export function ageError(age: string): 'err.age' | null {
 }
 
 export function toPerson(s: PatientState, canton: string): Person {
-  return { age: Number(s.age), canton, pregnant: s.pregnant, immunodeficient: s.immunodeficient, chronic: s.chronic }
+  return {
+    age: Number(s.age),
+    canton,
+    pregnant: s.pregnant === true,
+    immunodeficient: s.immunodeficient === true,
+    chronic: s.chronic === true,
+  }
+}
+
+export function openQuestions(s: PatientState): RiskFlag[] {
+  return RISK_FLAGS.filter(f => s[f] === null)
 }
 
 /** Entries the engine may use: dated and not after the reference date. */

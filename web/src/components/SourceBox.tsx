@@ -1,7 +1,7 @@
 import { FileTextIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import type { CantonSource } from '@/demo/engine'
+import type { CantonSource, SourceRef } from '@/demo/engine'
 
 function Box({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -12,24 +12,6 @@ function Box({ title, children }: { title: string; children: React.ReactNode }) 
       </div>
       {children}
     </div>
-  )
-}
-
-/** Placeholder source for the demo vaccination rules. */
-export function RuleSourceBox() {
-  const { t } = useTranslation()
-  return (
-    <Box title={t('card.source')}>
-      <div>
-        {t('card.document')}: {t('card.ruleDoc')}
-      </div>
-      <div>
-        {t('card.version')}: DEMO · {t('card.date')}: n/a
-      </div>
-      <div>
-        {t('card.passage')}: {t('card.rulePassage')}
-      </div>
-    </Box>
   )
 }
 
@@ -58,6 +40,34 @@ export function CantonSourceBox({ source }: { source: CantonSource }) {
       <div>
         {t('card.pharmaSuisse')}: {t(`perm.${source.pharmaSuisse}`)}
       </div>
+    </Box>
+  )
+}
+
+/** Source with an exact quoted passage from an official document of the data pack. */
+export function PassageSourceBox({ title, source }: { title: string; source: SourceRef }) {
+  const { t } = useTranslation()
+  return (
+    <Box title={title}>
+      <div>
+        {t('card.document')}:{' '}
+        {source.url ? (
+          <a className="underline underline-offset-2" href={source.url} target="_blank" rel="noreferrer">
+            {source.title}
+          </a>
+        ) : (
+          source.title
+        )}{' '}
+        ({source.doc})
+      </div>
+      <div>
+        {t('card.version')}: {source.version} · {t('card.page', { p: source.page })}
+      </div>
+      {source.passage && (
+        <blockquote lang="de" className="mt-1 border-l-2 pl-3 italic">
+          «{source.passage}»
+        </blockquote>
+      )}
     </Box>
   )
 }

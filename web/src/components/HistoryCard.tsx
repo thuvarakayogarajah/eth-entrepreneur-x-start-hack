@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { CircleAlertIcon, ImageUpIcon, PlusIcon, Trash2Icon, XIcon, ZoomInIcon } from 'lucide-react'
+import { CameraIcon, CircleAlertIcon, ImageUpIcon, PlusIcon, Trash2Icon, XIcon, ZoomInIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { CameraCapture } from '@/components/CameraCapture'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -47,6 +48,13 @@ export function HistoryCard({ value, onChange, focusId }: {
 }) {
   const { t } = useTranslation()
   const [zoom, setZoom] = useState(false)
+  const [camera, setCamera] = useState(false)
+  const nativeCamera = useRef<HTMLInputElement>(null)
+
+  function openCamera() {
+    if (navigator.mediaDevices?.getUserMedia) setCamera(true)
+    else nativeCamera.current?.click()
+  }
   const { entries, photo } = value
 
   useEffect(() => {
@@ -93,6 +101,10 @@ export function HistoryCard({ value, onChange, focusId }: {
                 </span>
               </button>
               <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" onClick={openCamera}>
+                  <CameraIcon aria-hidden />
+                  {t('history.retake')}
+                </Button>
                 <label className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'has-focus-visible:ring-3 has-focus-visible:ring-ring/50')}>
                   <input type="file" accept="image/*" className="sr-only" onChange={e => setPhoto(e.target.files?.[0])} />
                   <ImageUpIcon aria-hidden />
@@ -106,14 +118,20 @@ export function HistoryCard({ value, onChange, focusId }: {
               </div>
             </div>
           ) : (
-            <label className="flex cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed p-4 transition-colors hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
-              <input type="file" accept="image/*" className="sr-only" onChange={e => setPhoto(e.target.files?.[0])} />
-              <ImageUpIcon aria-hidden className="size-8 shrink-0 text-muted-foreground" />
-              <span>
-                <span className="block font-bold">{t('history.photoAdd')}</span>
-                <span className="block text-sm text-muted-foreground">{t('history.photoHint')}</span>
-              </span>
-            </label>
+            <div className="rounded-lg border-2 border-dashed p-4">
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="outline" className="h-auto flex-col gap-1.5 py-3" onClick={openCamera}>
+                  <CameraIcon aria-hidden className="size-7" />
+                  {t('history.takePhoto')}
+                </Button>
+                <label className={cn(buttonVariants({ variant: 'outline' }), 'h-auto flex-col gap-1.5 py-3 has-focus-visible:ring-3 has-focus-visible:ring-ring/50')}>
+                  <input type="file" accept="image/*" className="sr-only" onChange={e => setPhoto(e.target.files?.[0])} />
+                  <ImageUpIcon aria-hidden className="size-7" />
+                  {t('history.choosePhoto')}
+                </label>
+              </div>
+              <p className="mt-3 text-sm text-muted-foreground">{t('history.photoHint')}</p>
+            </div>
           )}
         </div>
 
@@ -190,6 +208,25 @@ export function HistoryCard({ value, onChange, focusId }: {
           </Button>
         </div>
       </CardContent>
+      <input
+        ref={nativeCamera}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        onChange={e => setPhoto(e.target.files?.[0])}
+      />
+      {camera && (
+        <CameraCapture
+          onCapture={file => {
+            setPhoto(file)
+            setCamera(false)
+          }}
+          onClose={() => setCamera(false)}
+        />
+      )}
       {zoom && photo && <PhotoViewer url={photo.url} alt={t('history.photoAlt')} onClose={() => setZoom(false)} />}
     </Card>
   )

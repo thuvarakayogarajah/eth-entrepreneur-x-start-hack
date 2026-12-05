@@ -1,23 +1,32 @@
-import { BabyIcon, CircleAlertIcon, FileXIcon, HeartPulseIcon, ShieldAlertIcon, type LucideIcon } from 'lucide-react'
+import { CircleAlertIcon, FileXIcon, MinusIcon, PlusIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { RiskQuestion } from '@/components/RiskQuestion'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { RISK_FLAGS } from '@/demo/engine'
 import { ageError, type PatientState } from '@/lib/patient'
 import { cn } from '@/lib/utils'
 
-type Flag = 'pregnant' | 'immunodeficient' | 'chronic' | 'noRecord'
-
-const FLAGS: { key: Flag; label: string; Icon: LucideIcon }[] = [
-  { key: 'pregnant', label: 'patient.pregnant', Icon: BabyIcon },
-  { key: 'immunodeficient', label: 'patient.immuno', Icon: ShieldAlertIcon },
-  { key: 'chronic', label: 'patient.chronic', Icon: HeartPulseIcon },
-  { key: 'noRecord', label: 'patient.noRecord', Icon: FileXIcon },
-]
+const MIN_AGE = 1
+const MAX_AGE = 120
+/** The slider covers the common range; older ages are typed or reached with +. */
+const SLIDER_MAX = 100
+/** Starting point for the slider and +/- when no age is entered yet. */
+const DEFAULT_AGE = 50
+/** Ages where pharmacy or vaccination rules change. */
+const AGE_TICKS = [16, 25, 45, 65, 75]
 
 export function PatientCard({ value, onChange }: { value: PatientState; onChange: (patch: Partial<PatientState>) => void }) {
   const { t } = useTranslation()
   const error = value.age !== '' ? ageError(value.age) : null
+  const current = Number(value.age)
+  const sliderValue = value.age !== '' && Number.isFinite(current) ? Math.min(SLIDER_MAX, Math.max(MIN_AGE, current)) : DEFAULT_AGE
+  const step = (d: number) => {
+    const base = value.age !== '' && Number.isFinite(current) ? current : DEFAULT_AGE - d
+    onChange({ age: String(Math.min(MAX_AGE, Math.max(MIN_AGE, Math.round(base) + d))) })
+  }
 
   return (
     <Card>
@@ -28,20 +37,51 @@ export function PatientCard({ value, onChange }: { value: PatientState; onChange
           {t('patient.age')}
         </label>
         <div className="mt-1.5 flex items-center gap-2">
+          <Button variant="outline" className="size-14 shrink-0" aria-label={t('patient.decrease')} onClick={() => step(-1)}>
+            <MinusIcon aria-hidden className="size-6" />
+          </Button>
           <Input
             id="age"
             type="number"
             inputMode="numeric"
-            min={1}
-            max={120}
+            min={MIN_AGE}
+            max={MAX_AGE}
             autoFocus
-            className="h-14 w-28 text-2xl font-bold"
+            className="h-14 w-24 [appearance:textfield] text-center text-2xl font-bold [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             value={value.age}
             aria-invalid={!!error}
             aria-describedby={error ? 'age-error' : undefined}
             onChange={e => onChange({ age: e.target.value })}
           />
+          <Button variant="outline" className="size-14 shrink-0" aria-label={t('patient.increase')} onClick={() => step(1)}>
+            <PlusIcon aria-hidden className="size-6" />
+          </Button>
           <span className="text-muted-foreground">{t('patient.years')}</span>
+        </div>
+
+        {/* Slider for quick coarse selection; ticks mark the ages where rules change. */}
+        <div className="mt-3">
+          <input
+            type="range"
+            min={MIN_AGE}
+            max={SLIDER_MAX}
+            value={sliderValue}
+            aria-label={t('patient.age')}
+            aria-valuetext={value.age ? `${value.age} ${t('patient.years')}` : undefined}
+            onChange={e => onChange({ age: e.target.value })}
+            className={cn('h-8 w-full cursor-pointer accent-primary', !value.age && 'opacity-60')}
+          />
+          <div aria-hidden className="relative h-5 text-xs text-muted-foreground">
+            {AGE_TICKS.map(a => (
+              <span
+                key={a}
+                className="absolute -translate-x-1/2 before:mx-auto before:mb-0.5 before:block before:h-1.5 before:w-px before:bg-muted-foreground"
+                style={{ left: `calc(${((a - MIN_AGE) / (SLIDER_MAX - MIN_AGE)) * 100}% + ${8 - (((a - MIN_AGE) / (SLIDER_MAX - MIN_AGE)) * 16)}px)` }}
+              >
+                {a}
+              </span>
+            ))}
+          </div>
         </div>
         {error && (
           <p id="age-error" className="mt-1.5 flex items-center gap-1.5 text-sm font-bold text-destructive">
@@ -52,27 +92,22 @@ export function PatientCard({ value, onChange }: { value: PatientState; onChange
 
         <fieldset className="mt-5">
           <legend className="text-sm font-bold">{t('patient.checks')}</legend>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {FLAGS.map(({ key, label, Icon }) => {
-              const on = value[key]
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => onChange({ [key]: !on })}
-                  className={cn(
-                    'flex min-h-12 items-center gap-2 rounded-lg border-2 px-3 py-2 text-left text-sm font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                    on
-                      ? 'border-status-doc bg-status-doc-bg text-status-doc'
-                      : 'border-border bg-background text-foreground hover:bg-muted',
-                  )}
-                >
-                  <Icon aria-hidden className="size-5 shrink-0" />
-                  {t(label)}
-                </button>
-              )
-            })}
+          <div className="mt-2 space-y-2">
+            {RISK_FLAGS.map(f => (
+              <RiskQuestion key={f} idPrefix="pc" flag={f} value={value[f]} onChange={v => onChange({ [f]: v })} />
+            ))}
+            <button
+              type="button"
+              aria-pressed={value.noRecord}
+              onClick={() => onChange({ noRecord: !value.noRecord })}
+              className={cn(
+                'flex min-h-12 w-full items-center gap-3 rounded-lg border-2 px-3 py-2 text-left font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                value.noRecord ? 'border-status-doc bg-status-doc-bg text-status-doc' : 'border-border bg-background hover:bg-muted',
+              )}
+            >
+              <FileXIcon aria-hidden className="size-5 shrink-0" />
+              {t('patient.noRecord')}
+            </button>
           </div>
         </fieldset>
       </CardContent>

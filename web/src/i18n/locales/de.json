@@ -2,7 +2,7 @@
   "app": {
     "title": "Impf-Navigator",
     "sub": "Schalterassistent für Apotheken",
-    "demo": "DEMO: Platzhalter-Regeln, nicht verifiziert. Nur die Kantonstabelle stammt aus dem Data Pack.",
+    "demo": "DEMO: Regeln aus den offiziellen Dokumenten entworfen, mit Quelle pro Antwort, aber noch nicht von einer Fachperson geprüft.",
     "footer": "Keine Patientendaten werden gespeichert oder gesendet. Stichtag: {{d}}. Regeln: {{v}}.",
     "language": "Sprache",
     "pharmacyCanton": "Apotheke in",
@@ -16,11 +16,16 @@
     "title": "Person",
     "age": "Alter",
     "years": "Jahre",
-    "checks": "Trifft etwas davon zu?",
+    "checks": "Abklärungen",
     "pregnant": "Schwanger",
     "immuno": "Immunschwäche",
     "chronic": "Chronische Erkrankung",
-    "noRecord": "Kein Impfausweis"
+    "noRecord": "Kein Impfausweis",
+    "decrease": "Alter verringern",
+    "increase": "Alter erhöhen",
+    "yes": "Ja",
+    "no": "Nein",
+    "notAsked": "Noch nicht gefragt"
   },
   "history": {
     "title": "Impfgeschichte",
@@ -32,7 +37,6 @@
     "remove": "Entfernen",
     "empty": "Noch keine Dosen erfasst.",
     "photo": "Foto des Impfausweises",
-    "photoAdd": "Foto aufnehmen oder wählen",
     "photoChange": "Anderes Foto",
     "photoHint": "Das Foto bleibt in diesem Browser. Automatisches Lesen ist in dieser Demo noch nicht aktiv: Dosen vom Foto abtippen.",
     "photoAlt": "Foto des Impfausweises",
@@ -40,7 +44,12 @@
     "close": "Schliessen",
     "none": "Nie geimpft",
     "noneConfirmed": "Bestätigt: nie geimpft",
-    "doseShort": "Nr."
+    "doseShort": "Nr.",
+    "takePhoto": "Foto aufnehmen",
+    "choosePhoto": "Foto wählen",
+    "retake": "Neu aufnehmen",
+    "capture": "Auslösen",
+    "cameraFailed": "Kamera nicht verfügbar oder nicht erlaubt. Bitte ein Foto wählen."
   },
   "results": {
     "title": "Ergebnis für alle Impfungen",
@@ -54,7 +63,9 @@
     "hideDetails": "Details ausblenden",
     "here": "Hier möglich",
     "notHere": "Arzt nötig",
-    "cantonUnknown": "Kanton nicht gewählt"
+    "cantonUnknown": "Kanton nicht gewählt",
+    "questions": "Fragen, die das Ergebnis ändern",
+    "questionsHint": "Die Person fragen, das Ergebnis passt sich sofort an."
   },
   "group": {
     "today": "Heute möglich",
@@ -88,19 +99,29 @@
     "norule": "Keine geprüfte Regel hinterlegt: Impfplan (BAG) konsultieren.",
     "nodate": "Datum der letzten Dosis fehlt: Status unbekannt.",
     "td": "Intervall {{n}} Jahre ab letzter Dosis, fällig am {{d}}.",
-    "fnone": "Keine Dosis bisher: Grundimmunisierung muss ärztlich geplant werden.",
     "fcatch": "Grundimmunisierung unvollständig ({{n}} von 3 Dosen).",
     "fb": "Auffrischung 10 Jahre nach letzter Dosis, fällig am {{d}}.",
     "grp": "Empfohlene Gruppe (Alter oder chronische Erkrankung).",
     "nogrp": "Keine Empfehlung für diese Person nach den hinterlegten Regeln.",
     "season": "Dosis in dieser Saison bereits erhalten ({{d}}).",
     "z0": "Noch keine Dosis: 2 Dosen empfohlen.",
-    "z1": "Zweite Dosis empfohlen frühestens {{d1}}, spätestens {{d2}}.",
+    "z1": "Zweite Dosis empfohlen ab {{d1}} (2 Monate nach der ersten).",
     "z2": "Serie mit 2 Dosen abgeschlossen.",
     "p0": "Noch keine Dosis erhalten: einmalige Dosis empfohlen.",
-    "p1": "Bereits geimpft: nach hinterlegten Regeln nichts fällig.",
     "noEntry": "Keine Dosis erfasst: Person fragen oder Impfausweis prüfen.",
-    "noSeasonEntry": "Keine Dosis in dieser Saison erfasst."
+    "noSeasonEntry": "Keine Dosis in dieser Saison erfasst.",
+    "tdAmbiguous": "Alter bei der letzten Dosis war {{g1}} oder {{g2}} Jahre ({{b1}} oder {{b2}}), das ändert das Intervall. Geburtsdatum prüfen.",
+    "td25": "Letzte Dosis vor 16 Jahren: Auffrischung mit 25 Jahren empfohlen.",
+    "fstart": "Noch keine Dosis: Grundimmunisierung mit 3 Dosen empfohlen (0, 1 und 6–12 Monate).",
+    "tbeTicino": "Das Tessin ist kein FSME-Risikogebiet: empfohlen nur bei Wohnsitz oder Aufenthalt in einem Risikogebiet. Nach Zeckenexposition fragen.",
+    "covidAge": "Ab 65 Jahren jährlich im Herbst/Winter empfohlen.",
+    "covidDue": "Mindestens 6 Monate seit der letzten Dosis (möglich seit {{d}}).",
+    "covidWait": "Nächste Dosis frühestens am {{d}} (6 Monate nach der letzten).",
+    "covidRisk": "Unter 65 mit chronischer Erkrankung: Empfehlung für Risikogruppen nicht hinterlegt. BAG-Empfehlung zu Covid-19 prüfen.",
+    "pPrev": "Bereits geimpft: ob eine weitere Dosis nötig ist, hängt vom verwendeten Impfstoff ab (z. B. PCV13). Impfausweis prüfen.",
+    "pRisk": "Unter 65 mit chronischer Erkrankung: Empfehlungen für Risikogruppen prüfen (Impfplan, Kapitel 3.1 h).",
+    "zRisk": "Unter 65 mit chronischer Erkrankung: Empfehlungen für Risikogruppen prüfen (Impfplan, Kapitel 3.1 d).",
+    "ask": "Offene Frage: {{q}}"
   },
   "c": {
     "ok": "Kanton erlaubt Apotheken-Impfung ab {{m}} Jahren (ohne Rezept).",
@@ -113,13 +134,23 @@
   },
   "k": {
     "age": "Alter heute: {{a}} Jahre",
-    "interval": "Intervall: {{n}} Jahre (ab 65: 10, sonst 20)",
+    "interval": "Intervall: {{n}} Jahre (Alter bei der letzten Dosis: {{b}})",
     "intervalTbe": "Intervall: 10 Jahre nach letzter Dosis (3 Dosen abgeschlossen)",
     "add": "Letzte Dosis {{l}} + {{n}} Jahre = {{d}}",
-    "zoster": "Dosis 1 {{l}}: frühestens {{d1}} (+2 Monate), spätestens {{d2}} (+6 Monate)",
+    "zoster": "Dosis 1 {{l}} + 2 Monate = {{d1}}",
     "today": "Heute {{t}}: {{r}}",
     "due": "fällig",
-    "notdue": "noch nicht fällig"
+    "notdue": "noch nicht fällig",
+    "ageAtDose": "Letzte Dosis {{l}}, vor {{e}} vollen Jahren: Alter bei dieser Dosis {{g1}} oder {{g2}} Jahre",
+    "bandChild": "unter 16",
+    "bandYoung": "16–24 Jahre",
+    "bandAdult": "25–64 Jahre",
+    "bandSenior": "ab 65 Jahren",
+    "childNext": "Letzte Dosis vor 16: nächste Auffrischung mit 25 Jahren",
+    "covid": "Letzte Dosis {{l}} + 6 Monate = {{d}}",
+    "q_pregnant": "schwanger?",
+    "q_immunodeficient": "Immunschwäche?",
+    "q_chronic": "chronische Erkrankung?"
   },
   "vaccine": {
     "influenza": "Grippe (Influenza)",
@@ -164,7 +195,6 @@
   "card": {
     "reasons": "Begründung",
     "coverage": "Kostenübernahme (Grundversicherung)",
-    "coverageText": "Nicht hinterlegt: Referenzdokument zu versicherten Impfungen prüfen.",
     "showCalc": "Berechnung zeigen",
     "hideCalc": "Berechnung ausblenden",
     "sources": "Quellen",
@@ -174,16 +204,22 @@
     "version": "Version",
     "date": "Datum",
     "passage": "Passage",
-    "ruleDoc": "Schweizerischer Impfplan 2026 (BAG), DEMO-Platzhalter",
-    "rulePassage": "Platzhalterregel, nicht aus dem offiziellen Dokument übernommen.",
     "generalConditions": "Allgemeine Bedingungen im Kanton",
     "note": "Hinweis",
     "pharmaSuisse": "pharmaSuisse (11.11.2026)",
-    "na": "–"
+    "na": "–",
+    "page": "Seite {{p}}",
+    "coverageSource": "Quelle Kostenübernahme",
+    "whereToCheck": "Wo nachsehen"
   },
   "canton": {
     "title": "In welchem Kanton ist diese Apotheke?",
     "hint": "Einmal wählen, wird auf diesem Gerät gemerkt. Jederzeit änderbar.",
     "change": "Kanton der Apotheke ändern"
+  },
+  "cov": {
+    "check": "Nicht hinterlegt: Referenzdokument zu versicherten Impfungen prüfen.",
+    "rsvNotCovered": "Für nicht schwangere Personen nicht von der Grundversicherung vergütet (Stand 2026).",
+    "rsvNotCoveredShort": "Nicht von der Grundversicherung vergütet"
   }
 }

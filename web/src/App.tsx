@@ -9,9 +9,9 @@ import { PatientCard } from '@/components/PatientCard'
 import { PatientView } from '@/components/PatientView'
 import { ResultsPanel } from '@/components/ResultsPanel'
 import { Button } from '@/components/ui/button'
-import { REFERENCE_DATE, assessAll, hardStops, type Vaccine } from '@/demo/engine'
+import { REFERENCE_DATE, assessWithOpenQuestions, hardStops, type Vaccine } from '@/demo/engine'
 import { formatDate } from '@/lib/messages'
-import { EMPTY_PATIENT, ageError, newEntryId, toPerson, validEntries, type PatientState } from '@/lib/patient'
+import { EMPTY_PATIENT, ageError, newEntryId, openQuestions, toPerson, validEntries, type PatientState } from '@/lib/patient'
 
 const RULES_VERSION = 'DEMO 0.3'
 const CANTON_KEY = 'vaccnav.pharmacyCanton'
@@ -100,7 +100,9 @@ function App() {
 
   const ready = ageError(patient.age) === null
   const person = toPerson(patient, canton)
-  const results = ready ? assessAll(person, validEntries(patient.entries), patient.none, patient.noRecord) : []
+  const { results, questions } = ready
+    ? assessWithOpenQuestions(person, openQuestions(patient), validEntries(patient.entries), patient.none, patient.noRecord)
+    : { results: [], questions: [] }
   const stops = ready ? hardStops(person, patient.noRecord) : []
 
   return (
@@ -125,6 +127,9 @@ function App() {
         </div>
         <ResultsPanel
           results={results}
+          questions={questions}
+          answers={patient}
+          onAnswer={(f, v) => update({ [f]: v })}
           stops={stops}
           canton={canton}
           ready={ready}

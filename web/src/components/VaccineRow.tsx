@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { BanIcon, CalendarIcon, ChevronDownIcon, PlusIcon, ShieldCheckIcon, StoreIcon, Undo2Icon } from 'lucide-react'
+import { BanIcon, CalendarIcon, ChevronDownIcon, PlusIcon, ShieldCheckIcon, ShieldXIcon, StoreIcon, Undo2Icon } from 'lucide-react'
 
-import { CantonSourceBox, RuleSourceBox } from '@/components/SourceBox'
+import { CantonSourceBox, PassageSourceBox } from '@/components/SourceBox'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { LABEL_TONE, type Assessment } from '@/demo/engine'
@@ -54,6 +54,12 @@ export function VaccineRow({ a, canton, open, onToggle, onAddDose, noneConfirmed
             <span className="text-lg font-bold">{t(`vaccine.${a.v}`)}</span>
             <StatusBadge tone={LABEL_TONE[a.label]}>{t(`label.${a.label}`)}</StatusBadge>
             <PharmacyChip a={a} canton={canton} />
+            {a.coverage.source && (
+              <span className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-sm font-bold whitespace-nowrap text-muted-foreground">
+                <ShieldXIcon aria-hidden className="size-3.5" />
+                {t(`${a.coverage.key}Short`)}
+              </span>
+            )}
           </div>
           {first && <p className="mt-1 text-muted-foreground">{msg(first)}</p>}
           {(a.next || a.last) && (
@@ -128,14 +134,17 @@ export function VaccineRow({ a, canton, open, onToggle, onAddDose, noneConfirmed
             <ShieldCheckIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <span>
               <span className="block font-bold">{t('card.coverage')}</span>
-              {t('card.coverageText')}
+              {t(a.coverage.key)}
             </span>
           </p>
 
           <section>
             <h4 className="font-bold">{t('card.sources')}</h4>
-            <RuleSourceBox />
+            {a.sources.map((src, i) => (
+              <PassageSourceBox key={i} title={t(src.passage ? 'card.source' : 'card.whereToCheck')} source={src} />
+            ))}
             {a.actionable && a.pharmacy.sources.map((s, i) => <CantonSourceBox key={i} source={s} />)}
+            {a.coverage.source && <PassageSourceBox title={t('card.coverageSource')} source={a.coverage.source} />}
           </section>
         </div>
       )}

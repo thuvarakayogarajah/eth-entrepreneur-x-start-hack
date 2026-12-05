@@ -2,7 +2,7 @@
   "app": {
     "title": "Navigatore vaccinale",
     "sub": "Assistente di banco per farmacie",
-    "demo": "DEMO: regole segnaposto, non verificate. Solo la tabella cantonale proviene dal data pack.",
+    "demo": "DEMO: regole redatte dai documenti ufficiali, con una fonte per ogni risposta, ma non ancora verificate da un professionista.",
     "footer": "Nessun dato del paziente viene salvato o inviato. Data di riferimento: {{d}}. Regole: {{v}}.",
     "language": "Lingua",
     "pharmacyCanton": "Farmacia in",
@@ -16,11 +16,16 @@
     "title": "Persona",
     "age": "Età",
     "years": "anni",
-    "checks": "Vale qualcuno di questi punti?",
+    "checks": "Verifiche",
     "pregnant": "In gravidanza",
     "immuno": "Immunodeficienza",
     "chronic": "Malattia cronica",
-    "noRecord": "Nessun libretto"
+    "noRecord": "Nessun libretto",
+    "decrease": "Diminuisci l’età",
+    "increase": "Aumenta l’età",
+    "yes": "Sì",
+    "no": "No",
+    "notAsked": "Non ancora chiesto"
   },
   "history": {
     "title": "Storia vaccinale",
@@ -32,7 +37,6 @@
     "remove": "Rimuovi",
     "empty": "Nessuna dose inserita.",
     "photo": "Foto del libretto",
-    "photoAdd": "Scatta o scegli una foto",
     "photoChange": "Cambia foto",
     "photoHint": "La foto resta in questo browser. La lettura automatica non è ancora attiva in questa demo: inserisci le dosi che vedi.",
     "photoAlt": "Foto del libretto vaccinale",
@@ -40,7 +44,12 @@
     "close": "Chiudi",
     "none": "Mai vaccinato",
     "noneConfirmed": "Confermato: mai vaccinato",
-    "doseShort": "N."
+    "doseShort": "N.",
+    "takePhoto": "Scatta una foto",
+    "choosePhoto": "Scegli una foto",
+    "retake": "Riscatta",
+    "capture": "Scatta",
+    "cameraFailed": "Fotocamera non disponibile o non consentita. Scegli una foto."
   },
   "results": {
     "title": "Risultato per tutti i vaccini",
@@ -54,7 +63,9 @@
     "hideDetails": "Nascondi dettagli",
     "here": "Possibile qui",
     "notHere": "Serve il medico",
-    "cantonUnknown": "Cantone non scelto"
+    "cantonUnknown": "Cantone non scelto",
+    "questions": "Domande che cambiano il risultato",
+    "questionsHint": "Chieda alla persona: il risultato si aggiorna subito."
   },
   "group": {
     "today": "Possibile oggi",
@@ -88,19 +99,29 @@
     "norule": "Nessuna regola verificata salvata: consultare il piano vaccinale (UFSP).",
     "nodate": "Data dell’ultima dose mancante: stato sconosciuto.",
     "td": "Intervallo di {{n}} anni dall’ultima dose, scadenza il {{d}}.",
-    "fnone": "Nessuna dose finora: il ciclo di base deve essere pianificato da un medico.",
     "fcatch": "Ciclo di base incompleto ({{n}} dosi su 3).",
     "fb": "Richiamo 10 anni dopo l’ultima dose, scadenza il {{d}}.",
     "grp": "Gruppo raccomandato (età o malattia cronica).",
     "nogrp": "Nessuna raccomandazione per questa persona secondo le regole salvate.",
     "season": "Dose già ricevuta in questa stagione ({{d}}).",
     "z0": "Nessuna dose: raccomandate 2 dosi.",
-    "z1": "Seconda dose raccomandata dal {{d1}}, al più tardi entro il {{d2}}.",
+    "z1": "Seconda dose raccomandata dal {{d1}} (2 mesi dopo la prima).",
     "z2": "Ciclo di 2 dosi completato.",
     "p0": "Nessuna dose ricevuta: raccomandata una dose singola.",
-    "p1": "Già vaccinato: nulla da fare secondo le regole salvate.",
     "noEntry": "Nessuna dose registrata: chiedere alla persona o controllare il libretto.",
-    "noSeasonEntry": "Nessuna dose registrata in questa stagione."
+    "noSeasonEntry": "Nessuna dose registrata in questa stagione.",
+    "tdAmbiguous": "L’età all’ultima dose era {{g1}} o {{g2}} anni ({{b1}} o {{b2}}): questo cambia l’intervallo. Verificare la data di nascita.",
+    "td25": "Ultima dose prima dei 16 anni: richiamo raccomandato a 25 anni.",
+    "fstart": "Nessuna dose: ciclo di base di 3 dosi raccomandato (0, 1 e 6–12 mesi).",
+    "tbeTicino": "Il Ticino non è una zona a rischio TBE: raccomandato solo se la persona vive o soggiorna in una zona a rischio. Chiedere dell’esposizione alle zecche.",
+    "covidAge": "Raccomandato ogni autunno/inverno dai 65 anni.",
+    "covidDue": "Almeno 6 mesi dall’ultima dose (possibile dal {{d}}).",
+    "covidWait": "Prossima dose non prima del {{d}} (6 mesi dopo l’ultima).",
+    "covidRisk": "Sotto i 65 anni con malattia cronica: raccomandazione per i gruppi a rischio non salvata. Verificare la raccomandazione UFSP sul COVID-19.",
+    "pPrev": "Già vaccinato: se serve un’altra dose dipende dal vaccino usato (p. es. PCV13). Controllare il libretto.",
+    "pRisk": "Sotto i 65 anni con malattia cronica: verificare le raccomandazioni per i gruppi a rischio (piano vaccinale, capitolo 3.1 h).",
+    "zRisk": "Sotto i 65 anni con malattia cronica: verificare le raccomandazioni per i gruppi a rischio (piano vaccinale, capitolo 3.1 d).",
+    "ask": "Domanda aperta: {{q}}"
   },
   "c": {
     "ok": "Il cantone consente la vaccinazione in farmacia dai {{m}} anni (senza ricetta).",
@@ -113,13 +134,23 @@
   },
   "k": {
     "age": "Età oggi: {{a}} anni",
-    "interval": "Intervallo: {{n}} anni (dai 65 anni: 10, altrimenti 20)",
+    "interval": "Intervallo: {{n}} anni (età all’ultima dose: {{b}})",
     "intervalTbe": "Intervallo: 10 anni dall’ultima dose (3 dosi completate)",
     "add": "Ultima dose {{l}} + {{n}} anni = {{d}}",
-    "zoster": "Dose 1 {{l}}: al più presto {{d1}} (+2 mesi), al più tardi {{d2}} (+6 mesi)",
+    "zoster": "Dose 1 {{l}} + 2 mesi = {{d1}}",
     "today": "Oggi {{t}}: {{r}}",
     "due": "da fare",
-    "notdue": "non ancora necessario"
+    "notdue": "non ancora necessario",
+    "ageAtDose": "Ultima dose {{l}}, {{e}} anni completi fa: età a quella dose {{g1}} o {{g2}} anni",
+    "bandChild": "sotto i 16 anni",
+    "bandYoung": "16–24 anni",
+    "bandAdult": "25–64 anni",
+    "bandSenior": "dai 65 anni",
+    "childNext": "Ultima dose prima dei 16 anni: prossimo richiamo a 25 anni",
+    "covid": "Ultima dose {{l}} + 6 mesi = {{d}}",
+    "q_pregnant": "incinta?",
+    "q_immunodeficient": "immunodeficienza?",
+    "q_chronic": "malattia cronica?"
   },
   "vaccine": {
     "influenza": "Influenza",
@@ -164,7 +195,6 @@
   "card": {
     "reasons": "Motivazione",
     "coverage": "Copertura assicurativa (di base)",
-    "coverageText": "Non salvata: consultare il documento di riferimento sulle vaccinazioni coperte.",
     "showCalc": "Mostra il calcolo",
     "hideCalc": "Nascondi il calcolo",
     "sources": "Fonti",
@@ -174,16 +204,22 @@
     "version": "Versione",
     "date": "Data",
     "passage": "Passaggio",
-    "ruleDoc": "Piano svizzero delle vaccinazioni 2026 (UFSP), segnaposto DEMO",
-    "rulePassage": "Regola segnaposto, non ripresa dal documento ufficiale.",
     "generalConditions": "Condizioni generali del cantone",
     "note": "Nota",
     "pharmaSuisse": "pharmaSuisse (11.11.2026)",
-    "na": "–"
+    "na": "–",
+    "page": "Pagina {{p}}",
+    "coverageSource": "Fonte copertura",
+    "whereToCheck": "Dove verificare"
   },
   "canton": {
     "title": "In quale cantone si trova questa farmacia?",
     "hint": "Da scegliere una volta, viene memorizzato su questo dispositivo. Modificabile in ogni momento.",
     "change": "Cambia il cantone della farmacia"
+  },
+  "cov": {
+    "check": "Non salvata: consultare il documento di riferimento sulle vaccinazioni coperte.",
+    "rsvNotCovered": "Non rimborsato dall’assicurazione di base per le persone non incinte (stato 2026).",
+    "rsvNotCoveredShort": "Non rimborsato dall’assicurazione di base"
   }
 }

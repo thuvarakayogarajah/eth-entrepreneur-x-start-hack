@@ -2,7 +2,7 @@
   "app": {
     "title": "Vaccine Navigator",
     "sub": "Counter assistant for pharmacies",
-    "demo": "DEMO: placeholder rules, not verified. Only the cantonal table comes from the data pack.",
+    "demo": "DEMO: rules drafted from the official documents, with a source for every answer, but not yet reviewed by a professional.",
     "footer": "No patient data is stored or sent. Reference date: {{d}}. Rules: {{v}}.",
     "language": "Language",
     "pharmacyCanton": "Pharmacy in",
@@ -16,11 +16,16 @@
     "title": "Patient",
     "age": "Age",
     "years": "years",
-    "checks": "Does any of this apply?",
+    "checks": "Checks",
     "pregnant": "Pregnant",
     "immuno": "Immunodeficiency",
     "chronic": "Chronic condition",
-    "noRecord": "No vaccination record"
+    "noRecord": "No vaccination record",
+    "decrease": "Decrease age",
+    "increase": "Increase age",
+    "yes": "Yes",
+    "no": "No",
+    "notAsked": "Not asked yet"
   },
   "history": {
     "title": "Vaccination history",
@@ -32,7 +37,6 @@
     "remove": "Remove",
     "empty": "No doses entered yet.",
     "photo": "Booklet photo",
-    "photoAdd": "Take or choose a photo",
     "photoChange": "Change photo",
     "photoHint": "The photo stays in this browser. Automatic reading is not active in this demo yet: type the doses you see.",
     "photoAlt": "Photo of the vaccination booklet",
@@ -40,7 +44,12 @@
     "close": "Close",
     "none": "Never vaccinated",
     "noneConfirmed": "Confirmed: never vaccinated",
-    "doseShort": "No."
+    "doseShort": "No.",
+    "takePhoto": "Take photo",
+    "choosePhoto": "Choose photo",
+    "retake": "Retake",
+    "capture": "Capture",
+    "cameraFailed": "Camera not available or not allowed. Please choose a photo instead."
   },
   "results": {
     "title": "Results for all vaccines",
@@ -54,7 +63,9 @@
     "hideDetails": "Hide details",
     "here": "Can be given here",
     "notHere": "Doctor needed",
-    "cantonUnknown": "Canton not set"
+    "cantonUnknown": "Canton not set",
+    "questions": "Questions that change the result",
+    "questionsHint": "Ask the person; the result updates immediately."
   },
   "group": {
     "today": "Give today",
@@ -88,19 +99,29 @@
     "norule": "No verified rule stored: check the Swiss vaccination plan (FOPH).",
     "nodate": "Date of last dose missing: status unknown.",
     "td": "Interval of {{n}} years after the last dose, due on {{d}}.",
-    "fnone": "No dose so far: the primary series must be planned by a doctor.",
     "fcatch": "Primary series incomplete ({{n}} of 3 doses).",
     "fb": "Booster 10 years after the last dose, due on {{d}}.",
     "grp": "Recommended group (age or chronic condition).",
     "nogrp": "No recommendation for this person under the stored rules.",
     "season": "Dose already received this season ({{d}}).",
     "z0": "No dose yet: 2 doses recommended.",
-    "z1": "Second dose recommended from {{d1}}, no later than {{d2}}.",
+    "z1": "Second dose recommended from {{d1}} (2 months after the first).",
     "z2": "2-dose series complete.",
     "p0": "No dose received: a single dose is recommended.",
-    "p1": "Already vaccinated: nothing due under the stored rules.",
     "noEntry": "No dose on record: ask the patient or check the booklet.",
-    "noSeasonEntry": "No dose this season on record."
+    "noSeasonEntry": "No dose this season on record.",
+    "tdAmbiguous": "Age at the last dose was {{g1}} or {{g2}} ({{b1}} or {{b2}}), which changes the interval. Check the date of birth.",
+    "td25": "Last dose before age 16: booster recommended at age 25.",
+    "fstart": "No dose yet: primary series of 3 doses recommended (0, 1 and 6–12 months).",
+    "tbeTicino": "Ticino is not a TBE risk area: recommended only if the person lives in or visits a risk area. Ask about tick exposure.",
+    "covidAge": "Recommended every autumn/winter from age 65.",
+    "covidDue": "At least 6 months since the last dose (possible since {{d}}).",
+    "covidWait": "Next dose no earlier than {{d}} (6 months after the last).",
+    "covidRisk": "Under 65 with a chronic condition: the recommendation for risk groups is not stored. Check the FOPH COVID-19 recommendation.",
+    "pPrev": "Already vaccinated: whether another dose is needed depends on the vaccine given (e.g. PCV13). Check the booklet.",
+    "pRisk": "Under 65 with a chronic condition: check the risk-group recommendations (vaccination plan, chapter 3.1 h).",
+    "zRisk": "Under 65 with a chronic condition: check the risk-group recommendations (vaccination plan, chapter 3.1 d).",
+    "ask": "Open question: {{q}}"
   },
   "c": {
     "ok": "Canton allows pharmacy vaccination from age {{m}} (no prescription).",
@@ -113,13 +134,23 @@
   },
   "k": {
     "age": "Age today: {{a}}",
-    "interval": "Interval: {{n}} years (from 65: 10, otherwise 20)",
+    "interval": "Interval: {{n}} years (age at the last dose: {{b}})",
     "intervalTbe": "Interval: 10 years after the last dose (3 doses complete)",
     "add": "Last dose {{l}} + {{n}} years = {{d}}",
-    "zoster": "Dose 1 {{l}}: earliest {{d1}} (+2 months), latest {{d2}} (+6 months)",
+    "zoster": "Dose 1 {{l}} + 2 months = {{d1}}",
     "today": "Today {{t}}: {{r}}",
     "due": "due",
-    "notdue": "not due yet"
+    "notdue": "not due yet",
+    "ageAtDose": "Last dose {{l}}, {{e}} full years ago: age at that dose {{g1}} or {{g2}}",
+    "bandChild": "under 16",
+    "bandYoung": "16–24",
+    "bandAdult": "25–64",
+    "bandSenior": "65+",
+    "childNext": "Last dose before age 16: next booster at age 25",
+    "covid": "Last dose {{l}} + 6 months = {{d}}",
+    "q_pregnant": "pregnant?",
+    "q_immunodeficient": "immunodeficiency?",
+    "q_chronic": "chronic condition?"
   },
   "vaccine": {
     "influenza": "Influenza",
@@ -164,7 +195,6 @@
   "card": {
     "reasons": "Reasons",
     "coverage": "Insurance coverage (basic)",
-    "coverageText": "Not stored: check the reference document on insured vaccinations.",
     "showCalc": "Show calculation",
     "hideCalc": "Hide calculation",
     "sources": "Sources",
@@ -174,16 +204,22 @@
     "version": "Version",
     "date": "Date",
     "passage": "Passage",
-    "ruleDoc": "Swiss vaccination plan 2026 (FOPH), DEMO placeholder",
-    "rulePassage": "Placeholder rule, not taken from the official document.",
     "generalConditions": "General conditions in the canton",
     "note": "Note",
     "pharmaSuisse": "pharmaSuisse (11.11.2026)",
-    "na": "–"
+    "na": "–",
+    "page": "Page {{p}}",
+    "coverageSource": "Coverage source",
+    "whereToCheck": "Where to check"
   },
   "canton": {
     "title": "Which canton is this pharmacy in?",
     "hint": "Choose once; it is remembered on this device. You can change it any time.",
     "change": "Change the pharmacy’s canton"
+  },
+  "cov": {
+    "check": "Not stored: check the reference document on insured vaccinations.",
+    "rsvNotCovered": "Not covered by basic insurance for non-pregnant persons (as of 2026).",
+    "rsvNotCoveredShort": "Not covered by basic insurance"
   }
 }
