@@ -84,6 +84,38 @@
       "reader_unavailable": "La lecture automatique n’est pas disponible. Veuillez saisir les doses à la main.",
       "network": "Le service local ne répond pas. Veuillez saisir les doses à la main.",
       "unknown": "La lecture a échoué. Veuillez réessayer ou saisir les doses à la main."
+    },
+    "list": {
+      "title": "Lu dans le carnet",
+      "birthdate": "Date de naissance",
+      "birthdateMissing": "non trouvée",
+      "noEntry": "Aucune entrée pour",
+      "empty": "Aucune vaccination trouvée sur ces pages.",
+      "sure": "Sûr",
+      "check": "À vérifier",
+      "read": "Lu",
+      "nothing": "rien de lisible",
+      "countsFor": "Compte pour",
+      "unmapped": "non attribué",
+      "ambiguous": "Date pas clairement lisible : toutes les lectures possibles sont affichées",
+      "or": "ou",
+      "noDate": "date illisible",
+      "dose": "dose {{n}}",
+      "doseOf": "dose {{n}} sur {{total}}",
+      "booster": "rappel",
+      "where": "page {{page}}, ligne {{row}}",
+      "match": {
+        "Partial": "reconnu en partie",
+        "Fuzzy": "nom similaire, à vérifier"
+      },
+      "source": {
+        "Label": "étiquette imprimée",
+        "Handwriting": "écriture manuscrite"
+      },
+      "provenance": {
+        "Copied": "recopié",
+        "PatientReported": "selon la personne"
+      }
     }
   },
   "results": {
@@ -211,6 +243,33 @@
     "pneumococcal": "Pneumocoques",
     "meningococcal": "Méningocoques",
     "rsv": "VRS"
+  },
+  "antigen": {
+    "diphtheria": "Diphtérie",
+    "tetanus": "Tétanos",
+    "pertussis": "Coqueluche",
+    "polio": "Polio",
+    "hib": "Hib",
+    "hepatitis_a": "Hépatite A",
+    "hepatitis_b": "Hépatite B",
+    "measles": "Rougeole",
+    "mumps": "Oreillons",
+    "rubella": "Rubéole",
+    "varicella": "Varicelle",
+    "influenza": "Grippe",
+    "covid19": "COVID-19",
+    "tbe": "Encéphalite à tiques",
+    "herpes_zoster": "Zona",
+    "pneumococcal": "Pneumocoques",
+    "meningococcal_acwy": "Méningocoques ACWY",
+    "meningococcal_b": "Méningocoques B",
+    "rsv": "VRS",
+    "hpv": "HPV",
+    "cholera": "Choléra",
+    "yellow_fever": "Fièvre jaune",
+    "typhoid": "Typhoïde",
+    "rabies": "Rage",
+    "japanese_encephalitis": "Encéphalite japonaise"
   },
   "label": {
     "uptodate": "À jour",
