@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { GlobeIcon, MapPinIcon, MoonIcon, RotateCcwIcon, SunIcon, SyringeIcon, UserPlusIcon, Volume2Icon, VolumeXIcon } from 'lucide-react'
+import { GlobeIcon, MapPinIcon, MoonIcon, RotateCcwIcon, SunIcon, UserPlusIcon, Volume2Icon, VolumeXIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { BrandMark } from '@/components/BrandLogo'
 import { CantonFlag } from '@/components/CantonPicker'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -52,6 +53,8 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo,
   const sound = useSound()
   const SoundIcon = sound.enabled ? Volume2Icon : VolumeXIcon
   const [theme, setTheme] = useState<Theme>(currentTheme)
+  // The logo in the corner plays its idle animation while hovered or focused.
+  const [logoActive, setLogoActive] = useState(false)
   // The icon shows what a click switches to.
   const ThemeIcon = theme === 'dark' ? SunIcon : MoonIcon
   const toggleTheme = () => {
@@ -66,12 +69,14 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo,
         <button
           type="button"
           onClick={onHome}
+          onPointerEnter={() => setLogoActive(true)}
+          onPointerLeave={() => setLogoActive(false)}
+          onFocus={() => setLogoActive(true)}
+          onBlur={() => setLogoActive(false)}
           aria-label={`${t('app.title')}: ${t('start.home')}`}
           className="mr-auto flex items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground">
-            <SyringeIcon aria-hidden className="size-6" />
-          </span>
+          <BrandMark playing={logoActive} className="size-12 rounded-xl border" />
           <span className="text-xl leading-tight font-bold">
             {t('app.title')}
             <small className="block text-sm font-normal text-muted-foreground">{t('app.sub')}</small>

@@ -1,6 +1,7 @@
-import { ArrowRightIcon, FlaskConicalIcon, LockIcon, MapPinIcon, SyringeIcon, TriangleAlertIcon } from 'lucide-react'
+import { ArrowRightIcon, FlaskConicalIcon, LockIcon, MapPinIcon, TriangleAlertIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { BrandIntro } from '@/components/BrandLogo'
 import { CantonFlag } from '@/components/CantonPicker'
 import { Button } from '@/components/ui/button'
 
@@ -14,9 +15,7 @@ export function StartScreen({ canton, onPickCanton, onStart, onExample }: {
   const { t } = useTranslation()
   return (
     <section aria-labelledby="start-title" className="mx-auto flex max-w-xl flex-col items-center px-4 py-12 text-center sm:py-20">
-      <span aria-hidden className="grid size-24 place-items-center rounded-3xl bg-primary text-primary-foreground shadow-lg">
-        <SyringeIcon className="size-12" />
-      </span>
+      <BrandIntro className="size-64 rounded-3xl border shadow-lg sm:size-72" />
       <h1 id="start-title" tabIndex={-1} className="mt-6 text-4xl font-bold outline-none sm:text-5xl">
         {t('app.title')}
       </h1>
