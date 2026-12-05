@@ -3,9 +3,11 @@ import { RotateCcwIcon, XIcon } from 'lucide-react'
 
 import { PathogenPoster } from '@/components/PathogenPoster'
 import { Button } from '@/components/ui/button'
+import { useSound } from '@/lib/useSound'
 import { useMessages } from '@/lib/messages'
 import { hasWebGL, prefersReducedMotion, shouldAnimate } from '@/three/canAnimate'
 import { PROTECT_STORY, type PathogenId } from '@/three/pathogens'
+import { storyCues } from '@/three/protect'
 import { Stage } from '@/three/stage'
 
 /**
@@ -14,6 +16,11 @@ import { Stage } from '@/three/stage'
  */
 export default function PathogenStage({ ids, lang, onClose }: { ids: PathogenId[]; lang: string; onClose: () => void }) {
   const { t } = useMessages(lang)
+  const sound = useSound()
+  const soundRef = useRef(sound)
+  useEffect(() => {
+    soundRef.current = sound
+  })
   const host = useRef<HTMLDivElement>(null)
   const stage = useRef<Stage | null>(null)
   // Decided once, before any WebGL context exists.
@@ -38,9 +45,25 @@ export default function PathogenStage({ ids, lang, onClose }: { ids: PathogenId[
       return
     }
     stage.current = s
-    s.onContextLost = () => setLive(false)
+    // Story sounds run on timers rather than scheduled in the audio clock: scheduled sources would count
+    // against the player's voice limit and cut each other off. Close or replay cancels what is pending;
+    // notes already sounding fade out by themselves (stopping everything would also cut "present"/"dismiss").
+    let timers: number[] = []
+    const cancel = () => {
+      timers.forEach(clearTimeout)
+      timers = []
+    }
+    s.onStoryStart = () => {
+      cancel()
+      timers = storyCues().map(c => window.setTimeout(() => soundRef.current.play(c.sound), c.at * 1000))
+    }
+    s.onContextLost = () => {
+      cancel()
+      setLive(false)
+    }
     s.show(key.split(',') as PathogenId[], story).catch(() => setLive(false))
     return () => {
+      cancel()
       s.dispose()
       canvas.remove()
       stage.current = null

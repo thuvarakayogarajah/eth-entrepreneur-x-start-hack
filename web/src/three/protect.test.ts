@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 
 import { dockingTargets } from './docking'
 import { parsePathogen } from './load'
-import { PROTECT_DURATION, protectFrame } from './protect'
+import { PROTECT_DURATION, protectFrame, storyCues } from './protect'
 import { buf } from './testing'
 
 test('docking targets on influenza HA spikes sit outside the envelope and are deterministic', async () => {
@@ -48,4 +48,12 @@ test('protectFrame: arm tips face the germ when docked', () => {
   const end = protectFrame(PROTECT_DURATION, [{ position: n.clone(), normal: n.clone() }])
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(end.antibodies[0].quaternion)
   expect(up.dot(n)).toBeCloseTo(-1)
+})
+
+test('story cues: 6 rising docks then resolve', () => {
+  const c = storyCues()
+  expect(c.map(x => x.sound)).toEqual(['dock-0', 'dock-1', 'dock-2', 'dock-3', 'dock-4', 'dock-5', 'resolve'])
+  expect(c[0].at).toBeCloseTo(2.2)
+  expect(c[5].at).toBeCloseTo(3.45)
+  expect(c[6].at).toBe(4.5)
 })

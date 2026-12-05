@@ -2,6 +2,8 @@
 // then the germ slows down and dims. The stage renders whatever protectFrame(t) returns.
 import * as THREE from 'three'
 
+import type { SoundId } from '@/lib/sound'
+
 import type { Dock } from './docking'
 
 export const PROTECT_DURATION = 6
@@ -44,6 +46,14 @@ function antibody(t: number, i: number, d: Dock): AntibodyPose {
     quaternion: new THREE.Quaternion().setFromUnitVectors(Y, n.clone().negate()),
     opacity: clamp01((t - begin) / 0.3),
   }
+}
+
+/** Sounds of the story: a rising note as each antibody docks, then a closing chord when the germ has settled. */
+export function storyCues(): { at: number; sound: SoundId }[] {
+  return [
+    ...Array.from({ length: ANTIBODY_COUNT }, (_, i) => ({ at: dockedAt(i), sound: `dock-${i}` as SoundId })),
+    { at: SETTLED_AT, sound: 'resolve' as SoundId },
+  ]
 }
 
 export function protectFrame(time: number, docks: Dock[]): ProtectFrame {

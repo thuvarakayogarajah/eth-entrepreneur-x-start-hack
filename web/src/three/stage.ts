@@ -21,6 +21,8 @@ type Actor = {
 
 export class Stage {
   onContextLost?: () => void
+  /** Called whenever the protection story starts (first show and every replay). */
+  onStoryStart?: () => void
   private renderer: THREE.WebGLRenderer
   private scene = new THREE.Scene()
   private camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60)
@@ -101,6 +103,7 @@ export class Stage {
     this.playing = this.story
     this.start = this.last = performance.now()
     this.renderer.setAnimationLoop(this.frame)
+    if (this.story) this.onStoryStart?.()
   }
 
   dispose() {
