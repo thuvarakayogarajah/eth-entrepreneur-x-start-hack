@@ -49,6 +49,9 @@ public static class BookletEndpoints
 
     private static async Task<BookletStatus> Status(OllamaApiClient client, OllamaOptions ollama, BookletOptions booklet, CancellationToken ct)
     {
+        // The built-in text reader needs no model server; its model files ship with the app.
+        if (booklet.Reader == BookletReaderKind.Ocr)
+            return new BookletStatus(true, OcrPageReader.ModelName, null, OcrPageReader.ModelsPresent(OcrPageReader.DefaultModelsDir), false);
         var (running, installed) = await OllamaVisionReader.ProbeAsync(client, ct);
         var hasModel = installed.Contains(ollama.Model) || (ollama.FallbackModel is { } f && installed.Contains(f));
         return new BookletStatus(running, ollama.Model, ollama.FallbackModel, hasModel, booklet.SecondPass);

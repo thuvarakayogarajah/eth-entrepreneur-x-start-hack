@@ -9,8 +9,15 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
     <PackageReference Include="OllamaSharp" Version="5.5.2" />
+    <!-- Classic text reader (OCR) for Booklet:Reader = Ocr. Apache-2.0; ONNX Runtime MIT. Models: PP-OCRv5 Latin. -->
+    <PackageReference Include="RapidOcrNet" Version="4.2.0" GeneratePathProperty="true" />
     <PackageReference Include="SkiaSharp" Version="4.159.0" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
+  </ItemGroup>
+
+  <!-- The OCR model files, next to every app that uses this project (the package itself copies them only here). -->
+  <ItemGroup>
+    <Content Include="$(PkgRapidOcrNet)/models/v5/*.*" Link="models/ocr/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <PropertyGroup>

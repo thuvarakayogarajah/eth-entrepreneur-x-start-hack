@@ -1,4 +1,4 @@
-// Benchmarks the booklet reader (local Ollama model) on the five data-pack booklets against the ground truth.
+// Benchmarks the booklet reader (local Ollama model, or the built-in OCR with --reader ocr) on the five data-pack booklets against the ground truth.
 // Reports per booklet: field accuracy (date, antigens, dose), precision of auto-accepted entries (target 100 %),
 // share of entries that go to the review queue, time. B4 and B5 are held out: tune prompts on B1-B3 only.
 //
@@ -6,7 +6,7 @@
 //   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b-instruct
 //   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:8b-instruct --second-model glm-ocr --only B1,B2
 //   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b-instruct --second-pass   (read uncertain rows twice; off by default, as in the app)
-//   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b-instruct --second-pass-all   (read every row twice, for comparison)
+//   dotnet run scripts/booklet-benchmark.cs -- --reader ocr   (built-in text reader, RapidOCR; no Ollama needed)
 //   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b-instruct --deadline 600   (no cutoff: the real reading time)
 //   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b-instruct --page-size 1400  (page image size sent to the model; default 1200)
 // Writes artifacts/benchmark/<model>-<time>.json (git-ignored). All data is fictional.
@@ -29,9 +29,10 @@ string Arg(string name, string? fallback = null)
     return i >= 0 && i + 1 < args.Length ? args[i + 1] : fallback ?? "";
 }
 
-var model = Arg("--model", "qwen3-vl:4b-instruct");
+var useOcr = Arg("--reader", "ollama").Equals("ocr", StringComparison.OrdinalIgnoreCase);
+var model = useOcr ? OcrPageReader.ModelName : Arg("--model", "qwen3-vl:4b-instruct");
 var secondModel = Arg("--second-model");
-var secondPass = args.Contains("--second-pass") || secondModel.Length > 0;
+var secondPass = !useOcr && (args.Contains("--second-pass") || secondModel.Length > 0);
 var only = Arg("--only").Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
 var baseUrl = Arg("--url", "http://localhost:11434");
 
@@ -44,18 +45,29 @@ var ollama = new OllamaOptions { BaseUrl = baseUrl, Model = model, FallbackModel
 var deadline = int.TryParse(Arg("--deadline"), out var d) && d > 0 ? d : new BookletOptions().DeadlineSeconds;
 var pageSize = int.TryParse(Arg("--page-size"), out var ps) && ps > 0 ? ps : new BookletOptions().PageMaxSide;
 var options = new BookletOptions { SecondPass = secondPass, DeadlineSeconds = deadline, PageMaxSide = pageSize, Today = new DateOnly(2026, 12, 5) };
-var client = new OllamaApiClient(new HttpClient { BaseAddress = new Uri(baseUrl), Timeout = TimeSpan.FromMinutes(10) });
 
-var (running, installed) = await OllamaVisionReader.ProbeAsync(client, CancellationToken.None);
-if (!running) { Console.Error.WriteLine($"Ollama is not running at {baseUrl} (ollama serve)."); return 1; }
-foreach (var m in new[] { model, secondModel }.Where(m => m.Length > 0))
-    if (!installed.Any(i => i == m || i == m + ":latest")) { Console.Error.WriteLine($"Model {m} not installed: ollama pull {m}"); return 1; }
+IVisionReader primary;
+IVisionReader? secondary = null;
+IModelLoader loader;
+if (useOcr)
+{
+    primary = new OcrPageReader(OcrPageReader.DefaultModelsDir);
+    loader = NoModelLoader.Instance;
+}
+else
+{
+    var client = new OllamaApiClient(new HttpClient { BaseAddress = new Uri(baseUrl), Timeout = TimeSpan.FromMinutes(10) });
+    var (running, installed) = await OllamaVisionReader.ProbeAsync(client, CancellationToken.None);
+    if (!running) { Console.Error.WriteLine($"Ollama is not running at {baseUrl} (ollama serve)."); return 1; }
+    foreach (var m in new[] { model, secondModel }.Where(m => m.Length > 0))
+        if (!installed.Any(i => i == m || i == m + ":latest")) { Console.Error.WriteLine($"Model {m} not installed: ollama pull {m}"); return 1; }
 
-var gate = new SemaphoreSlim(options.MaxParallel);
-var primary = new OllamaVisionReader(client, ollama, model, null, gate, NullLogger.Instance);
-IVisionReader? secondary = ollama.SecondPassModel is { } sm ? new OllamaVisionReader(client, ollama, sm, null, gate, NullLogger.Instance) : null;
+    var gate = new SemaphoreSlim(options.MaxParallel);
+    primary = new OllamaVisionReader(client, ollama, model, null, gate, NullLogger.Instance);
+    secondary = ollama.SecondPassModel is { } sm ? new OllamaVisionReader(client, ollama, sm, null, gate, NullLogger.Instance) : null;
+    loader = new OllamaModelLoader(client, ollama, NullLogger<OllamaModelLoader>.Instance);
+}
 var catalog = ProductCatalog.Load(Path.Combine(root, "data", "booklet", "products.csv"));
-var loader = new OllamaModelLoader(client, ollama, NullLogger<OllamaModelLoader>.Instance);
 var pipeline = new BookletPipeline(new BookletReaders(primary, secondary),
     new BookletAnalyzer(catalog, new CoreVaccineFingerprint(), options), options, TimeProvider.System, loader);
 

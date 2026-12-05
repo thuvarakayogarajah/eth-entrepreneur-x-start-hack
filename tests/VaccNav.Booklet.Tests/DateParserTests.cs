@@ -95,4 +95,13 @@ public class DateParserTests
     [Fact]
     public void Impossible_date_is_missing() =>
         Assert.Equal(DateStatus.Missing, DateParser.Parse("31.02.2010", Born1959, Today).Status);
+
+    [Theory]
+    // Misread by OCR (B2, B1): digits glued to the date mean part of it was not understood. Never take the part that fits.
+    [InlineData("03.11.20%5")]  // 03.11.2025, not 03.11.2020
+    [InlineData("1312-2004")]   // 13.12-2004, not "2004"
+    [InlineData("511.93")]      // 5.11.93
+    [InlineData("2910.24")]     // 29.10.24
+    public void Digits_glued_to_a_date_make_it_missing(string raw) =>
+        Assert.Equal(DateStatus.Missing, DateParser.Parse(raw, Born1959, Today).Status);
 }

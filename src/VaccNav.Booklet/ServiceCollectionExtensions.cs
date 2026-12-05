@@ -35,6 +35,16 @@ public static class ServiceCollectionExtensions
             // Safety net only: each call has its own limit (TimeoutSeconds for reading, LoadTimeoutSeconds for loading).
             Timeout = TimeSpan.FromSeconds(Math.Max(ollama.TimeoutSeconds, ollama.LoadTimeoutSeconds) + 30),
         }));
+        if (booklet.Reader == BookletReaderKind.Ocr)
+        {
+            // Text reader in this process: nothing to load in Ollama, no second reading (it reads whole pages only).
+            booklet.SecondPass = false;
+            services.AddSingleton(_ => new BookletReaders(new OcrPageReader(OcrPageReader.DefaultModelsDir), null));
+            services.AddSingleton<IModelLoader>(NoModelLoader.Instance);
+            services.AddSingleton<BookletPipeline>();
+            return services;
+        }
+
         services.AddSingleton(sp =>
         {
             var client = sp.GetRequiredService<OllamaApiClient>();

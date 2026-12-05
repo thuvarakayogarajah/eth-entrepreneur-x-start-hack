@@ -5,6 +5,26 @@ Photo of a paper vaccination booklet in, list of vaccinations with a status per 
 Everything runs on this device: photos stay in memory and go only to Ollama on localhost (`Ollama:BaseUrl` is rejected
 at startup if it is not a local address).
 
+## Two readers: vision model or OCR
+
+`Booklet:Reader` chooses who transcribes the pages; everything after that (analysis, flags, impact, review) is the same.
+
+| | `Ollama` (default) | `Ocr` |
+|---|---|---|
+| What | local vision model (`qwen3-vl:4b-instruct`) | RapidOCR (PaddleOCR PP-OCRv5 Latin, ONNX Runtime, CPU, in the app; models in `models/ocr`, Apache-2.0) |
+| Needs | Ollama running, model pulled | nothing |
+| Time per booklet (Intel Arc laptop) | about 2 min | 7–12 s |
+| Benchmark B1–B3: dates / antigens / wrong auto-accepted | 88 % / 100 % / 1 (MMR, not core) | 80 % / 100 % / 0 |
+| Held out B4–B5 | 86 % / 86 % / 0 | 71 % / 86 % / 0 |
+
+The OCR gives text lines with positions; `Reading/OcrLayout.cs` turns them into rows by fixed rules: the column
+headers ("Datum", "Impfstoff / Handelsname", "Stempel und Unterschrift", French and Italian too) give the columns,
+each date starts a row, product lines go to the nearest date within 0.6 rows. Stamps, barcodes and text spanning both
+columns (footer) are dropped. Nothing is guessed: product lines near no date become a row of their own (date missing),
+and a page with dates but no table header is reported unreadable. Dates the OCR misreads ("51.93", "03.11.20%5") are
+not parsed (`DateParser` rejects digits glued to a date) and show as "information missing". No second reading.
+Benchmark: `dotnet run scripts/booklet-benchmark.cs -- --reader ocr`.
+
 ## Pipeline
 
 | Step | Code | What happens |

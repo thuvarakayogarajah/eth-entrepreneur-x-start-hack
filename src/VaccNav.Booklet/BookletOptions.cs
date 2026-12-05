@@ -28,9 +28,17 @@ public sealed class OllamaOptions
     public int NumCtx { get; set; } = 8192;
 }
 
+public enum BookletReaderKind { Ollama, Ocr }
+
 /// <summary>Configuration section "Booklet".</summary>
 public sealed class BookletOptions
 {
+    /// <summary>
+    /// Which reader reads the pages. Ollama: the local vision model (section "Ollama"). Ocr: the built-in text reader
+    /// (RapidOCR on the CPU, no Ollama needed), about 20× faster on a laptop but weaker on handwriting; its rows are
+    /// found by fixed layout rules (Reading/OcrLayout.cs). Both go through the same analysis and review.
+    /// </summary>
+    public BookletReaderKind Reader { get; set; } = BookletReaderKind.Ollama;
     /// <summary>
     /// Read uncertain rows a second time from a crop of the row and compare (consensus). Off: with qwen3-vl:4b-instruct
     /// the row boxes are off by up to two rows, so the crop often shows the neighbouring entry and the second reading

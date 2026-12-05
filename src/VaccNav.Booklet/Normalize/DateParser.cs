@@ -50,6 +50,7 @@ public static partial class DateParser
 
         // 1) Day.month.year (digits, or "?" for an illegible day/month).
         var m = DmyRegex().Match(text);
+        if (m.Success && GluedDigits(text, m)) return DateReading.Missing(raw);
         if (m.Success)
         {
             var remainder = Remainder(text, m);
@@ -79,7 +80,8 @@ public static partial class DateParser
 
         // 2) Month name + year ("Mai 2015", "mai 2015", "14 mai 2015").
         var mn = MonthNameRegex().Match(lower);
-        if (mn.Success && Months.TryGetValue(mn.Groups["mon"].Value.TrimEnd('.'), out var month))
+        if (mn.Success && GluedDigits(lower, mn)) return DateReading.Missing(raw);
+        if (mn.Success &&Months.TryGetValue(mn.Groups["mon"].Value.TrimEnd('.'), out var month))
         {
             var years = Years(mn.Groups["y"].Value, min, today);
             var dayGroup = mn.Groups["d"];
@@ -93,6 +95,7 @@ public static partial class DateParser
 
         // 3) Month.year ("05.2015").
         var my = MonthYearRegex().Match(text);
+        if (my.Success && GluedDigits(text, my)) return DateReading.Missing(raw);
         if (my.Success)
         {
             var mo = int.Parse(my.Groups["m"].Value);
@@ -104,6 +107,7 @@ public static partial class DateParser
 
         // 4) Year only ("1977").
         var yo = YearRegex().Match(text);
+        if (yo.Success && GluedDigits(text, yo)) return DateReading.Missing(raw);
         if (yo.Success)
             return Result([new DateCandidate(new DateOnly(int.Parse(yo.Value), 1, 1), DatePrecision.Year)], raw, Remainder(text, yo));
 
@@ -154,6 +158,20 @@ public static partial class DateParser
         m is >= 1 and <= 12 && d >= 1 && d <= DateTime.DaysInMonth(y, m) && y is >= 1800 and <= 2200
             ? new DateOnly(y, m, d)
             : null;
+
+    /// <summary>
+    /// True if the word holding the match has other digits glued to it ("03.11.20%5", "1312-2004"): part of the date
+    /// was not understood, so the part that fits is not taken (it would be 03.11.2020 and "2004"). Text reading (OCR)
+    /// often drops a dot or misreads a digit as a sign. A note after a space ("12.09.2026 1/2") is not glued.
+    /// </summary>
+    private static bool GluedDigits(string text, Match m)
+    {
+        var start = m.Index;
+        while (start > 0 && !char.IsWhiteSpace(text[start - 1])) start--;
+        var end = m.Index + m.Length;
+        while (end < text.Length && !char.IsWhiteSpace(text[end])) end++;
+        return text[start..m.Index].Any(char.IsDigit) || text[(m.Index + m.Length)..end].Any(char.IsDigit);
+    }
 
     private static string? Remainder(string text, Match m)
     {
