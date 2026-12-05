@@ -50,6 +50,15 @@ public static class RowInterpreter
             var hand = catalog.Match(row.ProductRaw);
             if (hand.Kind != MatchKind.None && product.Kind != MatchKind.None && !hand.Antigens.Intersect(product.Antigens).Any())
                 flags.Add(Flags.LabelHandwritingMismatch);
+
+            // A "label" that names no known product while the handwriting does is most likely not a vaccine sticker
+            // (models sometimes report the doctor's stamp as a label): the handwriting counts, with the same checks as
+            // any handwritten entry (read twice, no trust after one reading).
+            if (product.Kind == MatchKind.None && hand.Kind != MatchKind.None)
+            {
+                source = EntrySource.Handwriting;
+                product = hand;
+            }
         }
         else
         {
@@ -68,21 +77,6 @@ public static class RowInterpreter
         else if (row.Legibility == Legibility.Partial || HasQuestionMark(row)) flags.Add(Flags.PartlyIllegible);
 
         return new RowReading(pass, date, product, source, notes, row.Legibility, flags);
-    }
-
-    /// <summary>
-    /// True if the row is skipped in the second pass: the product comes from a printed label, the date is day-precise and
-    /// the first reading raises no flag that makes it uncertain. These are the rows the analyzer already accepts after one
-    /// reading (labels never get <see cref="Flags.SinglePass"/>), and the plausibility checks (label EXP, future date,
-    /// short interval…) still run on them. Handwriting, month- or year-only dates and any date, product or legibility
-    /// problem are still read twice. The birthdate is not known yet at this point.
-    /// </summary>
-    public static bool TrustedAfterOneReading(RowTranscript row, ProductCatalog catalog, DateOnly today)
-    {
-        var reading = Interpret("page", row, catalog, null, today);
-        return reading.Source == EntrySource.Label
-            && reading.Date.Precision == DatePrecision.Day
-            && reading.Flags.All(Flags.InfoOnly.Contains);
     }
 
     private static bool HasQuestionMark(RowTranscript row) =>

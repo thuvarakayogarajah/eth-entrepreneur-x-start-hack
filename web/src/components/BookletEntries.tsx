@@ -276,12 +276,13 @@ function EntryRow({ e, header, decision, problem, editing, onDecide, onEdit }: {
         <StateBadge e={e} decision={decision} />
       </div>
 
-      {/* The row as photographed, next to what was read: the pharmacist compares without looking for the page. */}
+      {/* The area of the page around the row, next to what was read: the pharmacist compares without looking for the
+          page. It shows a few rows (the model's row position can be off), so the right one is surely in it. */}
       {e.crop && (open || editing) && (
         <img
           src={e.crop}
           alt={t('booklet.review.cropAlt', { page: e.page, row: e.row })}
-          className="mt-2 max-h-28 w-full rounded border object-contain object-left"
+          className="mt-2 max-h-96 w-full rounded border object-contain object-left"
         />
       )}
 

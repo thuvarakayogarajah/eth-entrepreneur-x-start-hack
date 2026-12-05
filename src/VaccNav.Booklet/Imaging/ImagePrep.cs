@@ -146,10 +146,32 @@ public static class ImagePrep
         return (int)Math.Round(minX * (double)image.Width / probeWidth);
     }
 
-    /// <summary>Cuts one row out of a page (bbox as fractions), with padding, scaled up for a second reading.</summary>
+    /// <summary>
+    /// Brings a model's bbox to fractions of the image. Qwen3-VL gives coordinates on a 0–1000 scale (its native grounding
+    /// format) whatever the prompt asks; fractions (all values ≤ 1) are kept. Anything else (negative, beyond 1000) is
+    /// rejected rather than guessed.
+    /// </summary>
+    public static double[]? NormalizeBbox(double[]? bbox)
+    {
+        if (bbox is not { Length: 4 } || bbox.Any(v => double.IsNaN(v) || double.IsInfinity(v) || v < 0)) return null;
+        var max = bbox.Max();
+        if (max <= 1) return bbox;
+        if (max <= 1010) return bbox.Select(v => Math.Min(v / 1000, 1)).ToArray(); // a little over 1000 happens at the edge
+        return null;
+    }
+
+    /// <summary>A box (fractions) grown by <paramref name="rows"/> times its own height above and below, kept on the page.</summary>
+    public static double[] Widen(double[] box, double rows)
+    {
+        var h = (box[3] - box[1]) * rows;
+        return [box[0], Math.Max(0, box[1] - h), box[2], Math.Min(1, box[3] + h)];
+    }
+
+    /// <summary>Cuts one row out of a page (bbox as fractions or on a 0–1000 scale), with padding, scaled up for a second reading.</summary>
     public static SKBitmap? CropRow(SKBitmap page, double[]? bbox, double padding = 0.012, int maxWidth = 1600)
     {
-        if (bbox is not { Length: 4 } || bbox.Any(v => double.IsNaN(v) || double.IsInfinity(v))) return null;
+        bbox = NormalizeBbox(bbox);
+        if (bbox is null) return null;
         if (Math.Abs(bbox[2] - bbox[0]) < 0.02 || Math.Abs(bbox[3] - bbox[1]) < 0.005) return null; // degenerate box
         var x0 = Math.Clamp(Math.Min(bbox[0], bbox[2]) - padding, 0, 1);
         var y0 = Math.Clamp(Math.Min(bbox[1], bbox[3]) - padding, 0, 1);

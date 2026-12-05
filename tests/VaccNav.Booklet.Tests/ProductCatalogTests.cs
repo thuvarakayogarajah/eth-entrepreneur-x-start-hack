@@ -100,10 +100,41 @@ public class ProductCatalogTests
     [Fact]
     public void Unknown_extra_word_makes_match_partial()
     {
-        // "lPV" could be IPV (polio): never silently drop it.
-        var m = Catalog.Match("DTPa-lPV");
+        // A word that is no known spelling, not even misread: it could be another product, never silently dropped.
+        var m = Catalog.Match("DTPa Xylophan");
         Assert.Equal(MatchKind.Partial, m.Kind);
+        Assert.Equal(["diphtheria", "pertussis", "tetanus"], m.Antigens);
     }
+
+    [Fact]
+    public void Misread_ipv_next_to_an_exact_match_adds_polio_to_be_confirmed()
+    {
+        // B1 "DTPa-lPV" (handwritten DTPa-IPV): l and I look alike. Polio is added, as a misreading to confirm.
+        var m = Catalog.Match("DTPa-lPV");
+        Assert.Equal(MatchKind.Fuzzy, m.Kind);
+        Assert.Equal(["diphtheria", "pertussis", "polio", "tetanus"], m.Antigens);
+    }
+
+    [Theory]
+    // Read by qwen3-vl:4b-instruct on B1 (written / read):
+    [InlineData("DiTePer + Poto", new[] { "diphtheria", "pertussis", "polio", "tetanus" })]  // DiTePer + Polio: "li" read as "t"
+    [InlineData("DTePer + Poto", new[] { "diphtheria", "pertussis", "polio", "tetanus" })]   // both words misread: each matched on its own
+    [InlineData("STP-Poto", new[] { "diphtheria", "pertussis", "polio", "tetanus" })]        // DTP-Polio: handwritten D read as S
+    [InlineData("STPa-dPV", new[] { "diphtheria", "pertussis", "polio", "tetanus" })]        // DTPa-IPV: the whole group, not just DTPa
+    [InlineData("Comimaty Ch. FE2083", new[] { "covid19" })]                                // Comirnaty: "rn" read as "m"
+    public void Known_letter_confusions_are_matched_but_must_be_confirmed(string read, string[] antigens)
+    {
+        var m = Catalog.Match(read);
+        Assert.Equal(MatchKind.Fuzzy, m.Kind);
+        Assert.Equal(antigens, m.Antigens);
+    }
+
+    [Theory]
+    [InlineData("Pxto")]     // one full edit in four letters: too far for a short word
+    [InlineData("Xyz")]
+    [InlineData("Comixaty")] // x for rn is no known confusion: one edit and one missing letter
+    public void Other_misspellings_of_short_or_far_words_are_not_matched(string read) =>
+        Assert.Equal(MatchKind.None, Catalog.Match(read).Kind);
 
     [Fact]
     public void Nirsevimab_is_not_a_vaccine() => Assert.Equal(MatchKind.None, Catalog.Match("Beyfortus").Kind);

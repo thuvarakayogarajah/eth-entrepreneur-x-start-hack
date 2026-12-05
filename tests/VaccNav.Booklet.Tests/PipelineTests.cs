@@ -23,7 +23,7 @@ public class PipelineTests
     }
 
     private static readonly RowTranscript Handwritten =
-        new(1, [0.05, 0.2, 0.95, 0.3], "14.5.2010", "Td", null, null, true, true, Legibility.Clear);
+        new(1, [0.05, 0.2, 0.95, 0.3], "14.5.2010", "Td", null, null, Legibility.Clear);
 
     private static PageTranscript Page(string header, params RowTranscript[] rows) => new(header, "23.01.1981", rows);
 
@@ -42,7 +42,7 @@ public class PipelineTests
     {
         var options = new BookletOptions { Today = new DateOnly(2026, 12, 5), DeadlineSeconds = deadlineSeconds, SecondPass = secondPass };
         var analyzer = new BookletAnalyzer(ProductCatalogTests.Catalog, new CoreVaccineFingerprint(), options);
-        return new BookletPipeline(new BookletReaders(reader, null), analyzer, ProductCatalogTests.Catalog, options, TimeProvider.System,
+        return new BookletPipeline(new BookletReaders(reader, null), analyzer, options, TimeProvider.System,
             loader ?? NoModelLoader.Instance);
     }
 

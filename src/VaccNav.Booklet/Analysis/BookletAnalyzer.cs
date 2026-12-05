@@ -168,8 +168,9 @@ public sealed partial class BookletAnalyzer(ProductCatalog catalog, IHistoryEval
 
         if (second is null)
         {
-            // Without a second reading only printed labels can be trusted as they are.
-            if (first.Source == EntrySource.Handwriting) flags.Add(Flags.SinglePass);
+            // Read once: never trusted as it is, not even next to a printed label. The date beside a label is usually
+            // handwritten (B3: Encepur N label, "12.4.99" read as "12.9.99" and accepted).
+            flags.Add(Flags.SinglePass);
         }
         else if (SameReading(first, second))
         {

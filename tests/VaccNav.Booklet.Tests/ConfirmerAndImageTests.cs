@@ -102,6 +102,36 @@ public class ImageTests
     }
 
     [Fact]
+    public void Bbox_on_the_0_to_1000_scale_is_accepted()
+    {
+        // As qwen3-vl:4b-instruct answered for Meier's first row; before, every such crop was empty (no second reading).
+        Assert.Equal([0.038, 0.154, 0.778, 0.278], ImagePrep.NormalizeBbox([38, 154, 778, 278])!, new ToleranceComparer());
+        Assert.Equal([0.5, 0.3, 0.9, 0.4], ImagePrep.NormalizeBbox([0.5, 0.3, 0.9, 0.4])!);
+        Assert.Equal(1.0, ImagePrep.NormalizeBbox([38, 883, 778, 1004])![3]);
+        Assert.Null(ImagePrep.NormalizeBbox([38, 154, 1778, 278]));
+        Assert.Null(ImagePrep.NormalizeBbox([-5, 154, 778, 278]));
+
+        using var stream = File.OpenRead(Photo("B2_Rochat_p1-2.jpg"));
+        using var image = ImagePrep.Prepare(stream);
+        using var crop = ImagePrep.CropRow(image, [500, 300, 900, 400]);
+        Assert.NotNull(crop);
+        Assert.True(crop!.Width > 0.4 * image.Width);
+    }
+
+    [Fact]
+    public void Review_box_is_widened_by_whole_box_heights_and_stays_on_the_page()
+    {
+        Assert.Equal([0.1, 0.3, 0.9, 0.7], ImagePrep.Widen([0.1, 0.4, 0.9, 0.6], 0.5), new ToleranceComparer());
+        Assert.Equal([0.1, 0.0, 0.9, 1.0], ImagePrep.Widen([0.1, 0.1, 0.9, 0.9], 2));
+    }
+
+    private sealed class ToleranceComparer : IEqualityComparer<double>
+    {
+        public bool Equals(double a, double b) => Math.Abs(a - b) < 1e-9;
+        public int GetHashCode(double d) => 0;
+    }
+
+    [Fact]
     public void Ollama_must_be_local()
     {
         OllamaVisionReader.EnsureLocal("http://localhost:11434");

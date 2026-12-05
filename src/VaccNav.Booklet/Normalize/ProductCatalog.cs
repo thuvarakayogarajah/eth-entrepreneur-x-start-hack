@@ -30,7 +30,8 @@ public sealed record ProductMatch(MatchKind Kind, IReadOnlyList<string> Antigens
 /// <summary>
 /// Fixed lookup table from written spellings to antigens (data/booklet/products.csv).
 /// Exact matches on contiguous word groups, longest first; several matches are combined ("DiTePer + Polio").
-/// Fuzzy matching only when nothing matched exactly, only for words of 5+ letters, and only if one antigen set is clearly closest.
+/// Words no exact spelling took are tried as misreadings (known letter confusions cost little, see TextNorm.ConfusableSimilarity),
+/// only if one antigen set is clearly closest; such a match is Fuzzy and must be confirmed.
 /// </summary>
 public sealed class ProductCatalog
 {
@@ -114,38 +115,58 @@ public sealed class ProductCatalog
             }
         }
 
-        if (matched.Count > 0)
+        // Words no exact spelling took ("Poto" next to "DiTePer"): try them as misreadings of a known spelling.
+        var fuzzy = new List<Entry>();
+        while (FuzzyBest(tokens, used) is { } hit)
         {
-            var leftovers = tokens.Where((t, i) => !used[i] && IsWordLike(t) && !Noise.Contains(t)).ToList();
-            var antigens = matched.SelectMany(e => e.Antigens).Distinct().Order(StringComparer.Ordinal).ToArray();
-            // Display name: the longest spelling, as the table writes it.
-            var product = matched.OrderByDescending(e => e.Compact.Length).First().Spelling;
-            return new ProductMatch(leftovers.Count == 0 ? MatchKind.Exact : MatchKind.Partial, antigens,
-                matched.Select(e => e.Spelling).ToArray(), product);
+            fuzzy.Add(hit.Entry);
+            for (var k = hit.Start; k < hit.Start + hit.Length; k++) used[k] = true;
         }
+        matched.AddRange(fuzzy);
+        if (matched.Count == 0) return ProductMatch.NoMatch;
 
-        return Fuzzy(tokens);
+        var leftovers = tokens.Where((t, i) => !used[i] && IsWordLike(t) && !Noise.Contains(t)).ToList();
+        var antigens = matched.SelectMany(e => e.Antigens).Distinct().Order(StringComparer.Ordinal).ToArray();
+        // Display name: the longest spelling, as the table writes it.
+        var product = matched.OrderByDescending(e => e.Compact.Length).First().Spelling;
+        // Unknown words left over: Partial (they could be another product). Else a misreading used: Fuzzy (confirm).
+        var kind = leftovers.Count > 0 ? MatchKind.Partial : fuzzy.Count > 0 ? MatchKind.Fuzzy : MatchKind.Exact;
+        return new ProductMatch(kind, antigens, matched.Select(e => e.Spelling).ToArray(), product);
     }
 
-    private ProductMatch Fuzzy(List<string> tokens)
+    /// <summary>
+    /// The best misreading among the words not used yet: contiguous groups of up to <see cref="MaxNgram"/> name-like
+    /// words (3+ letters, no digits, not noise), compared with every spelling by <see cref="TextNorm.ConfusableSimilarity"/>
+    /// (a known letter confusion such as rn/m or D/S costs little, any other edit a full step). A group covering more
+    /// words wins over a closer match on fewer words ("STPa-dPV" is DTPa-IPV, not DTPa). Null when nothing reaches
+    /// <see cref="FuzzyThreshold"/> or a different antigen set comes within <see cref="FuzzyMargin"/>: not sure, no match.
+    /// Short words pass only with letter confusions (one full edit in three or four letters is below the threshold).
+    /// </summary>
+    private (Entry Entry, int Start, int Length)? FuzzyBest(List<string> tokens, bool[] used)
     {
-        var candidates = new List<string>();
+        var scored = new List<(Entry Entry, int Start, int Length, double Score)>();
         for (var n = 1; n <= Math.Min(MaxNgram, tokens.Count); n++)
             for (var i = 0; i + n <= tokens.Count; i++)
-                candidates.Add(string.Concat(tokens.Skip(i).Take(n)));
+            {
+                if (Enumerable.Range(i, n).Any(k => used[k] || !IsWordLike(tokens[k]) || Noise.Contains(tokens[k]))) continue;
+                var candidate = string.Concat(tokens.Skip(i).Take(n));
+                foreach (var e in _entries)
+                {
+                    if (e.Compact.Length < 3) continue;
+                    var score = TextNorm.ConfusableSimilarity(candidate, e.Compact);
+                    if (score >= FuzzyThreshold) scored.Add((e, i, n, score));
+                }
+            }
+        if (scored.Count == 0) return null;
 
-        var scored = _entries
-            .Where(e => e.Compact.Length >= 5)
-            .Select(e => (Entry: e, Score: candidates.Where(c => c.Length >= 5).Select(c => TextNorm.Similarity(c, e.Compact)).DefaultIfEmpty(0).Max()))
-            .Where(x => x.Score >= FuzzyThreshold)
+        var best = scored.OrderByDescending(x => x.Length).ThenByDescending(x => x.Score).First();
+        // A rival is another reading of the same words; a different word is not ambiguity (it is matched in the next round).
+        var rival = scored
+            .Where(x => x.Start == best.Start && x.Length == best.Length && !x.Entry.Antigens.SequenceEqual(best.Entry.Antigens))
             .OrderByDescending(x => x.Score)
-            .ToList();
-        if (scored.Count == 0) return ProductMatch.NoMatch;
-
-        var best = scored[0];
-        var rival = scored.FirstOrDefault(x => !x.Entry.Antigens.SequenceEqual(best.Entry.Antigens));
-        if (rival.Entry is not null && best.Score - rival.Score < FuzzyMargin) return ProductMatch.NoMatch;
-        return new ProductMatch(MatchKind.Fuzzy, best.Entry.Antigens, [best.Entry.Spelling], best.Entry.Spelling);
+            .FirstOrDefault();
+        if (rival.Entry is not null && best.Score - rival.Score < FuzzyMargin) return null;
+        return (best.Entry, best.Start, best.Length);
     }
 
     public const double SuggestThreshold = 0.6;
@@ -176,7 +197,7 @@ public sealed class ProductCatalog
 
         // A word that is the start of a spelling ranks above any misspelling.
         static double Score(string word, string compact) =>
-            compact.Length > word.Length && compact.StartsWith(word, StringComparison.Ordinal) ? 1 : TextNorm.Similarity(word, compact);
+            compact.Length > word.Length && compact.StartsWith(word, StringComparison.Ordinal) ? 1 : TextNorm.ConfusableSimilarity(word, compact);
     }
 
     /// <summary>One choice per antigen set (first spelling in the table), for "Change vaccine" in the review screen.</summary>
