@@ -16,6 +16,12 @@ public enum MatchKind
     None,
 }
 
+/// <summary>
+/// A spelling from the table that the written text might mean, offered to the pharmacist as a one-click choice.
+/// Never used on its own: the entry stays unmapped ("information missing") until the pharmacist picks it.
+/// </summary>
+public sealed record ProductSuggestion(string Product, IReadOnlyList<string> Antigens);
+
 public sealed record ProductMatch(MatchKind Kind, IReadOnlyList<string> Antigens, IReadOnlyList<string> MatchedSpellings, string? Product)
 {
     public static readonly ProductMatch NoMatch = new(MatchKind.None, [], [], null);
@@ -141,6 +147,41 @@ public sealed class ProductCatalog
         if (rival.Entry is not null && best.Score - rival.Score < FuzzyMargin) return ProductMatch.NoMatch;
         return new ProductMatch(MatchKind.Fuzzy, best.Entry.Antigens, [best.Entry.Spelling], best.Entry.Spelling);
     }
+
+    public const double SuggestThreshold = 0.6;
+    private const int MinPrefix = 4;
+    private const int MaxSuggestions = 3;
+
+    /// <summary>
+    /// For text that <see cref="Match"/> does not recognise: up to three spellings it might mean, one per antigen set, best
+    /// first. A cut-off word ("Dukor..") is suggested by prefix (4+ letters), a misspelt one by similarity (60%+, below
+    /// the fuzzy threshold or too close to a rival). Recognised text gets no suggestions: its mapping stands.
+    /// </summary>
+    public IReadOnlyList<ProductSuggestion> Suggest(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text) || Match(text).Kind != MatchKind.None) return [];
+        var words = TextNorm.Tokens(text).Where(t => t.Length >= MinPrefix && t.All(char.IsLetter) && !Noise.Contains(t)).ToList();
+        if (words.Count == 0) return [];
+
+        return _entries
+            .Where(e => e.Compact.Length >= MinPrefix)
+            .Select(e => (Entry: e, Score: words.Select(w => Score(w, e.Compact)).Max()))
+            .Where(x => x.Score >= SuggestThreshold)
+            // Best first; on a tie the shorter spelling (closer to what is written), then table order.
+            .OrderByDescending(x => x.Score).ThenBy(x => x.Entry.Compact.Length)
+            .DistinctBy(x => string.Join(' ', x.Entry.Antigens))
+            .Take(MaxSuggestions)
+            .Select(x => new ProductSuggestion(x.Entry.Spelling, x.Entry.Antigens))
+            .ToList();
+
+        // A word that is the start of a spelling ranks above any misspelling.
+        static double Score(string word, string compact) =>
+            compact.Length > word.Length && compact.StartsWith(word, StringComparison.Ordinal) ? 1 : TextNorm.Similarity(word, compact);
+    }
+
+    /// <summary>One choice per antigen set (first spelling in the table), for "Change vaccine" in the review screen.</summary>
+    public IReadOnlyList<ProductSuggestion> Choices() =>
+        _entries.DistinctBy(e => string.Join(' ', e.Antigens)).Select(e => new ProductSuggestion(e.Spelling, e.Antigens)).ToList();
 
     /// <summary>A token that could be (part of) a name: 3+ letters, no digits (lot numbers, doses and dates are not names).</summary>
     private static bool IsWordLike(string token) => token.Length >= 3 && token.All(char.IsLetter);

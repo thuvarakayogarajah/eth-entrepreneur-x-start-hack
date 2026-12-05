@@ -11,6 +11,8 @@ TestResults/
 web/node_modules/
 web/dist/
 web/dev-dist/
+# Rules engine compiled to WebAssembly (npm run build:engine)
+web/public/engine/
 
 # OS / editors
 .DS_Store

@@ -1,0 +1,135 @@
+# Doctor cases (R6), worked out by hand from the KLV commentary (D03 p. 3-4) and the cantonal table.
+# Reference date 2026-12-05. Answers: pharmacy / doctor / ask (an open question decides).
+#
+# D03 p. 4: live vaccines need a careful medical assessment; post-exposure vaccination needs a medical risk
+# assessment first; mpox vaccination includes advice from a specialised doctor. Exception: tetanus prophylaxis after
+# an injury with a complete primary series may be given by the pharmacist without a doctor's order.
+# Cantonal conditions (cantonal table, "general conditions"): ZH and AR exclude autoimmune disease and live vaccines,
+# SG excludes autoimmune disease.
+
+# ---- R6.1 special situations
+- name: live vaccine -> doctor (national), BE has no cantonal exclusion on top
+  person: { age: 30, canton: BE, pregnant: false, immunodeficient: false, chronic: false }
+  situations: [live]
+  expectSituations:
+    live: { answer: doctor, reason: s.live, source: national.live }
+
+- name: live vaccine in ZH -> doctor, the cantonal conditions exclude live vaccines as well
+  person: { age: 30, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  situations: [live]
+  expectSituations:
+    live: { answer: doctor, reason: s.live, source: national.live }
+
+- name: post-exposure vaccination -> doctor, even with nothing else open
+  person: { age: 40, canton: VD, pregnant: null, immunodeficient: null, chronic: null }
+  situations: [postExposure]
+  expectSituations:
+    postExposure: { answer: doctor, reason: s.postExposure, source: national.postExposure }
+
+- name: mpox -> doctor (specialised medical advice, vaccine not on the SL)
+  person: { age: 35, canton: GE, pregnant: false, immunodeficient: false, chronic: false }
+  situations: [mpox]
+  expectSituations:
+    mpox: { answer: doctor, reason: s.mpox, source: national.mpox }
+
+- name: tetanus after an injury, 3 documented doses -> pharmacy
+  person: { age: 45, canton: BE, pregnant: false, immunodeficient: false, chronic: false }
+  entries:
+    - { vaccine: dtp_booster, date: 1981-04-03 }
+    - { vaccine: dtp_booster, date: 1981-06-08 }
+    - { vaccine: dtp_booster, date: 2006-09-14 }
+  situations: [tetanusInjury]
+  expectSituations:
+    tetanusInjury: { answer: pharmacy, reason: s.tetanusInjury, source: national.tetanusInjury }
+
+- name: tetanus after an injury, primary series confirmed by the person -> pharmacy
+  person: { age: 45, canton: BE, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true }
+  entries: [{ vaccine: dtp_booster, date: 2006-09-14 }]
+  situations: [tetanusInjury]
+  expectSituations:
+    tetanusInjury: { answer: pharmacy, reason: s.tetanusInjury }
+
+- name: tetanus after an injury, primary series not complete -> doctor (R6.2)
+  person: { age: 45, canton: BE, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: false }
+  entries: [{ vaccine: dtp_booster, date: 2006-09-14 }]
+  situations: [tetanusInjury]
+  expectSituations:
+    tetanusInjury: { answer: doctor, reason: s.tetanusNoPrimary, source: national.primaryCatchUp }
+
+- name: tetanus after an injury, one dose and the primary series not asked -> ask it
+  person: { age: 45, canton: BE, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: null }
+  entries: [{ vaccine: dtp_booster, date: 2006-09-14 }]
+  situations: [tetanusInjury]
+  questions: [dtpPrimary]
+  expectSituations:
+    tetanusInjury: { answer: ask, reason: r.ask }
+
+- name: tetanus after an injury, no vaccination record -> doctor
+  person: { age: 45, canton: BE, pregnant: false, immunodeficient: false, chronic: false }
+  noRecord: true
+  situations: [tetanusInjury]
+  expectSituations:
+    tetanusInjury: { answer: doctor, reason: r.hist, source: national.noRecord }
+
+- name: tetanus after an injury, pregnant -> doctor
+  person: { age: 30, canton: BE, pregnant: true, immunodeficient: false, chronic: false, dtpPrimary: true }
+  situations: [tetanusInjury]
+  expectSituations:
+    tetanusInjury: { answer: doctor, reason: r.preg, source: national.pregnancy }
+
+- name: tetanus after an injury, immunodeficient -> doctor
+  person: { age: 30, canton: BE, pregnant: false, immunodeficient: true, chronic: false, dtpPrimary: true }
+  situations: [tetanusInjury]
+  expectSituations:
+    tetanusInjury: { answer: doctor, reason: r.imm, source: national.immuno }
+
+- name: tetanus after an injury, under 16 -> doctor
+  person: { age: 15, canton: BE, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true }
+  situations: [tetanusInjury]
+  expectSituations:
+    tetanusInjury: { answer: doctor, reason: r.young, source: national.minAge }
+
+- name: tetanus after an injury, pregnancy not asked yet -> ask it (it decides)
+  person: { age: 30, canton: BE, pregnant: null, immunodeficient: false, chronic: false, dtpPrimary: true }
+  situations: [tetanusInjury]
+  questions: [pregnant]
+  expectSituations:
+    tetanusInjury: { answer: ask }
+
+# ---- R6.3 cantonal exclusions
+# Aged 50 with one dT dose in 2000 (aged 23 or 24: 10-year interval) -> booster due since 2010.
+- name: ZH, autoimmune disease, dT booster due -> doctor (cantonal conditions)
+  person: { age: 50, canton: ZH, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true, autoimmune: true }
+  entries: [{ vaccine: dtp_booster, date: 2000-09-14 }]
+  expect:
+    dtp_booster: { label: booster, group: doctor, pharmacy: false, pharmacyReason: c.autoimmune }
+
+- name: SG, autoimmune disease, tetanus after an injury -> doctor (cantonal conditions)
+  person: { age: 45, canton: SG, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true, autoimmune: true }
+  situations: [tetanusInjury]
+  expectSituations:
+    tetanusInjury: { answer: doctor }
+
+- name: ZH, no autoimmune disease, dT booster due -> pharmacy
+  person: { age: 50, canton: ZH, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true, autoimmune: false }
+  entries: [{ vaccine: dtp_booster, date: 2000-09-14 }]
+  expect:
+    dtp_booster: { label: booster, group: today, pharmacy: true }
+
+- name: ZH, autoimmune not asked and a dT booster due -> ask it
+  person: { age: 50, canton: ZH, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true, autoimmune: null }
+  entries: [{ vaccine: dtp_booster, date: 2000-09-14 }]
+  questions: [autoimmune]
+  expect:
+    dtp_booster: { label: missing, reason: r.ask }
+
+- name: ZH, autoimmune not asked, nothing to give -> not asked
+  person: { age: 50, canton: ZH, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true, autoimmune: null }
+  entries: [{ vaccine: dtp_booster, date: 2020-09-14 }, { vaccine: tbe, date: 2020-01-10 }, { vaccine: tbe, date: 2020-02-10 }, { vaccine: tbe, date: 2020-09-10 }]
+  questions: []
+
+- name: BE, autoimmune disease -> no cantonal exclusion, pharmacy
+  person: { age: 50, canton: BE, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true, autoimmune: true }
+  entries: [{ vaccine: dtp_booster, date: 2000-09-14 }]
+  expect:
+    dtp_booster: { label: booster, group: today, pharmacy: true }

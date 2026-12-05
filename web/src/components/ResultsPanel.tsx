@@ -10,14 +10,16 @@ import {
   PresentationIcon,
   ServerCrashIcon,
   StethoscopeIcon,
+  TriangleAlertIcon,
   UserRoundIcon,
   type LucideIcon,
 } from 'lucide-react'
 
 import { RiskQuestion } from '@/components/RiskQuestion'
+import { CantonSourceBox, PassageSourceBox } from '@/components/SourceBox'
 import { VaccineCard } from '@/components/VaccineCard'
 import { Button } from '@/components/ui/button'
-import { GROUP_ORDER, type Assessment, type Group, type Msg, type RiskFlag, type Vaccine } from '@/lib/rules'
+import { GROUP_ORDER, type Assessment, type Group, type Msg, type RiskFlag, type SituationResult, type Vaccine } from '@/lib/rules'
 import { useMessages } from '@/lib/messages'
 import { cn } from '@/lib/utils'
 import { useSound } from '@/lib/useSound'
@@ -31,7 +33,7 @@ const GROUP_STYLE: Record<Group, { Icon: LucideIcon; tone: string }> = {
   done: { Icon: CircleCheckIcon, tone: 'bg-status-ok-bg text-status-ok' },
 }
 
-export function ResultsPanel({ error, results, questions, answers, onAnswer, stops, canton, ready, none, onAddDose, onNone, onPickCanton, onShowPatient }: {
+export function ResultsPanel({ error, results, questions, answers, onAnswer, stops, situations, canton, ready, none, onAddDose, onNone, onPickCanton, onShowPatient }: {
   /** The rules engine (local API) did not answer. */
   error: boolean
   results: Assessment[]
@@ -40,6 +42,8 @@ export function ResultsPanel({ error, results, questions, answers, onAnswer, sto
   answers: Record<RiskFlag, boolean | null>
   onAnswer: (f: RiskFlag, v: boolean | null) => void
   stops: Msg[]
+  /** Pharmacy or doctor for each special situation ticked on the patient card (R6.1). */
+  situations: SituationResult[]
   canton: string
   ready: boolean
   none: Vaccine[]
@@ -179,6 +183,20 @@ export function ResultsPanel({ error, results, questions, answers, onAnswer, sto
         </div>
       )}
 
+      {situations.length > 0 && (
+        <section aria-labelledby="situations-title">
+          <h3 id="situations-title" className="mb-2 flex items-center gap-2 font-bold text-muted-foreground">
+            <TriangleAlertIcon aria-hidden className="size-5" />
+            {t('results.situations')}
+          </h3>
+          <ul className="space-y-2">
+            {situations.map(s => (
+              <SituationCard key={s.id} s={s} />
+            ))}
+          </ul>
+        </section>
+      )}
+
       {groups.map(({ g, items }) => {
         const { Icon } = GROUP_STYLE[g]
         return (
@@ -205,5 +223,51 @@ export function ResultsPanel({ error, results, questions, answers, onAnswer, sto
         )
       })}
     </div>
+  )
+}
+
+/** One special situation: pharmacy or doctor, the reasons and the exact passages (R6.4: neutral, with source). */
+function SituationCard({ s }: { s: SituationResult }) {
+  const { t, msg } = useMessages()
+  const [open, setOpen] = useState(false)
+  const verdict =
+    s.ok === true
+      ? { key: 'results.situationPharmacy', Icon: CircleCheckIcon, tone: 'border-status-ok bg-status-ok-bg text-status-ok' }
+      : s.ok === false
+        ? { key: 'results.situationDoctor', Icon: StethoscopeIcon, tone: 'border-status-doc bg-status-doc-bg text-status-doc' }
+        : { key: 'results.situationAsk', Icon: CircleHelpIcon, tone: 'border-status-unk bg-status-unk-bg text-status-unk' }
+  const hasSources = s.sources.length > 0 || s.canton.length > 0
+  return (
+    <li className={cn('rounded-xl border-l-8 p-4', verdict.tone)}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="mr-auto font-bold text-foreground">{t(`situation.${s.id}`)}</span>
+        <span className="flex items-center gap-1.5 font-bold">
+          <verdict.Icon aria-hidden className="size-5" />
+          {t(verdict.key)}
+        </span>
+      </div>
+      <ul className="mt-1 list-disc pl-5 text-sm text-foreground">
+        {s.reasons.map((m, i) => (
+          <li key={i}>{msg(m)}</li>
+        ))}
+      </ul>
+      {hasSources && (
+        <>
+          <Button variant="ghost" size="sm" className="mt-1 -ml-2 text-foreground" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {t(open ? 'results.hideDetails' : 'results.details')}
+          </Button>
+          {open && (
+            <div className="text-foreground">
+              {s.sources.map((src, i) => (
+                <PassageSourceBox key={i} title={t(src.passage ? 'card.source' : 'card.whereToCheck')} source={src} />
+              ))}
+              {s.canton.map((c, i) => (
+                <CantonSourceBox key={`c${i}`} source={c} />
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </li>
   )
 }

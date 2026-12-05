@@ -71,6 +71,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/booklet/read/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Same as /read, streamed as newline-delimited JSON: progress lines, then the result (R7.4). */
+        post: operations["ReadBookletStream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/booklet/confirm": {
         parameters: {
             query?: never;
@@ -82,6 +99,23 @@ export interface paths {
         put?: never;
         /** Entries as confirmed by the pharmacist in, clean vaccination history out. */
         post: operations["ConfirmBooklet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/booklet/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The vaccines of the product table, one per antigen set, for "Change vaccine" in the review. */
+        get: operations["GetBookletProducts"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -122,6 +156,10 @@ export interface components {
             noRecord: boolean;
             entries: components["schemas"]["HistoryEntry"][];
             none: string[];
+            /** Format: date */
+            birthdate?: null | string;
+            autoimmune?: null | boolean;
+            situations?: null | string[];
         };
         AssessResponse: {
             /** Format: date */
@@ -129,6 +167,7 @@ export interface components {
             results: components["schemas"]["Assessment"][];
             questions: string[];
             stops: components["schemas"]["Msg"][];
+            situations: components["schemas"]["SituationResult"][];
         };
         BirthdateReading: {
             /** Format: date */
@@ -159,6 +198,7 @@ export interface components {
             flags: string[];
             impact: components["schemas"]["Impact"];
             alternatives: components["schemas"]["EntryAlternative"][];
+            suggestions: components["schemas"]["ProductSuggestion"][];
             crop: null | string;
         };
         BookletPage: {
@@ -170,6 +210,13 @@ export interface components {
             header: null | string;
             /** Format: int32 */
             rows: number | string;
+            status?: components["schemas"]["PageStatus"];
+        };
+        BookletReadEvent: {
+            type: string;
+            progress?: null | components["schemas"]["ReadProgress"];
+            result?: null | components["schemas"]["BookletResult"];
+            error?: null | string;
         };
         BookletResult: {
             birthdate: components["schemas"]["BirthdateReading"];
@@ -223,7 +270,17 @@ export interface components {
         };
         ConfirmResult: {
             history: components["schemas"]["VaccinationHistory"];
+            counter: components["schemas"]["CounterDose"][];
             problems: components["schemas"]["ConfirmProblem"][];
+        };
+        CounterDose: {
+            vaccine: string;
+            /** Format: date */
+            date: string;
+            precision: components["schemas"]["DatePrecision"];
+            /** Format: int32 */
+            doseNumber: null | number | string;
+            entryId: string;
         };
         Coverage: {
             key: string;
@@ -300,13 +357,47 @@ export interface components {
             key: string;
             params?: null | Record<string, never>;
         };
+        /**
+         * @default Read
+         * @enum {unknown}
+         */
+        PageStatus: "Read" | "Unreadable" | "TimedOut";
         PharmacyDecision: {
             ok: null | boolean;
             msgs: components["schemas"]["Msg"][];
             sources: components["schemas"]["CantonSource"][];
         };
+        ProblemDetails: {
+            type?: null | string;
+            title?: null | string;
+            /** Format: int32 */
+            status?: null | number | string;
+            detail?: null | string;
+            instance?: null | string;
+        };
+        ProductSuggestion: {
+            product: string;
+            antigens: string[];
+        };
         /** @enum {unknown} */
         Provenance: "Original" | "Copied" | "PatientReported";
+        ReadProgress: {
+            /** Format: int32 */
+            pages: number | string;
+            /** Format: int32 */
+            pagesRead: number | string;
+            /** Format: int32 */
+            rows: number | string;
+            /** Format: int32 */
+            rowsRead: number | string;
+        };
+        SituationResult: {
+            id: string;
+            ok: null | boolean;
+            reasons: components["schemas"]["Msg"][];
+            sources: components["schemas"]["SourceRef"][];
+            canton: components["schemas"]["CantonSource"][];
+        };
         SourceRef: {
             doc: string;
             title: string;
@@ -427,6 +518,50 @@ export interface operations {
             };
         };
     };
+    ReadBookletStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    photos: components["schemas"]["IFormFileCollection"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/x-ndjson": components["schemas"]["BookletReadEvent"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ConfirmBooklet: {
         parameters: {
             query?: never;
@@ -447,6 +582,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConfirmResult"];
+                };
+            };
+        };
+    };
+    GetBookletProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductSuggestion"][];
                 };
             };
         };

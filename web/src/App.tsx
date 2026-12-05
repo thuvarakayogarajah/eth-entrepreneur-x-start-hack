@@ -10,6 +10,7 @@ import { PatientView } from '@/components/PatientView'
 import { ResultsPanel } from '@/components/ResultsPanel'
 import { Button } from '@/components/ui/button'
 import { PERSON_CHECKS, REFERENCE_DATE, RISK_FLAGS, type Vaccine } from '@/lib/rules'
+import { releasePhotos } from '@/lib/bookletFiles'
 import { formatDate } from '@/lib/messages'
 import { EMPTY_RECORD, noneOf, VACCINATED } from '@/lib/history'
 import { needsHistory } from '@/lib/historyRows'
@@ -44,6 +45,8 @@ function App() {
   const [patientLang, setPatientLang] = useState(i18n.language)
   const [undo, setUndo] = useState<PatientState | null>(null)
   const { play } = useSound()
+  // Changes with every patient switch, so per-patient UI state (booklet upload messages, a running read) starts fresh.
+  const [session, setSession] = useState(0)
   const undoTimer = useRef<number | undefined>(undefined)
 
   const update = (patch: Partial<PatientState>) => setPatient(p => ({ ...p, ...patch }))
@@ -63,10 +66,11 @@ function App() {
     const previous = patient
     setUndo(previous)
     setPatient(EMPTY_PATIENT)
+    setSession(n => n + 1)
     setPatientView(false)
     document.getElementById('age')?.focus()
     undoTimer.current = window.setTimeout(() => {
-      if (previous.photo) URL.revokeObjectURL(previous.photo.url)
+      releasePhotos(previous.photos)
       setUndo(null)
     }, UNDO_MS)
   }
@@ -75,6 +79,7 @@ function App() {
     play('undo')
     window.clearTimeout(undoTimer.current)
     if (undo) setPatient(undo)
+    setSession(n => n + 1)
     setUndo(null)
   }
 
@@ -114,6 +119,7 @@ function App() {
   const results = ready ? (assessment.data?.results ?? []) : []
   const questions = ready ? (assessment.data?.questions ?? []) : []
   const stops = ready ? (assessment.data?.stops ?? []) : []
+  const situations = ready ? (assessment.data?.situations ?? []) : []
   // The engine becoming unreachable sounds once, on the change. Results and follow-up questions never sound:
   // questions appear while facts are typed, and nothing plays while typing.
   const hadError = useRef(false)
@@ -143,7 +149,7 @@ function App() {
       <main className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
         <div className="space-y-5">
           <PatientCard value={patient} onChange={update} extraChecks={extraChecks} />
-          <HistoryCard value={patient} onChange={update} focus={focus} missing={results.filter(needsHistory).map(r => r.v)} />
+          <HistoryCard key={session} value={patient} onChange={update} focus={focus} missing={results.filter(needsHistory).map(r => r.v)} />
         </div>
         <ResultsPanel
           error={assessment.error}
@@ -152,6 +158,7 @@ function App() {
           answers={patient}
           onAnswer={(f, v) => update({ [f]: v })}
           stops={stops}
+          situations={situations}
           canton={canton}
           ready={ready}
           none={noneOf(patient.history)}

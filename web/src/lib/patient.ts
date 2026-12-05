@@ -1,5 +1,7 @@
+import { EMPTY_REVIEW, type BookletResult, type BookletReview } from '@/lib/bookletApi'
+import type { BookletPhoto } from '@/lib/bookletFiles'
 import { noneOf, toEntries, type History } from '@/lib/history'
-import { RISK_FLAGS, type AssessRequest, type RiskFlag } from '@/lib/rules'
+import { REFERENCE_DATE, RISK_FLAGS, type AssessRequest, type RiskFlag, type Situation } from '@/lib/rules'
 
 /** Everything about the current patient. Lives in memory only and is cleared with "New patient". */
 export type PatientState = {
@@ -10,10 +12,21 @@ export type PatientState = {
   chronic: boolean | null
   /** Primary diphtheria/tetanus series complete? Asked by the engine only when fewer than 3 doses are documented. */
   dtpPrimary: boolean | null
+  /** Autoimmune disease? Asked by the engine only in cantons that exclude it from pharmacy vaccination. */
+  autoimmune: boolean | null
+  /** Special situations ticked at the counter (e.g. tetanus after an injury). */
+  situations: Situation[]
   noRecord: boolean
-  /** Per vaccine: last dose date and number of doses (0 = confirmed never vaccinated). */
+  /** Per vaccine: last dose date and number of doses (0 = confirmed never vaccinated), typed or from the booklet. */
   history: History
-  photo: { url: string; name: string } | null
+  /** Booklet pages in page order (memory only). */
+  photos: BookletPhoto[]
+  /** What the reader found on them; cleared when the pages change. */
+  booklet: BookletResult | null
+  /** The pharmacist's check of that reading; reset with it. */
+  review: BookletReview
+  /** Birth date from the confirmed booklet (yyyy-mm-dd), null when none. */
+  birthdate: string | null
 }
 
 export const EMPTY_PATIENT: PatientState = {
@@ -22,15 +35,30 @@ export const EMPTY_PATIENT: PatientState = {
   immunodeficient: null,
   chronic: null,
   dtpPrimary: null,
+  autoimmune: null,
+  situations: [],
   noRecord: false,
   history: {},
-  photo: null,
+  photos: [],
+  booklet: null,
+  review: EMPTY_REVIEW,
+  birthdate: null,
 }
 
 export function ageError(age: string): 'err.age' | null {
   const n = Number(age)
   return age === '' || !Number.isInteger(n) || n < 1 || n > 120 ? 'err.age' : null
 }
+
+/** Age in full years on a day (ISO dates), counted like the engine. */
+export function ageOn(birth: string, day: string = REFERENCE_DATE) {
+  const [by, bm, bd] = birth.split('-').map(Number)
+  const [y, m, d] = day.split('-').map(Number)
+  return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0)
+}
+
+/** The booklet's birth date is used only while it matches the age entered (the engine checks this too). */
+export const birthdateFits = (s: PatientState) => !!s.birthdate && ageOn(s.birthdate) === Number(s.age)
 
 /** The request for the rules engine. Unanswered risk checks stay null: the engine asks instead of assuming. */
 export function toRequest(s: PatientState, canton: string): AssessRequest {
@@ -41,9 +69,12 @@ export function toRequest(s: PatientState, canton: string): AssessRequest {
     immunodeficient: s.immunodeficient,
     chronic: s.chronic,
     dtpPrimary: s.dtpPrimary,
+    autoimmune: s.autoimmune,
+    situations: s.situations,
     noRecord: s.noRecord,
     entries: toEntries(s.history),
     none: noneOf(s.history),
+    birthdate: birthdateFits(s) ? s.birthdate : null,
   }
 }
 

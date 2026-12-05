@@ -1,0 +1,177 @@
+# The five booklets of the data pack (pack/03_Vaccination_booklets), status for all 8 vaccines (R3).
+# Worked out by hand from the booklets and the documents, independently of the engine code. Reference date 2026-12-05.
+# Entries: the confirmed history as the pharmacist would take it over (one row per core vaccine and date; combination
+# vaccines count once for dtp_booster). Uncertain rows are taken as the pharmacist confirms them (noted per case).
+# The person has no risk factors (asked and answered "no"); the birth date comes from the booklet.
+#
+# Rules used (D01 = vaccination plan 2026):
+# - dT: interval by age at the last dose: 16-24 -> 10 y, 25-64 -> 20 y, 65+ -> 10 y; last dose before 16 -> booster at 25
+#   (D01 p. 14-15). Missed boosters are given now, not caught up (p. 19).
+# - TBE: 3 doses (0, 1, 6-12 months), booster every 10 years (D01 p. 22).
+# - Influenza: 65+ every season (D01 p. 15, 25); COVID-19: 65+, one dose at least 6 months after the last one (p. 16).
+# - Herpes zoster: 65+, 2 doses 2 months apart (p. 15). Pneumococcal: 65+; a previous dose -> depends on the product (p. 16).
+# - RSV: 75+ one dose (D05 p. 6). Meningococcal in adults: risk groups only (not encoded -> no rule).
+# - No entry for a vaccine whose answer depends on the history -> information missing, never "catch-up" (R3.6).
+
+# B1 Meier, born 1992-03-14 (34), ZH.
+# DTP: 5 childhood doses, dT 2006, Boostrix 22.05.2017 -> aged 25 at the last dose -> 20 years -> 22.05.2037.
+# TBE: 03.04.2015, 08.05.2015, "19/1.16" (19.01.2016 or 19.11.2016): 3 doses, booster 10 years after the last ->
+#      2026-01-19 or 2026-11-19, both before today -> booster due either way (the reading does not change the status).
+- name: B1 Meier (ZH, 34)
+  person: { age: 34, birthdate: 1992-03-14, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries:
+    - { vaccine: dtp_booster, date: 1992-06-16 }
+    - { vaccine: dtp_booster, date: 1992-08-20 }
+    - { vaccine: dtp_booster, date: 1992-10-22 }
+    - { vaccine: dtp_booster, date: 1993-11-05 }
+    - { vaccine: dtp_booster, date: 1997-09-12 }
+    - { vaccine: dtp_booster, date: 2006-10-03 }
+    - { vaccine: dtp_booster, date: 2017-05-22 }
+    - { vaccine: tbe, date: 2015-04-03 }
+    - { vaccine: tbe, date: 2015-05-08 }
+    - { vaccine: tbe, date: 2016-01-19 }
+    - { vaccine: covid19, date: 2021-06-12 }
+    - { vaccine: covid19, date: 2021-07-10 }
+  expect:
+    dtp_booster: { label: uptodate, next: 2037-05-22 }
+    tbe: { label: booster, next: 2026-01-19 }
+    influenza: { label: notapp }
+    covid19: { label: notapp }
+    herpes_zoster: { label: notapp }
+    pneumococcal: { label: notapp }
+    rsv: { label: notapp }
+    meningococcal: { label: norule }
+
+- name: B1 with the other reading of "19/1.16" -> same status
+  person: { age: 34, birthdate: 1992-03-14, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries:
+    - { vaccine: tbe, date: 2015-04-03 }
+    - { vaccine: tbe, date: 2015-05-08 }
+    - { vaccine: tbe, date: 2016-11-19 }
+  expect:
+    tbe: { label: booster, next: 2026-11-19 }
+
+- name: B1 without the birth date -> aged 24 or 25 at the last dT dose, the interval is unclear
+  person: { age: 34, canton: ZH, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true }
+  entries: [{ vaccine: dtp_booster, date: 2017-05-22 }]
+  expect:
+    dtp_booster: { label: missing, reason: r.tdAmbiguous }
+
+# B2 Rochat, born 1959-08-02 (67), NE.
+# DTP: tetanus 1977 (copied), Td 14.05.1984, Td-pur 07.09.2004 -> aged 45 -> 20 years -> 07.09.2024, passed -> booster due.
+# Influenza: last 03.11.2025, before this season -> due. COVID-19: 03.11.2025 + 6 months = 03.05.2026 -> due.
+# Zoster: dose 1 on 15.10.2026, dose 2 from 15.12.2026 -> ongoing series, next dose in the future -> up to date.
+# Pneumococcal: no entry -> information missing. RSV: 67, no risk -> not recommended.
+- name: B2 Rochat (NE, 67)
+  person: { age: 67, birthdate: 1959-08-02, canton: NE, pregnant: false, immunodeficient: false, chronic: false }
+  entries:
+    - { vaccine: dtp_booster, date: 1977-01-01 }
+    - { vaccine: dtp_booster, date: 1984-05-14 }
+    - { vaccine: dtp_booster, date: 2004-09-07 }
+    - { vaccine: influenza, date: 2024-10-21 }
+    - { vaccine: influenza, date: 2025-11-03 }
+    - { vaccine: covid19, date: 2025-11-03 }
+    - { vaccine: herpes_zoster, date: 2026-10-15, dose: 1 }
+  expect:
+    dtp_booster: { label: booster, next: 2024-09-07 }
+    tbe: { label: missing, reason: r.noEntry }
+    influenza: { label: seasonal }
+    covid19: { label: seasonal, next: 2026-05-03 }
+    herpes_zoster: { label: uptodate, next: 2026-12-15 }
+    pneumococcal: { label: missing, reason: r.noEntry }
+    rsv: { label: notapp }
+    meningococcal: { label: norule }
+
+# B3 Zbinden, born 1948-06-11 (78), BE.
+# DTP: tetanus 1968 (patient's statement, confirmed), Td 1990, Revaxis 16.03.2010 -> aged 61 -> 20 years -> 16.03.2030.
+# TBE: 1999, 1999, 2000, 20.05.2008 -> booster 20.05.2018, passed -> due.
+# Influenza: last 21.10.2025 -> due this season. COVID-19 (confirmed reading): 20.10.2025 + 6 months = 20.04.2026 -> due.
+# Zoster: 2 doses (2022) -> complete. Pneumococcal: Pneumovax 23 in 2013 -> depends on the product: information missing.
+# RSV: 78, no entry -> information missing (empty does not mean unvaccinated).
+- name: B3 Zbinden (BE, 78)
+  person: { age: 78, birthdate: 1948-06-11, canton: BE, pregnant: false, immunodeficient: false, chronic: false }
+  entries:
+    - { vaccine: dtp_booster, date: 1968-01-01 }
+    - { vaccine: dtp_booster, date: 1990-07-02 }
+    - { vaccine: dtp_booster, date: 2010-03-16 }
+    - { vaccine: tbe, date: 1999-04-12 }
+    - { vaccine: tbe, date: 1999-05-17 }
+    - { vaccine: tbe, date: 2000-03-06 }
+    - { vaccine: tbe, date: 2008-05-20 }
+    - { vaccine: influenza, date: 2023-10-24 }
+    - { vaccine: influenza, date: 2024-10-29 }
+    - { vaccine: influenza, date: 2025-10-21 }
+    - { vaccine: covid19, date: 2021-04-28, dose: 1 }
+    - { vaccine: covid19, date: 2021-05-26, dose: 2 }
+    - { vaccine: covid19, date: 2021-12-15 }
+    - { vaccine: covid19, date: 2025-10-20 }
+    - { vaccine: pneumococcal, date: 2013-10-09 }
+    - { vaccine: herpes_zoster, date: 2022-03-04 }
+    - { vaccine: herpes_zoster, date: 2022-05-13 }
+  expect:
+    dtp_booster: { label: uptodate, next: 2030-03-16 }
+    tbe: { label: booster, next: 2018-05-20 }
+    influenza: { label: seasonal }
+    covid19: { label: seasonal, next: 2026-04-20 }
+    herpes_zoster: { label: uptodate }
+    pneumococcal: { label: missing, reason: r.pPrev }
+    rsv: { label: missing, reason: r.noEntry }
+    meningococcal: { label: norule }
+
+# B4 Furrer, born 1981-01-23 (45), VS.
+# DTP: 4 childhood doses, dT 1996, Boostrix Polio 14.09.2006 -> aged 25 -> 20 years -> 14.09.2026, passed -> booster due.
+# TBE: 02.04.2020 and 04.05.2020 only -> dose 3 was due 6-12 months after dose 1 (02.10.2020-02.04.2021) -> catch-up.
+# "Dukor.. 2x" 06.2013 -> Dukoral (cholera), not a core vaccine. Mencevax ACWY 2005 (travel) -> meningococcal: no rule.
+- name: B4 Furrer (VS, 45)
+  person: { age: 45, birthdate: 1981-01-23, canton: VS, pregnant: false, immunodeficient: false, chronic: false }
+  entries:
+    - { vaccine: dtp_booster, date: 1981-04-03 }
+    - { vaccine: dtp_booster, date: 1981-06-08 }
+    - { vaccine: dtp_booster, date: 1981-08-10 }
+    - { vaccine: dtp_booster, date: 1986-05-02 }
+    - { vaccine: dtp_booster, date: 1996-01-01 }
+    - { vaccine: dtp_booster, date: 2006-09-14 }
+    - { vaccine: tbe, date: 2020-04-02 }
+    - { vaccine: tbe, date: 2020-05-04 }
+    - { vaccine: meningococcal, date: 2005-06-22 }
+    - { vaccine: covid19, date: 2021-05-29 }
+    - { vaccine: covid19, date: 2021-06-26 }
+  expect:
+    dtp_booster: { label: booster, next: 2026-09-14 }
+    tbe: { label: catchup, next: 2020-10-02, latest: 2021-04-02 }
+    influenza: { label: notapp }
+    covid19: { label: notapp }
+    herpes_zoster: { label: notapp }
+    pneumococcal: { label: notapp }
+    rsv: { label: notapp }
+    meningococcal: { label: norule }
+
+- name: B4 without the birth date -> aged 24 or 25 at the last dT dose, the interval is unclear
+  person: { age: 45, canton: VS, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true }
+  entries: [{ vaccine: dtp_booster, date: 2006-09-14 }]
+  expect:
+    dtp_booster: { label: missing, reason: r.tdAmbiguous }
+
+# B5 Morand, born 2007-09-30 (19), VD.
+# DTP: 4x Infanrix hexa, DTPa-IPV 2011, Boostrix 04.06.2019 -> aged 11 -> next booster at 25 -> up to date.
+# TBE: no entry -> information missing. Menveo 2019, Bexsero 2026 -> meningococcal: no rule (catch-up to 20 not encoded).
+- name: B5 Morand (VD, 19)
+  person: { age: 19, birthdate: 2007-09-30, canton: VD, pregnant: false, immunodeficient: false, chronic: false }
+  entries:
+    - { vaccine: dtp_booster, date: 2007-11-30 }
+    - { vaccine: dtp_booster, date: 2008-01-31 }
+    - { vaccine: dtp_booster, date: 2008-03-28 }
+    - { vaccine: dtp_booster, date: 2008-10-15 }
+    - { vaccine: dtp_booster, date: 2011-10-12 }
+    - { vaccine: dtp_booster, date: 2019-06-04 }
+    - { vaccine: meningococcal, date: 2019-06-04 }
+    - { vaccine: meningococcal, date: 2026-09-12, dose: 1 }
+  expect:
+    dtp_booster: { label: uptodate, reason: r.td25 }
+    tbe: { label: missing, reason: r.noEntry }
+    influenza: { label: notapp }
+    covid19: { label: notapp }
+    herpes_zoster: { label: notapp }
+    pneumococcal: { label: notapp }
+    rsv: { label: notapp }
+    meningococcal: { label: norule }

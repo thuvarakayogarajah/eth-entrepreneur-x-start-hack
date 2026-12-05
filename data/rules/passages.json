@@ -131,6 +131,26 @@
       "page": 4,
       "passage": "Nachholimpfungen der Grundimmunisierung gegen Diphtherie, Tetanus und/oder Poliomyelitis erfordern eine strukturierte medizinische Beurteilung des individuellen Impfstatus und der bisherigen Krankengeschichte."
     },
+    "national.live": {
+      "doc": "D03",
+      "page": 4,
+      "passage": "Lebendimpfstoffe erfordern wegen möglicher Risiken eine sorgfältige medizinische Prüfung, insbesondere bei der ersten Impfung."
+    },
+    "national.postExposure": {
+      "doc": "D03",
+      "page": 4,
+      "passage": "Postexpositionelle Impfung: Diese ist nach Kontakt mit einer ansteckenden Person in gewissen Fällen empfohlen. Vorgängig sind eine medizinische Risikoabschätzung und gegebenenfalls weitere Massnahmen nötig."
+    },
+    "national.tetanusInjury": {
+      "doc": "D03",
+      "page": 4,
+      "passage": "Ausnahme: Die Tetanus-Prophylaxe nach Verletzungen bei Personen mit vollständiger Grundimmunisierung kann ohne ärztliche Anordnung von Apothekerinnen und Apotheker zulasten OKP durchgeführt werden, zum Beispiel im Rahmen einer Wundversorgung in der Apotheke."
+    },
+    "national.mpox": {
+      "doc": "D03",
+      "page": 4,
+      "passage": "Mpox-Impfung: Der Impfstoff ist derzeit nicht auf der Spezialitätenliste (SL) aufgeführt und wird über kantonale Stellen bezogen. Die Indikationsstellung umfasst eine Beratung durch eine spezialisierte ärztliche Fachperson."
+    },
     "rsv.age": {
       "doc": "D05",
       "page": 6,

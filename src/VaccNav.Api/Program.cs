@@ -25,6 +25,7 @@ builder.Services.AddSingleton<IHistoryEvaluator, RulesHistoryEvaluator>();
 
 // Booklet reader: local Ollama only (the base URL is checked to be on this device).
 builder.Services.AddBookletReader(builder.Configuration, builder.Environment.ContentRootPath);
+builder.Services.AddHostedService<BookletWarmUp>();
 var booklet = builder.Configuration.GetSection("Booklet").Get<BookletOptions>() ?? new BookletOptions();
 builder.Services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = booklet.MaxPhotos * booklet.MaxPhotoBytes);
 builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = booklet.MaxPhotos * booklet.MaxPhotoBytes + 1024 * 1024);

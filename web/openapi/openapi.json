@@ -119,6 +119,65 @@
         }
       }
     },
+    "/api/booklet/read/stream": {
+      "post": {
+        "tags": [
+          "Booklet"
+        ],
+        "summary": "Same as /read, streamed as newline-delimited JSON: progress lines, then the result (R7.4).",
+        "operationId": "ReadBookletStream",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "photos"
+                ],
+                "type": "object",
+                "properties": {
+                  "photos": {
+                    "$ref": "#/components/schemas/IFormFileCollection"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookletReadEvent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/booklet/confirm": {
       "post": {
         "tags": [
@@ -143,6 +202,30 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ConfirmResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/booklet/products": {
+      "get": {
+        "tags": [
+          "Booklet"
+        ],
+        "summary": "The vaccines of the product table, one per antigen set, for \"Change vaccine\" in the review.",
+        "operationId": "GetBookletProducts",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductSuggestion"
+                  }
                 }
               }
             }
@@ -301,6 +384,28 @@
             "items": {
               "type": "string"
             }
+          },
+          "birthdate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "autoimmune": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "situations": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -309,7 +414,8 @@
           "referenceDate",
           "results",
           "questions",
-          "stops"
+          "stops",
+          "situations"
         ],
         "type": "object",
         "properties": {
@@ -333,6 +439,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Msg"
+            }
+          },
+          "situations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SituationResult"
             }
           }
         }
@@ -383,6 +495,7 @@
           "flags",
           "impact",
           "alternatives",
+          "suggestions",
           "crop"
         ],
         "type": "object",
@@ -485,6 +598,12 @@
               "$ref": "#/components/schemas/EntryAlternative"
             }
           },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductSuggestion"
+            }
+          },
           "crop": {
             "type": [
               "null",
@@ -535,6 +654,46 @@
               "string"
             ],
             "format": "int32"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PageStatus"
+          }
+        }
+      },
+      "BookletReadEvent": {
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "progress": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReadProgress"
+              }
+            ]
+          },
+          "result": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BookletResult"
+              }
+            ]
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -775,6 +934,7 @@
       "ConfirmResult": {
         "required": [
           "history",
+          "counter",
           "problems"
         ],
         "type": "object",
@@ -782,11 +942,51 @@
           "history": {
             "$ref": "#/components/schemas/VaccinationHistory"
           },
+          "counter": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CounterDose"
+            }
+          },
           "problems": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ConfirmProblem"
             }
+          }
+        }
+      },
+      "CounterDose": {
+        "required": [
+          "vaccine",
+          "date",
+          "precision",
+          "doseNumber",
+          "entryId"
+        ],
+        "type": "object",
+        "properties": {
+          "vaccine": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "precision": {
+            "$ref": "#/components/schemas/DatePrecision"
+          },
+          "doseNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "entryId": {
+            "type": "string"
           }
         }
       },
@@ -1120,6 +1320,14 @@
           }
         }
       },
+      "PageStatus": {
+        "enum": [
+          "Read",
+          "Unreadable",
+          "TimedOut"
+        ],
+        "default": "Read"
+      },
       "PharmacyDecision": {
         "required": [
           "ok",
@@ -1148,12 +1356,150 @@
           }
         }
       },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ProductSuggestion": {
+        "required": [
+          "product",
+          "antigens"
+        ],
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string"
+          },
+          "antigens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "Provenance": {
         "enum": [
           "Original",
           "Copied",
           "PatientReported"
         ]
+      },
+      "ReadProgress": {
+        "required": [
+          "pages",
+          "pagesRead",
+          "rows",
+          "rowsRead"
+        ],
+        "type": "object",
+        "properties": {
+          "pages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pagesRead": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rowsRead": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "SituationResult": {
+        "required": [
+          "id",
+          "ok",
+          "reasons",
+          "sources",
+          "canton"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ok": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Msg"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceRef"
+            }
+          },
+          "canton": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CantonSource"
+            }
+          }
+        }
       },
       "SourceRef": {
         "required": [

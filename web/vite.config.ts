@@ -22,8 +22,11 @@ export default defineConfig({
         icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml' }],
       },
       workbox: {
-        // Precache fonts, canton coats of arms, 3D models/posters and UI sounds too, so the app works fully offline.
-        globPatterns: ['**/*.{js,css,html,svg,woff2,glb,png,wav}'],
+        // Precache fonts, canton coats of arms, the booklet file converters, the WebAssembly rules engine
+        // (public/engine), the 3D models/posters and the UI sounds, so the app works fully offline.
+        globPatterns: ['**/*.{js,mjs,css,html,svg,woff2,wasm,glb,png,wav}'],
+        // The PDF renderer (pdf.js worker) and HEIC decoder are large but must work offline too.
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         // Never cache API responses: they may contain patient data.
         navigateFallbackDenylist: [/^\/api\//],
       },

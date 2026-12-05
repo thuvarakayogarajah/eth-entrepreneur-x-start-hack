@@ -11,7 +11,8 @@ at startup if it is not a local address).
 |---|---|---|
 | 1. Prepare | `Imaging/ImagePrep.cs` (SkiaSharp) | EXIF rotation, scale to ~2000 px wide, contrast ×1.15, split the double page at the fold (darkest column between 35 and 65 % of the width) |
 | 2. Read pages | `Reading/OllamaVisionReader.cs`, `Reading/Prompts.cs` | One call per page, JSON schema output (`PageTranscript`): page header, birthdate (only date of birth, never name/address), one row per filled table line with bbox, `date_raw`, `product_raw`, `label` {brand, subtitle, lot, exp}, `notes_raw`, `legibility`. Verbatim, `?` for unreadable characters, label EXP never in `date_raw` |
-| 3. Read rows again | `BookletPipeline.cs` | Each row cut out by its bbox, enlarged, read a second time (optionally with `Ollama:SecondPassModel`). Pages and rows run in parallel (`Booklet:MaxParallel`) |
+| 3. Read rows again | `BookletPipeline.cs` | Each uncertain row cut out by its bbox, enlarged, read a second time (optionally with `Ollama:SecondPassModel`). Rows from a printed label with a day-precise date and no problem flag are read once (`Booklet:SecondPassOnlyUncertain`, `RowInterpreter.TrustedAfterOneReading`): the analyzer accepts those after one reading anyway. Pages and rows run in parallel (`Booklet:MaxParallel`). A second reading that fails or is not done in time is dropped: the first counts, flagged `SINGLE_PASS` |
+| 3a. Partial result | same | Each page on its own (R9.5): a page the model cannot read is `Unreadable`, the others go on. After `Booklet:DeadlineSeconds` (45) reading stops (R7.5): pages not done are `TimedOut`. Both are listed in `pages[].status` with the warnings `PAGE_UNREADABLE` / `READ_TIMEOUT`; `missingVaccines` is then empty (a page not read may hold any vaccine). The review blocks until the pharmacist reads the page again or continues without it. Only an unreachable Ollama fails the whole booklet (503). The duration and page/entry counts are logged, never content (R7.6) |
 | 4. Normalise | `Normalize/DateParser.cs`, `ProductCatalog.cs`, `NoteParser.cs` | Date → value + precision (day/month/year) + candidates; product → antigens via `data/booklet/products.csv`; "1re dose", "1/2", "Booster", "recopié", "lt. Pat" |
 | 5. Consensus | `Analysis/BookletAnalyzer.cs` | Both readings agree → `High`. They differ → `NeedsReview`, flag `READINGS_DIFFER`, both readings offered. Printed labels win over handwriting |
 | 6. Plausibility | same | Future date, before birth, date = label EXP, same antigen within 14 days, product vs. page header (hint only), same lot on different dates (info) |
@@ -24,17 +25,24 @@ Date rules: Swiss order day.month.year. Two-digit years take the century that pu
 Product rules: exact match on word groups after folding case/accents/punctuation ("DiTe Per" = "DiTePer"), several
 matches combine ("DiTePer + Polio"). Fuzzy only if nothing matched exactly, only words of 5+ letters, similarity ≥ 0.8 and
 clearly better than any other antigen set → `PRODUCT_FUZZY`, must be confirmed. Unknown words next to a match
-(`DTPa-lPV`) → `PRODUCT_PARTIAL`. No match → no antigens, "information missing". The page header never assigns antigens.
+(`DTPa-lPV`) → `PRODUCT_PARTIAL`. No match → no antigens, "information missing". The page header never assigns antigens. For an
+unrecognised name the entry carries up to three `suggestions` (a cut-off word that starts a known spelling, "Dukor.." →
+Dukoral, or similarity ≥ 0.6, one per antigen set). They are only offered in the review as one-click choices; the entry
+stays unmapped and blocking until the pharmacist picks one, changes it or leaves it out.
 
 ## API (stateless)
 
 | Endpoint | |
 |---|---|
 | `GET /api/booklet/status` | Ollama running? model installed? The UI offers manual entry when not |
-| `POST /api/booklet/read` | multipart `photos` (up to 8, in page order) → `BookletResult` with row crops as `data:` URLs. 503 `reader_unavailable` → manual entry |
-| `POST /api/booklet/confirm` | entries as confirmed/corrected in the review screen → `VaccinationHistory` (one dose per antigen) + problems (missing date, unknown antigen, future date…) |
+| `POST /api/booklet/read` | multipart `photos` (up to 10 of 15 MB each, JPG/PNG/WebP, in page order; PDF and HEIC are turned into JPEG pages in the browser, sent directly they get 415 `unsupported_format`) → `BookletResult` with row crops as `data:` URLs. 503 `reader_unavailable` → manual entry |
+| `POST /api/booklet/confirm` | entries as confirmed/corrected in the review screen → `VaccinationHistory` (one dose per antigen), `counter` (the same doses per core vaccine, which the UI puts into the counter history; other vaccines such as cholera are not in it) + problems (missing date, unknown antigen, future date…) |
+| `GET /api/booklet/products` | one choice per antigen set of the product table, for "Change vaccine" in the review |
 
 The frontend holds the state between the two calls; the backend stores nothing.
+
+At startup the API loads the model(s) into Ollama with an empty prompt (`Ollama:WarmUp`, `src/VaccNav.Api/BookletWarmUp.cs`),
+with the same `NumCtx` as the reader, so the first booklet does not wait for the model to load.
 
 ## For the engine team
 
@@ -53,6 +61,7 @@ without the engine (tests).
   ollama pull qwen3-vl:4b
   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b
   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:8b --second-model <other-model>
+  dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b --second-pass-all   # every row twice, to compare
   ```
   Prints accuracy per field, precision of auto-accepted entries (target 100 %), review share and time. B4 and B5 are
   held out: tune prompts on B1–B3 only and report B4–B5 separately.

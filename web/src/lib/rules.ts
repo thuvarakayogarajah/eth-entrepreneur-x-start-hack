@@ -1,6 +1,7 @@
-// Types and constants for talking to the rules engine (C#, POST /api/assess). All decisions are made there;
-// the UI only displays the result codes, translated by react-i18next.
+// Types and constants for talking to the rules engine (C#, run in this browser as WebAssembly, see engine.ts).
+// All decisions are made there; the UI only displays the result codes, translated by react-i18next.
 import cantonTable from '@data/cantons.json'
+import { runEngine } from './engine'
 
 export const VACCINES = [
   'influenza',
@@ -17,10 +18,20 @@ export type Vaccine = (typeof VACCINES)[number]
 /** "Today" of the data pack; the engine confirms it in every response. Used to limit date inputs. */
 export const REFERENCE_DATE = '2026-12-05'
 
-/** Questions the engine may ask. The first three are shown on the patient card; dtpPrimary only when it matters. */
-export const RISK_FLAGS = ['pregnant', 'immunodeficient', 'chronic', 'dtpPrimary'] as const
+/**
+ * Questions the engine may ask. The first three are shown on the patient card; dtpPrimary and autoimmune (only in
+ * cantons that exclude it: ZH, AR, SG) appear once the engine asks them.
+ */
+export const RISK_FLAGS = ['pregnant', 'immunodeficient', 'chronic', 'dtpPrimary', 'autoimmune'] as const
 export type RiskFlag = (typeof RISK_FLAGS)[number]
 export const PERSON_CHECKS = ['pregnant', 'immunodeficient', 'chronic'] as const satisfies readonly RiskFlag[]
+
+/** Special situations the pharmacist can tick (R6.1); the engine answers pharmacy or doctor for each. */
+export const SITUATIONS = ['tetanusInjury', 'postExposure', 'live', 'mpox'] as const
+export type Situation = (typeof SITUATIONS)[number]
+
+/** `ok`: true = the pharmacy may act, false = a doctor is needed, null = an open question decides. */
+export type SituationResult = { id: Situation; ok: boolean | null; reasons: Msg[]; sources: SourceRef[]; canton: CantonSource[] }
 
 export type Status = 'DUE' | 'NOT_DUE' | 'DOCTOR' | 'UNKNOWN'
 export type BookletLabel = 'uptodate' | 'booster' | 'seasonal' | 'catchup' | 'missing' | 'norule' | 'notapp' | 'DOCTOR'
@@ -74,7 +85,14 @@ export type Assessment = {
 }
 
 /** One documented dose, as entered at the counter or confirmed from the booklet. */
-export type HistoryEntry = { id: number; v: Vaccine; d: string; n: number | null }
+export type HistoryEntry = {
+  id: number
+  v: Vaccine
+  d: string
+  n: number | null
+  /** Booklet entry it was taken from (e.g. "p4r5"); absent for doses typed at the counter. */
+  src?: string
+}
 
 export type AssessRequest = {
   age: number
@@ -86,17 +104,24 @@ export type AssessRequest = {
   noRecord: boolean
   entries: { vaccine: Vaccine; date: string; dose: number | null }[]
   none: Vaccine[]
+  /** From the confirmed booklet; gives the exact age at each dose. Must match `age`. */
+  birthdate: string | null
+  /** Null until asked; the engine asks only where the canton excludes it. */
+  autoimmune: boolean | null
+  situations: Situation[]
 }
 
-export type AssessResponse = { referenceDate: string; results: Assessment[]; questions: RiskFlag[]; stops: Msg[] }
+export type AssessResponse = {
+  referenceDate: string
+  results: Assessment[]
+  questions: RiskFlag[]
+  stops: Msg[]
+  situations: SituationResult[]
+}
 
+/** Assess one person in the browser (no network request). Rejects with the engine's message if the input is invalid. */
 export async function assess(request: AssessRequest, signal?: AbortSignal): Promise<AssessResponse> {
-  const res = await fetch('/api/assess', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(request),
-    signal,
-  })
-  if (!res.ok) throw new Error(`assess failed: ${res.status}`)
-  return res.json()
+  const json = await runEngine(JSON.stringify(request))
+  signal?.throwIfAborted()
+  return JSON.parse(json) as AssessResponse
 }

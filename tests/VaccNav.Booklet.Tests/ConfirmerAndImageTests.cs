@@ -19,6 +19,21 @@ public class ConfirmerTests
         Assert.Empty(r.Problems);
         Assert.Equal(4, r.History.Doses.Count);
         Assert.All(r.History.Doses, d => Assert.Equal("p2r6", d.SourceEntryId));
+        // For the counter: one dTpa-IPV dose is one dose of the diphtheria-tetanus-pertussis booster.
+        var c = Assert.Single(r.Counter);
+        Assert.Equal(("dtp_booster", new DateOnly(2006, 9, 14), "p2r6"), (c.Vaccine, c.Date, c.EntryId));
+    }
+
+    [Fact]
+    public void Non_core_vaccines_stay_in_the_history_but_not_on_the_counter()
+    {
+        var r = BookletConfirmer.Confirm(new ConfirmRequest(null,
+        [
+            Entry("cholera", new DateOnly(2013, 6, 1), "cholera") with { Precision = DatePrecision.Month },
+            Entry("flu", new DateOnly(2025, 10, 20), "influenza"),
+        ]), Today);
+        Assert.Equal(2, r.History.Doses.Count);
+        Assert.Equal(["flu"], r.Counter.Select(d => d.EntryId));
     }
 
     [Fact]
@@ -95,6 +110,15 @@ public class ImageTests
         Assert.Throws<InvalidOperationException>(() => OllamaVisionReader.EnsureLocal("https://api.example.com"));
         Assert.Throws<InvalidOperationException>(() => OllamaVisionReader.EnsureLocal("http://192.168.1.20:11434"));
     }
+
+    [Theory]
+    [InlineData("%PDF-1.7\n", "pdf")]
+    [InlineData("\0\0\0\u0018ftypheic\0\0\0\0", "heic")]
+    [InlineData("\0\0\0\u0018ftypmif1\0\0\0\0", "heic")]
+    [InlineData("\0\0\0\u0018ftypisom\0\0\0\0", null)]
+    [InlineData("\xFF\xD8\xFF\xE0", null)]
+    public void Pdf_and_heic_are_recognised_for_a_clear_message(string head, string? expected) =>
+        Assert.Equal(expected, ImagePrep.UnsupportedFormat(head.Select(c => (byte)c).ToArray()));
 
     [Fact]
     public void Schemas_require_every_field() =>

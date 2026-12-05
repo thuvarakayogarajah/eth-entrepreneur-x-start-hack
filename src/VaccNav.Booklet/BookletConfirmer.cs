@@ -20,8 +20,14 @@ public sealed record ConfirmRequest(DateOnly? Birthdate, IReadOnlyList<Confirmed
 
 public sealed record ConfirmProblem(string EntryId, string Code);
 
-/// <summary>Clean history for the rules engine plus the entries that could not be used (and why).</summary>
-public sealed record ConfirmResult(VaccinationHistory History, IReadOnlyList<ConfirmProblem> Problems);
+/// <summary>One confirmed entry as a dose of one of the 8 core vaccines, in the shape of the counter's history.</summary>
+public sealed record CounterDose(string Vaccine, DateOnly Date, DatePrecision Precision, int? DoseNumber, string EntryId);
+
+/// <summary>
+/// Clean history for the rules engine, the same doses per core vaccine (for the counter assessment), and the entries
+/// that could not be used (and why). Entries for other vaccines (e.g. cholera) are in the history but not in Counter.
+/// </summary>
+public sealed record ConfirmResult(VaccinationHistory History, IReadOnlyList<CounterDose> Counter, IReadOnlyList<ConfirmProblem> Problems);
 
 /// <summary>Turns the reviewed booklet into a <see cref="VaccinationHistory"/>. Stateless; fixed checks only.</summary>
 public static class BookletConfirmer
@@ -35,6 +41,7 @@ public static class BookletConfirmer
     public static ConfirmResult Confirm(ConfirmRequest request, DateOnly today)
     {
         var doses = new List<HistoryDose>();
+        var counter = new List<CounterDose>();
         var problems = new List<ConfirmProblem>();
         foreach (var e in request.Entries.Where(e => e.Include))
         {
@@ -48,9 +55,12 @@ public static class BookletConfirmer
 
             doses.AddRange(e.Antigens.Distinct().Select(a => new HistoryDose(
                 a, e.Date!.Value, e.Precision ?? DatePrecision.Day, e.Product, e.DoseNumber, e.Booster, e.Provenance, e.Id)));
+            counter.AddRange(CoreVaccines.For(e.Antigens).Select(v =>
+                new CounterDose(v, e.Date!.Value, e.Precision ?? DatePrecision.Day, e.DoseNumber, e.Id)));
         }
 
         var ordered = doses.OrderBy(d => d.Antigen, StringComparer.Ordinal).ThenBy(d => d.Date).ToList();
-        return new ConfirmResult(new VaccinationHistory(request.Birthdate, ordered), problems);
+        return new ConfirmResult(new VaccinationHistory(request.Birthdate, ordered),
+            counter.OrderBy(d => d.Vaccine, StringComparer.Ordinal).ThenBy(d => d.Date).ToList(), problems);
     }
 }

@@ -10,7 +10,13 @@ namespace VaccNav.Booklet.Analysis;
 public sealed record RowRead(RowTranscript First, RowTranscript? Second, string? Crop);
 
 /// <summary>A page as read.</summary>
-public sealed record PageRead(int Page, int Photo, string Side, PageTranscript Transcript, IReadOnlyList<RowRead> Rows);
+public sealed record PageRead(int Page, int Photo, string Side, PageTranscript Transcript, IReadOnlyList<RowRead> Rows,
+    PageStatus Status = PageStatus.Read)
+{
+    /// <summary>A page that could not be read: no transcript, no rows.</summary>
+    public static PageRead NotRead(int page, int photo, string side, PageStatus status) =>
+        new(page, photo, side, new PageTranscript(null, null, []), [], status);
+}
 
 /// <summary>
 /// Everything after the model: normalise, compare the two readings, check plausibility, run the impact analysis.
@@ -48,20 +54,26 @@ public sealed partial class BookletAnalyzer(ProductCatalog catalog, IHistoryEval
         {
             var uncertain = d.Flags.Any(f => !Flags.InfoOnly.Contains(f));
             var impact = uncertain ? ImpactOf(d, drafts, birth.Value, today) : Impact.None;
-            entries.Add(d.ToEntry(uncertain ? EntryConfidence.NeedsReview : EntryConfidence.High, impact));
+            entries.Add(d.ToEntry(uncertain ? EntryConfidence.NeedsReview : EntryConfidence.High, impact, Suggestions(d)));
         }
 
         var queue = entries.Where(e => e.Impact == Impact.ImpactsResult).Select(e => e.Id).ToList();
         if (birth.Confidence != "high") warnings.Add("BIRTHDATE_UNCERTAIN");
 
+        if (pages.Any(p => p.Status == PageStatus.Unreadable)) warnings.Add("PAGE_UNREADABLE");
+        if (pages.Any(p => p.Status == PageStatus.TimedOut)) warnings.Add("READ_TIMEOUT");
+
         var covered = entries
             .SelectMany(e => e.Antigens.Concat(e.Alternatives.SelectMany(a => a.Antigens)))
             .ToHashSet(StringComparer.Ordinal);
-        var missing = CoreVaccines.All.Where(v => !CoreVaccines.AntigensByVaccine[v].Overlaps(covered)).ToList();
+        // With a page not read, "no entry for X" cannot be said: X may be on that page.
+        var missing = pages.All(p => p.Status == PageStatus.Read)
+            ? CoreVaccines.All.Where(v => !CoreVaccines.AntigensByVaccine[v].Overlaps(covered)).ToList()
+            : [];
 
         return new BookletResult(
             birth,
-            pages.Select(p => new BookletPage(p.Page, p.Photo, p.Side, p.Transcript.PageHeader, p.Rows.Count)).ToList(),
+            pages.Select(p => new BookletPage(p.Page, p.Photo, p.Side, p.Transcript.PageHeader, p.Rows.Count, p.Status)).ToList(),
             entries, queue, missing, model, secondPassEnabled, warnings, elapsedMs);
     }
 
@@ -104,7 +116,7 @@ public sealed partial class BookletAnalyzer(ProductCatalog catalog, IHistoryEval
                 yield return Other.Product.Antigens;
         }
 
-        public BookletEntry ToEntry(EntryConfidence confidence, Impact impact)
+        public BookletEntry ToEntry(EntryConfidence confidence, Impact impact, IReadOnlyList<ProductSuggestion> suggestions)
         {
             var alternatives = new List<EntryAlternative>();
             if (Other is not null && !SameReading(Primary, Other))
@@ -126,8 +138,18 @@ public sealed partial class BookletAnalyzer(ProductCatalog catalog, IHistoryEval
                 Flags.Order(StringComparer.Ordinal).ToList(),
                 impact,
                 alternatives,
+                suggestions,
                 Crop);
         }
+    }
+
+    /// <summary>Suggestions only when neither reading recognised the product; from the handwriting, else the label.</summary>
+    private IReadOnlyList<ProductSuggestion> Suggestions(Draft d)
+    {
+        if (d.Primary.Product.Kind != MatchKind.None || (d.Other is { } o && o.Product.Kind != MatchKind.None)) return [];
+        var label = d.Transcript.Label is { } l ? $"{l.Brand} {l.Subtitle}" : null;
+        var fromHand = catalog.Suggest(d.Transcript.ProductRaw);
+        return fromHand.Count > 0 ? fromHand : catalog.Suggest(label);
     }
 
     private static EntryDate ToDate(RowReading r) => new(r.Date.Value, r.Date.Precision, r.Date.Candidates, r.Date.Raw);

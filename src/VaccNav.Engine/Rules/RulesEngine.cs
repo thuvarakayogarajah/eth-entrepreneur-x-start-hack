@@ -74,13 +74,17 @@ public sealed class RulesEngine(RuleData data)
                     return Stop("r.dtpPrimary", Status.Doctor, data.Cite("dtp.senior"), data.Cite("national.primaryCatchUp"));
                 }
                 // The interval depends on the age when the last dose was given, not on today's age.
-                // Without a birth date, that age is one of two values.
+                // With the birth date that age is exact; without it, it is one of two values.
                 var elapsed = FullYearsBetween(l, today);
-                int[] ageAtDose = [age - elapsed - 1, age - elapsed];
+                int[] ageAtDose = p.Birthdate is { } born
+                    ? [AgeOn(born, l), AgeOn(born, l)]
+                    : [age - elapsed - 1, age - elapsed];
                 var bands = ageAtDose.Select(DtpBand).ToArray();
                 Cites("dtp.interval");
                 calc.Add(M("k.age", ("a", age)));
-                calc.Add(M("k.ageAtDose", ("l", Iso(l)), ("e", elapsed), ("g1", ageAtDose[0]), ("g2", ageAtDose[1])));
+                calc.Add(p.Birthdate is { } b
+                    ? M("k.ageAtDoseBirth", ("l", Iso(l)), ("b", Iso(b)), ("g", ageAtDose[0]))
+                    : M("k.ageAtDose", ("l", Iso(l)), ("e", elapsed), ("g1", ageAtDose[0]), ("g2", ageAtDose[1])));
                 if (bands[0] != bands[1])
                 {
                     reasons.Add(M("r.tdAmbiguous", ("g1", ageAtDose[0]), ("g2", ageAtDose[1]), ("b1", $"k.band{bands[0]}"), ("b2", $"k.band{bands[1]}")));
@@ -241,11 +245,7 @@ public sealed class RulesEngine(RuleData data)
         var canton = data.Canton(p.Canton);
         if (canton is null) return new PharmacyDecision(null, [new Msg("c.unk")], []);
         var rule = canton.Vaccines[v];
-        CantonSource[] sources =
-        [
-            new(rule.Source.Title, rule.Source.Url, rule.Source.Date, rule.Note, canton.GeneralConditions,
-                rule.PharmaSuisse, rule.SourcesDiffer),
-        ];
+        var sources = CantonSources(canton, v);
         var msgs = new List<Msg>();
         bool ok;
         if (rule.Permission == "not_in_cantonal_list")
@@ -257,6 +257,12 @@ public sealed class RulesEngine(RuleData data)
         {
             ok = h.Doses >= 1;
             msgs.Add(new Msg(ok ? "c.followUpOk" : "c.followUpFirst"));
+        }
+        else if (p.Autoimmune && canton.Excludes.Contains(RuleData.Exclusion.Autoimmune))
+        {
+            // R6.3: the canton's general conditions exclude autoimmune disease (ZH, AR, SG).
+            ok = false;
+            msgs.Add(new Msg("c.autoimmune"));
         }
         else if (rule.MinAge is { } min && p.Age < min)
         {
@@ -270,6 +276,80 @@ public sealed class RulesEngine(RuleData data)
         }
         if (rule.SourcesDiffer) msgs.Add(new Msg("c.differs"));
         return new PharmacyDecision(ok, msgs, sources);
+    }
+
+    /// <summary>What the canton's general conditions exclude (R6.3), e.g. "autoimmune" in ZH, AR, SG.</summary>
+    public IReadOnlySet<string> CantonExclusions(string canton) =>
+        data.Canton(canton)?.Excludes ?? new HashSet<string>();
+
+    // ---------------------------------------------------------------- special situations (R6.1)
+
+    /// <summary>
+    /// Pharmacy or doctor for a special situation (KLV commentary D03 p. 4). Live vaccines, post-exposure vaccination
+    /// and mpox always need a doctor. Tetanus prophylaxis after an injury may be given by the pharmacy if the primary
+    /// series is complete (at least 3 documented doses, or confirmed), the person passes the hard stops and the canton
+    /// allows the dT booster.
+    /// </summary>
+    public SituationResult EvaluateSituation(string s, Person p, IReadOnlyList<HistoryEntry> entries, bool noRecord, DateOnly today)
+    {
+        var reasons = new List<Msg>();
+        var sources = new List<SourceRef>();
+        IReadOnlyList<CantonSource> canton = [];
+        SituationResult Res(bool? ok) => new(s, ok, reasons, sources, canton);
+        SituationResult Doctor(string key, params SourceRef[] refs)
+        {
+            reasons.Add(new Msg(key));
+            sources.AddRange(refs);
+            return Res(false);
+        }
+
+        switch (s)
+        {
+            case Situation.Live:
+                reasons.Add(new Msg("s.live"));
+                sources.Add(data.Cite("national.live"));
+                // ZH and AR also exclude live vaccines in their cantonal conditions: shown as a second source.
+                if (data.Canton(p.Canton) is { } c && c.Excludes.Contains(RuleData.Exclusion.Live))
+                {
+                    reasons.Add(new Msg("c.live"));
+                    canton = CantonSources(c, CoreVaccines.DtpBooster);
+                }
+                return Res(false);
+            case Situation.PostExposure:
+                return Doctor("s.postExposure", data.Cite("national.postExposure"));
+            case Situation.Mpox:
+                return Doctor("s.mpox", data.Cite("national.mpox"));
+            case Situation.TetanusInjury:
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(s), s, "Not a situation");
+        }
+
+        // Tetanus after an injury: the same hard stops as every vaccination, then the primary series.
+        if (p.Age < 16) return Doctor("r.young", data.Cite("national.minAge"));
+        if (noRecord) return Doctor("r.hist", data.Cite("national.noRecord"));
+        if (p.Pregnant) return Doctor("r.preg", data.Cite("national.pregnancy"));
+        if (p.Immunodeficient) return Doctor("r.imm", data.Cite("national.immuno"));
+
+        var rows = entries.Where(e => e.Vaccine == CoreVaccines.DtpBooster && e.Date is not null && e.Date <= today).ToList();
+        var doses = rows.Count > 0 ? Math.Max(rows.Count, rows.Max(r => r.Dose ?? 1)) : 0;
+        if (doses < 3 && !p.DtpPrimaryComplete)
+            return Doctor("s.tetanusNoPrimary", data.Cite("national.tetanusInjury"), data.Cite("national.primaryCatchUp"));
+
+        reasons.Add(M("s.tetanusInjury", ("n", doses)));
+        sources.Add(data.Cite("national.tetanusInjury"));
+        // The cantonal permission for the dT booster applies (e.g. the autoimmune exclusion in ZH, AR, SG).
+        var last = rows.Count > 0 ? rows.Max(r => r.Date) : null;
+        var pharmacy = Pharmacy(CoreVaccines.DtpBooster, p, new DoseHistory(false, last, doses));
+        reasons.AddRange(pharmacy.Msgs);
+        canton = pharmacy.Sources;
+        return Res(pharmacy.Ok);
+    }
+
+    private static CantonSource[] CantonSources(RuleData.CantonRow canton, string v)
+    {
+        var rule = canton.Vaccines[v];
+        return [new(rule.Source.Title, rule.Source.Url, rule.Source.Date, rule.Note, canton.GeneralConditions, rule.PharmaSuisse, rule.SourcesDiffer)];
     }
 
     /// <summary>
@@ -286,7 +366,10 @@ public sealed class RulesEngine(RuleData data)
         var label =
             k is "r.norule" or "r.covidRisk" or "r.pRisk" or "r.zRisk" or "r.rsvRisk" ? Label.NoRule
             : k == "r.nogrp" ? Label.NotApplicable
-            : k is "r.fcatch" or "r.fstart" or "r.fdose2" or "r.fdose3" or "r.z0" or "r.z1" or "r.p0" or "r.rsv0" ? Label.CatchUp
+            // A series still to complete: catch-up when the missing dose is due; when it is still in the future the
+            // person is up to date for now (R3: "the next dose of an ongoing series is in the future").
+            : k is "r.fcatch" or "r.fstart" or "r.fdose2" or "r.fdose3" or "r.z0" or "r.z1" or "r.p0" or "r.rsv0"
+                ? r.Status == Status.Due ? Label.CatchUp : Label.UpToDate
             : r.Status == Status.Due ? Label.Booster
             : r.Status == Status.NotDue ? Label.UpToDate
             : r.Status == Status.Doctor ? Label.Doctor
@@ -330,6 +413,15 @@ public sealed class RulesEngine(RuleData data)
                 }
             }
 
+            // "I don't know" always says where to check (R4.5): GP practice or previous vaccination site for the
+            // history, Infovac for expert information. A pending question (r.ask) is answered by the person instead.
+            IReadOnlyList<SourceRef> sources = result.Sources;
+            if (label is Label.Missing or Label.NoRule && reasons[0].Key != "r.ask")
+            {
+                reasons = [.. reasons, new Msg("r.whereToCheck")];
+                sources = [.. sources, data.Pointer("L01", 0)];
+            }
+
             // Something to do today only if it is due now (a second shingles dose in two months is not).
             var actionable = label is Label.Booster or Label.Seasonal or Label.CatchUp && result.Status == Status.Due;
             // Missing information wins: without the history a "doctor" result would be a guess.
@@ -338,7 +430,7 @@ public sealed class RulesEngine(RuleData data)
                 : label == Label.Doctor || result.Status == Status.Doctor || (actionable && pharmacy.Ok == false) ? Group.Doctor
                 : actionable ? Group.Today
                 : Group.Done;
-            return new Assessment(v, CoverageFor(v, p), label, group, reasons, result.Calc, result.Sources, result.Next,
+            return new Assessment(v, CoverageFor(v, p), label, group, reasons, result.Calc, sources, result.Next,
                 result.Latest, pharmacy, actionable, doses, last);
         }).ToList();
 
@@ -358,17 +450,31 @@ public sealed class RulesEngine(RuleData data)
     /// open answers is evaluated; a vaccine whose result is the same either way gets that result, otherwise it shows
     /// the open questions that would change it. Nothing is assumed.
     /// </summary>
-    public AssessResult Assess(Person p, IReadOnlyList<string> open, IReadOnlyList<HistoryEntry> entries, IReadOnlyCollection<string> none, bool noRecord, DateOnly today)
+    public AssessResult Assess(Person p, IReadOnlyList<string> open, IReadOnlyList<HistoryEntry> entries, IReadOnlyCollection<string> none, bool noRecord, DateOnly today,
+        IReadOnlyList<string>? situations = null)
     {
+        situations ??= [];
         // Combination 0 answers every open question with "no".
-        var runs = Enumerable.Range(0, 1 << open.Count).Select(n =>
+        var persons = Enumerable.Range(0, 1 << open.Count).Select(n =>
         {
             var person = p;
             for (var i = 0; i < open.Count; i++) person = person.With(open[i], ((n >> i) & 1) == 1);
-            return AssessAll(person, entries, none, noRecord, today);
+            return person;
         }).ToList();
+        var runs = persons.Select(person => AssessAll(person, entries, none, noRecord, today)).ToList();
 
         var asked = new HashSet<string>(StringComparer.Ordinal);
+        // Same for each situation: an open question is asked only if its answer changes pharmacy or doctor.
+        var situationResults = situations.Select(s =>
+        {
+            var all = persons.Select(person => EvaluateSituation(s, person, entries, noRecord, today)).ToList();
+            var sigs = all.Select(r => r.Ok).ToList();
+            if (sigs.All(o => o == sigs[0])) return all[0];
+            var matters = open.Where((_, bit) => sigs.Where((o, n) => o != sigs[n ^ (1 << bit)]).Any()).ToList();
+            asked.UnionWith(matters);
+            return all[0] with { Ok = null, Reasons = matters.Select(f => M("r.ask", ("q", $"k.q_{f}"))).ToList() };
+        }).ToList();
+
         var results = Vaccines.Select((_, i) =>
         {
             var sigs = runs.Select(r => Signature(r[i])).ToList();
@@ -388,10 +494,14 @@ public sealed class RulesEngine(RuleData data)
             };
         }).ToList();
 
-        return new AssessResult(results, RiskFlags.All.Where(asked.Contains).ToList(), HardStops(p, noRecord));
+        return new AssessResult(results, RiskFlags.All.Where(asked.Contains).ToList(), HardStops(p, noRecord), situationResults);
     }
 
-    private static string Signature(Assessment a) => $"{a.Label}|{a.Group}|{a.Next}|{a.Pharmacy.Ok}";
+    /// <summary>
+    /// What a question can change. The pharmacy permission counts only when there is something to give today: an
+    /// autoimmune disease (excluded in ZH, AR, SG) is not asked for a vaccine that is up to date anyway.
+    /// </summary>
+    private static string Signature(Assessment a) => $"{a.Label}|{a.Group}|{a.Next}|{(a.Actionable ? a.Pharmacy.Ok : null)}";
 
     // ---------------------------------------------------------------- helpers
 
@@ -399,6 +509,9 @@ public sealed class RulesEngine(RuleData data)
         new(key, ps.ToDictionary(x => x.Name, x => x.Value));
 
     private static string Iso(DateOnly d) => d.ToString("yyyy-MM-dd");
+
+    /// <summary>Age in full years on a given day (a birthday on 29 February counts from 1 March in other years).</summary>
+    public static int AgeOn(DateOnly birth, DateOnly day) => FullYearsBetween(birth, day);
 
     private static int FullYearsBetween(DateOnly from, DateOnly to)
     {

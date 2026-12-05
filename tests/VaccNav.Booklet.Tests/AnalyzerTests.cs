@@ -136,6 +136,8 @@ public class AnalyzerTests
         Assert.Empty(e.Antigens);
         Assert.Contains(Flags.ProductUnknown, e.Flags);
         Assert.Equal(Impact.ImpactsResult, e.Impact);
+        // Offered as a one-click choice in the review, never applied.
+        Assert.Equal("Dukoral", Assert.Single(e.Suggestions).Product);
     }
 
     [Fact]
@@ -151,5 +153,39 @@ public class AnalyzerTests
     {
         var empty = Row(8, null, null);
         Assert.Empty(Analyze(null, true, Personal("02.08.1959"), Page(3, "Grippe", (empty, empty))).Entries);
+    }
+
+    // ------------------------------------------------------------------ selective second pass
+
+    private static readonly LabelTranscript FsmeLabel = new("FSME-Immun 0,5 ml", "Erwachsene", "VR2Q41", "08.2016");
+
+    [Fact]
+    public void Clear_label_row_is_trusted_after_one_reading()
+    {
+        var row = Row(2, "08.05.2015", null, FsmeLabel);
+        Assert.True(RowInterpreter.TrustedAfterOneReading(row, ProductCatalogTests.Catalog, Today));
+
+        // And the analyzer accepts it without a second reading, so skipping the call changes nothing.
+        var e = Assert.Single(Analyze(null, true, Personal("14.03.1992"), Page(4, "FSME", (row, null))).Entries);
+        Assert.Equal(EntryConfidence.High, e.Confidence);
+    }
+
+    [Theory]
+    [InlineData("3.4.15", "FSME Immun", Legibility.Clear)]     // handwriting: always read twice
+    [InlineData("08.05.2015", null, Legibility.Partial)]       // label, but partly illegible
+    [InlineData("?.05.2015", null, Legibility.Clear)]          // label, but date has a question mark
+    [InlineData(null, null, Legibility.Clear)]                 // label, but no date
+    [InlineData("05.2015", null, Legibility.Clear)]            // label, but only month precision
+    public void Uncertain_rows_are_read_twice(string? date, string? product, Legibility legibility)
+    {
+        var row = Row(1, date, product, product is null ? FsmeLabel : null, legibility: legibility);
+        Assert.False(RowInterpreter.TrustedAfterOneReading(row, ProductCatalogTests.Catalog, Today));
+    }
+
+    [Fact]
+    public void Patient_reported_label_row_is_read_twice()
+    {
+        var row = Row(1, "08.05.2015", null, FsmeLabel, notes: "lt. Pat");
+        Assert.False(RowInterpreter.TrustedAfterOneReading(row, ProductCatalogTests.Catalog, Today));
     }
 }

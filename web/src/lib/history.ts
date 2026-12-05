@@ -1,6 +1,7 @@
 // Vaccination history as the counter enters it: per vaccine, the date of the last dose and how many doses.
 // The rules engine needs no other dates, except for TBE with exactly two doses: the third dose is due
 // 6-12 months after the FIRST one, so that date is asked for too.
+import type { CounterDose } from '@/lib/bookletApi'
 import { REFERENCE_DATE, VACCINES, type AssessRequest, type Vaccine } from '@/lib/rules'
 
 export type VaccineHistory = {
@@ -10,6 +11,8 @@ export type VaccineHistory = {
   count: number | null
   /** TBE with two doses only: ISO date of the first dose. */
   first: string
+  /** Taken from the confirmed booklet (replaced or dropped when the booklet is read again). */
+  src?: 'booklet'
 }
 export type History = Partial<Record<Vaccine, VaccineHistory>>
 
@@ -37,3 +40,29 @@ export function toEntries(h: History): AssessRequest['entries'] {
 
 /** Vaccines confirmed as never given (0 doses). */
 export const noneOf = (h: History): Vaccine[] => VACCINES.filter(v => h[v]?.count === 0)
+
+/**
+ * The doses confirmed from the booklet, summed up per vaccine the same way the engine counts them:
+ * last date, number of doses (the larger of doses listed and highest dose number), first date.
+ * Vaccines the booklet does not mention keep what was typed at the counter.
+ */
+export function fromBooklet(h: History, doses: CounterDose[]): History {
+  const next: History = { ...withoutBooklet(h) }
+  for (const v of VACCINES) {
+    const own = doses.filter(d => d.vaccine === v && d.date).map(d => ({ date: d.date, n: Number(d.doseNumber) || 0 }))
+    if (!own.length) continue
+    const dates = own.map(d => d.date).sort()
+    next[v] = {
+      last: dates[dates.length - 1],
+      count: Math.max(own.length, ...own.map(d => d.n)),
+      first: dates[0],
+      src: 'booklet',
+    }
+  }
+  return next
+}
+
+/** Drop what came from a previous booklet reading; keep what was typed. */
+export function withoutBooklet(h: History): History {
+  return Object.fromEntries(Object.entries(h).filter(([, r]) => r?.src !== 'booklet')) as History
+}

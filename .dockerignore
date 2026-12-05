@@ -3,6 +3,7 @@
 **/node_modules/
 web/dist/
 web/dev-dist/
+web/public/engine/
 artifacts/
 tests/
 data/pack/03_Vaccination_booklets/

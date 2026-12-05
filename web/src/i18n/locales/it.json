@@ -27,7 +27,13 @@
     "yes": "Sì",
     "no": "No",
     "notAsked": "Non ancora chiesto",
-    "dtpPrimary": "Ciclo di base difterite/tetano completo (almeno 3 dosi)"
+    "dtpPrimary": "Ciclo di base difterite/tetano completo (almeno 3 dosi)",
+    "birthdate": "Nato/a il {{d}} (dal libretto)",
+    "birthdateMismatch": "La data di nascita {{d}} del libretto non corrisponde all’età e non viene usata. Secondo il libretto:",
+    "useAge": "Usare l’età {{a}}",
+    "autoimmune": "Malattia autoimmune",
+    "situations": "Situazione particolare",
+    "situationsHint": "Selezionare solo se pertinente. Il risultato indica se la farmacia può agire."
   },
   "history": {
     "title": "Storia vaccinale",
@@ -38,9 +44,6 @@
     "dose": "Dose n.",
     "remove": "Rimuovi",
     "empty": "Nessuna dose inserita.",
-    "photo": "Foto del libretto",
-    "photoChange": "Cambia foto",
-    "photoHint": "La foto resta in questo browser. La lettura automatica non è ancora attiva in questa demo: inserisci le dosi che vedi.",
     "photoAlt": "Foto del libretto vaccinale",
     "zoom": "Ingrandisci la foto",
     "close": "Chiudi",
@@ -48,7 +51,6 @@
     "doseShort": "N.",
     "takePhoto": "Scatta una foto",
     "choosePhoto": "Scegli una foto",
-    "retake": "Riscatta",
     "capture": "Scatta",
     "cameraFailed": "Fotocamera non disponibile o non consentita. Scegli una foto.",
     "optional": "facoltativo",
@@ -58,7 +60,8 @@
     "firstDoseHint": "Necessaria per la 3a dose (6–12 mesi dopo la prima).",
     "needDate": "Inserire la data dell’ultima dose.",
     "notVaccinated": "Non vaccinato",
-    "vaccinated": "Vaccinato"
+    "vaccinated": "Vaccinato",
+    "fromBooklet": "dal libretto"
   },
   "results": {
     "title": "Risultato per tutti i vaccini",
@@ -75,9 +78,13 @@
     "cantonUnknown": "Cantone non scelto",
     "questions": "Domande che cambiano il risultato",
     "questionsHint": "Chieda alla persona: il risultato si aggiorna subito.",
-    "engineDown": "Il motore delle regole non risponde. Avvia l’app con Docker o «dotnet run», poi ricarica.",
+    "engineDown": "Il motore delle regole non è riuscito ad avviarsi in questo browser. Ricarica la pagina; se non funziona ancora, usa un browser aggiornato.",
     "nextWindow": "Prossima dose: dal {{d}} al {{d2}}",
-    "notHerePerson": "Serve il medico (questa persona)"
+    "notHerePerson": "Serve il medico (questa persona)",
+    "situations": "Situazione particolare",
+    "situationPharmacy": "Possibile qui",
+    "situationDoctor": "Serve un medico",
+    "situationAsk": "Domanda aperta"
   },
   "group": {
     "today": "Possibile oggi",
@@ -140,7 +147,8 @@
     "dtpPrimary": "Ciclo di base incompleto (meno di 3 dosi): il recupero richiede una valutazione medica.",
     "fdose2": "Ciclo di base: seconda dose dal {{d}} (1 mese dopo la prima).",
     "fdose3": "Ciclo di base: terza dose tra il {{d1}} e il {{d2}} (6–12 mesi dopo la prima).",
-    "seasonAssumption": "Ipotesi: la stagione influenzale conta dal 1° settembre (i documenti dicono solo «ogni anno»)."
+    "seasonAssumption": "Ipotesi: la stagione influenzale conta dal 1° settembre (i documenti dicono solo «ogni anno»).",
+    "whereToCheck": "Non è chiaro: chiedere allo studio medico o al precedente luogo di vaccinazione (timbro nel libretto). Informazioni specialistiche: Infovac."
   },
   "c": {
     "ok": "Il cantone consente la vaccinazione in farmacia dai {{m}} anni (senza ricetta).",
@@ -149,7 +157,9 @@
     "notList": "Non nella lista cantonale: serve il medico.",
     "followUpOk": "Il cantone consente solo dosi successive: consentito perché una prima dose è già stata somministrata.",
     "followUpFirst": "Il cantone consente solo dosi successive: la prima dose deve essere somministrata da un medico.",
-    "differs": "Le fonti divergono: il testo cantonale prevale su pharmaSuisse."
+    "differs": "Le fonti divergono: il testo cantonale prevale su pharmaSuisse.",
+    "autoimmune": "Malattia autoimmune: esclusa dalla vaccinazione in farmacia in questo cantone (condizioni cantonali). Serve un medico.",
+    "live": "Le condizioni cantonali escludono anche i vaccini vivi in farmacia."
   },
   "k": {
     "age": "Età oggi: {{a}} anni",
@@ -175,7 +185,9 @@
     "seasonStart": "Stagione attuale dal {{d}} (ipotesi)",
     "fluThisSeason": "Ultima dose {{l}}: in questa stagione",
     "fluEarlier": "Ultima dose {{l}}: prima di questa stagione",
-    "q_dtpPrimary": "ciclo di base difterite/tetano completo?"
+    "q_dtpPrimary": "ciclo di base difterite/tetano completo?",
+    "ageAtDoseBirth": "Ultima dose {{l}}, nato/a il {{b}}: età a questa dose {{g}} anni",
+    "q_autoimmune": "malattia autoimmune?"
   },
   "vaccine": {
     "influenza": "Influenza",
@@ -269,5 +281,208 @@
     "caption": "Illustrazione, non in scala.",
     "replay": "Riproduci di nuovo",
     "close": "Chiudi"
+  },
+  "booklet": {
+    "chooseFiles": "Scegli file",
+    "formats": "JPG, PNG, HEIC o PDF, più pagine alla volta (fino a {{n}}). Puoi anche trascinare i file qui.",
+    "pages": {
+      "Unreadable": "Non è stato possibile leggere la pagina {{page}} (foto {{photo}}{{side}}).",
+      "TimedOut": "La pagina {{page}} (foto {{photo}}{{side}}) non è stata letta in tempo.",
+      "side": {
+        "left": ", sinistra",
+        "right": ", destra"
+      },
+      "hint": "Il contenuto di questa pagina è sconosciuto: se lì manca una vaccinazione, il risultato sarebbe diverso. Fotografare e rileggere la pagina, oppure inserire le sue voci a mano qui sotto.",
+      "accept_one": "Continuare senza questa pagina",
+      "accept_other": "Continuare senza queste {{count}} pagine",
+      "accepted_one": "Confermato: si continua senza questa pagina. Le sue voci mancano nel risultato.",
+      "accepted_other": "Confermato: si continua senza queste {{count}} pagine. Le loro voci mancano nel risultato.",
+      "open": "Non tutte le pagine sono state lette: rileggerle prima, oppure continuare consapevolmente senza di esse."
+    },
+    "photoN": "pagina {{n}}",
+    "removePage": "Rimuovi pagina",
+    "addPhoto": "Foto",
+    "addFile": "File",
+    "read_one": "Leggi libretto (1 pagina)",
+    "read_other": "Leggi libretto ({{count}} pagine)",
+    "reading_one": "Lettura di 1 pagina …",
+    "reading_other": "Lettura di {{count}} pagine …",
+    "readingHint": "Di solito richiede 10–20 secondi, al massimo 45. Quanto letto fino ad allora viene mostrato.",
+    "converting": "Preparazione delle pagine …",
+    "unavailable": "La lettura automatica non è disponibile su questo dispositivo. Inserisci le dosi a mano.",
+    "summary_one": "1 voce trovata su {{pages}} pagine.",
+    "summary_other": "{{count}} voci trovate su {{pages}} pagine.",
+    "toReview_one": "1 voce da verificare.",
+    "toReview_other": "{{count}} voci da verificare.",
+    "noReview": "Niente da verificare.",
+    "privacy": "Le foto restano su questo dispositivo e vengono eliminate dopo la lettura.",
+    "problem": {
+      "type": "tipo di file non supportato (JPG, PNG, HEIC o PDF).",
+      "size": "file troppo grande (max. 15 MB).",
+      "unreadable": "impossibile aprire il file.",
+      "tooMany": "non aggiunto, al massimo {{n}} pagine."
+    },
+    "error": {
+      "no_photos": "Nessuna pagina inviata.",
+      "too_many_photos": "Troppe pagine: al massimo {{n}}.",
+      "photo_size": "Una pagina è troppo grande (max. 15 MB).",
+      "not_an_image": "Una pagina non è leggibile come immagine. Rifai la foto.",
+      "unsupported_format": "Una pagina ha un formato che il lettore non può aprire. Aggiungila di nuovo qui.",
+      "reader_unavailable": "La lettura automatica non è disponibile. Inserisci le dosi a mano.",
+      "network": "Il servizio locale non risponde. Inserisci le dosi a mano.",
+      "unknown": "Lettura non riuscita. Riprova o inserisci le dosi a mano."
+    },
+    "list": {
+      "title": "Letto dal libretto",
+      "birthdate": "Data di nascita",
+      "birthdateMissing": "non trovata",
+      "noEntry": "Nessuna voce per",
+      "empty": "Nessuna vaccinazione trovata su queste pagine.",
+      "sure": "Sicuro",
+      "check": "Da verificare",
+      "read": "Letto",
+      "nothing": "niente di leggibile",
+      "countsFor": "Vale per",
+      "unmapped": "non attribuito",
+      "ambiguous": "Data non chiaramente leggibile: sono mostrate tutte le letture possibili",
+      "or": "o",
+      "noDate": "data illeggibile",
+      "dose": "dose {{n}}",
+      "doseOf": "dose {{n}} di {{total}}",
+      "booster": "richiamo",
+      "where": "pagina {{page}}, riga {{row}}",
+      "match": {
+        "Partial": "riconosciuto in parte",
+        "Fuzzy": "nome simile, da verificare"
+      },
+      "source": {
+        "Label": "etichetta stampata",
+        "Handwriting": "scrittura a mano"
+      },
+      "provenance": {
+        "Copied": "ricopiato",
+        "PatientReported": "secondo la persona"
+      }
+    },
+    "review": {
+      "confirm": "Corretto",
+      "change": "Modifica",
+      "leaveOut": "Escludi",
+      "undo": "Annulla",
+      "confirmed": "Confermato",
+      "changed": "Corretto",
+      "left": "Escluso",
+      "suggest": "Si intende forse:",
+      "suggestHint": "Solo un suggerimento in base al nome scritto. Verificare nel libretto o chiedere alla persona.",
+      "date": "Data",
+      "vaccine": "Vaccino",
+      "chooseVaccine": "Scegliere il vaccino",
+      "partialDate": "Nel libretto c'è solo {{d}}.",
+      "productsFailed": "Elenco dei vaccini non disponibile. Il programma è ancora avviato?",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "cropAlt": "Ritaglio dal libretto, pagina {{page}}, riga {{row}}",
+      "cannotConfirm": "Manca la data o il vaccino: modificare o escludere.",
+      "confirmNoImpact_one": "Confermare {{count}} voce senza effetto sul risultato",
+      "confirmNoImpact_other": "Confermare {{count}} voci senza effetto sul risultato",
+      "open_one": "Ancora {{count}} voce da verificare, che influisce sul risultato. Solo dopo il libretto conta.",
+      "open_other": "Ancora {{count}} voci da verificare, che influiscono sul risultato. Solo dopo il libretto conta.",
+      "apply": "Riprendere per la valutazione",
+      "applying": "Ripresa in corso …",
+      "applied_one": "{{count}} dose del libretto conta per il risultato. Le correzioni successive sono ricalcolate subito.",
+      "applied_other": "{{count}} dosi del libretto contano per il risultato. Le correzioni successive sono ricalcolate subito.",
+      "notUsed_one": "{{count}} voce non ha potuto essere utilizzata (vedi sopra).",
+      "notUsed_other": "{{count}} voci non hanno potuto essere utilizzate (vedi sopra).",
+      "error": "Ripresa non riuscita. Il programma è ancora avviato?",
+      "impact": {
+        "ImpactsResult": "influisce sul risultato",
+        "NoImpact": "non cambia il risultato"
+      },
+      "problem": {
+        "DATE_MISSING": "Non utilizzata: data mancante.",
+        "ANTIGENS_MISSING": "Non utilizzata: vaccino sconosciuto.",
+        "ANTIGEN_UNKNOWN": "Non utilizzata: vaccino sconosciuto.",
+        "DATE_IN_FUTURE": "Non utilizzata: data nel futuro.",
+        "DATE_BEFORE_BIRTH": "Non utilizzata: data prima della nascita.",
+        "other": "Non utilizzata."
+      },
+      "birthUnknown": "Sconosciuta",
+      "birthHint": "Con la data di nascita l’età a ogni dose è esatta (p. es. intervallo antitetanico). Verificare nel libretto.",
+      "otherReading": "Altra lettura",
+      "takeThis": "Usare questa",
+      "whereToCheck": "Non è chiaro? Verificare nel libretto e chiedere alla persona. Altrimenti chiedere allo studio medico o al precedente luogo di vaccinazione (timbro nel libretto)."
+    },
+    "flag": {
+      "READINGS_DIFFER": "Due letture danno risultati diversi: confrontare con il libretto.",
+      "SINGLE_PASS": "Scrittura a mano letta una sola volta: confrontare con il libretto.",
+      "ILLEGIBLE": "Illeggibile.",
+      "PARTLY_ILLEGIBLE": "Parzialmente illeggibile.",
+      "DATE_MISSING": "Nessuna data trovata.",
+      "DATE_AMBIGUOUS": "La data si può leggere in più modi; nessuno viene scelto.",
+      "DATE_PARTIAL": "Leggibili solo mese o anno, non il giorno esatto.",
+      "DATE_IN_FUTURE": "La data è successiva a oggi: probabilmente letta male.",
+      "DATE_BEFORE_BIRTH": "La data è precedente alla nascita: probabilmente letta male.",
+      "DATE_EQUALS_LABEL_EXP": "La data è uguale alla scadenza dell’etichetta (EXP {{exp}}): probabilmente confusa.",
+      "DATE_AFTER_LABEL_EXP": "Vaccinazione dopo la scadenza dell’etichetta (EXP {{exp}}).",
+      "PRODUCT_UNKNOWN": "Il nome non è nella tabella dei prodotti e non viene indovinato.",
+      "PRODUCT_FUZZY": "Il nome è solo simile a «{{product}}» (errore di scrittura o di lettura?).",
+      "PRODUCT_PARTIAL": "Accanto al vaccino riconosciuto c’è una parola sconosciuta che potrebbe essere un altro vaccino.",
+      "LABEL_SUBTITLE_MISMATCH": "Nome commerciale e sottotitolo dell’etichetta non corrispondono.",
+      "LABEL_HANDWRITING_MISMATCH": "Etichetta e scrittura a mano indicano vaccini diversi.",
+      "PAGE_HEADER_MISMATCH": "La pagina si intitola «{{header}}», il vaccino non corrisponde. Conta il vaccino.",
+      "SHORT_INTERVAL": "La stessa vaccinazione a meno di 14 giorni da un’altra voce: inserita due volte o letta male?",
+      "SAME_LOT_DIFFERENT_DATES": "Stesso lotto in giorni diversi (possibile con una confezione multidose).",
+      "COPIED": "Ricopiata, non la voce originale.",
+      "PATIENT_REPORTED": "Solo dichiarazione della persona, senza prova.",
+      "other": "Confrontare con il libretto."
+    },
+    "progress": {
+      "label": "Avanzamento della lettura",
+      "preparing": "Preparazione delle foto …",
+      "pages": "Pagina {{done}} di {{total}} letta …",
+      "rows": "Rilettura delle righe incerte: {{done}} di {{total}} …",
+      "checking": "Verifica delle voci …",
+      "seconds": "{{s}} s"
+    }
+  },
+  "antigen": {
+    "diphtheria": "Difterite",
+    "tetanus": "Tetano",
+    "pertussis": "Pertosse",
+    "polio": "Polio",
+    "hib": "Hib",
+    "hepatitis_a": "Epatite A",
+    "hepatitis_b": "Epatite B",
+    "measles": "Morbillo",
+    "mumps": "Orecchioni",
+    "rubella": "Rosolia",
+    "varicella": "Varicella",
+    "influenza": "Influenza",
+    "covid19": "COVID-19",
+    "tbe": "TBE",
+    "herpes_zoster": "Herpes zoster",
+    "pneumococcal": "Pneumococchi",
+    "meningococcal_acwy": "Meningococchi ACWY",
+    "meningococcal_b": "Meningococco B",
+    "rsv": "RSV",
+    "hpv": "HPV",
+    "cholera": "Colera",
+    "yellow_fever": "Febbre gialla",
+    "typhoid": "Tifo",
+    "rabies": "Rabbia",
+    "japanese_encephalitis": "Encefalite giapponese"
+  },
+  "situation": {
+    "tetanusInjury": "Ferita: protezione antitetanica",
+    "postExposure": "Dopo un contatto con una persona contagiosa",
+    "live": "Vaccino vivo (p. es. MPR, varicella, febbre gialla)",
+    "mpox": "Vaccinazione contro il mpox"
+  },
+  "s": {
+    "live": "Vaccino vivo: richiede un attento esame medico. Serve un medico.",
+    "postExposure": "Vaccinazione dopo un contatto con una persona contagiosa: prima serve una valutazione medica del rischio. Serve un medico.",
+    "mpox": "Vaccinazione contro il mpox: l'indicazione comprende la consulenza di un medico specializzato. Serve un medico.",
+    "tetanusInjury": "Profilassi antitetanica dopo una ferita: vaccinazione di base completa ({{n}} dosi registrate o confermate), la farmacia può vaccinare senza prescrizione medica.",
+    "tetanusNoPrimary": "Profilassi antitetanica dopo una ferita: vaccinazione di base incompleta. Serve un medico."
   }
 }

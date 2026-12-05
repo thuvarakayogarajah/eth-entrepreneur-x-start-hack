@@ -12,6 +12,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="YamlDotNet" Version="18.1.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -21,6 +22,12 @@
   <ItemGroup>
     <None Include="GroundTruth\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\data\booklet\**\*" LinkBase="data\booklet" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Rules data and the hand-worked booklet statuses, for the end-to-end status test (R3). -->
+    <None Include="..\..\data\cantons.json;..\..\data\sources.json" LinkBase="data" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\data\rules\passages.json" LinkBase="data\rules" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\VaccNav.Engine.Tests\GoldenCases\booklets.yaml" LinkBase="GoldenCases" CopyToOutputDirectory="PreserveNewest" />
+    <!-- UI texts, to check that every flag has its reason in every language (R4.6). -->
+    <None Include="..\..\web\src\i18n\locales\*.json" LinkBase="locales" CopyToOutputDirectory="PreserveNewest" />
     <!-- Booklet photos: only for local image tests, never shipped. -->
     <None Include="..\..\data\pack\03_Vaccination_booklets\*.jpg" LinkBase="booklets" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

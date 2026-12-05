@@ -81,11 +81,24 @@ public sealed record BookletEntry(
     IReadOnlyList<string> Flags,
     Impact Impact,
     IReadOnlyList<EntryAlternative> Alternatives,
+    /// <summary>For an unrecognised product only: what it might be ("Dukor.." -> Dukoral). The pharmacist picks one or not.</summary>
+    IReadOnlyList<ProductSuggestion> Suggestions,
     string? Crop);
 
 public sealed record BirthdateReading(DateOnly? Value, string Confidence, string? Raw);
 
-public sealed record BookletPage(int Page, int Photo, string Side, string? Header, int Rows);
+[JsonConverter(typeof(JsonStringEnumConverter<PageStatus>))]
+public enum PageStatus
+{
+    Read,
+    /// <summary>The model gave no usable answer for this page; the other pages are not affected (R9.5).</summary>
+    Unreadable,
+    /// <summary>Not read within the time limit (R7.5).</summary>
+    TimedOut,
+}
+
+/// <summary>A page that was not read: nothing on it is known, so "no entry" cannot be concluded from it.</summary>
+public sealed record BookletPage(int Page, int Photo, string Side, string? Header, int Rows, PageStatus Status = PageStatus.Read);
 
 public sealed record BookletResult(
     BirthdateReading Birthdate,

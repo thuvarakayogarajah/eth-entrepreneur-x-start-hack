@@ -42,9 +42,36 @@ public static class RiskFlags
     public const string Chronic = "chronic";
     /// <summary>Primary series against diphtheria and tetanus complete (at least 3 doses)? Asked only when fewer are documented.</summary>
     public const string DtpPrimary = "dtpPrimary";
+    /// <summary>Autoimmune disease? Asked only in cantons whose conditions exclude it (ZH, AR, SG).</summary>
+    public const string Autoimmune = "autoimmune";
 
-    public static IReadOnlyList<string> All { get; } = [Pregnant, Immunodeficient, Chronic, DtpPrimary];
+    public static IReadOnlyList<string> All { get; } = [Pregnant, Immunodeficient, Chronic, DtpPrimary, Autoimmune];
 }
+
+/// <summary>
+/// Special situations at the counter that are not a vaccine of the plan (R6.1). The pharmacist ticks them; the engine
+/// says whether the pharmacy may act or a doctor is needed, with the passage (KLV commentary D03 p. 4).
+/// </summary>
+public static class Situation
+{
+    /// <summary>A live vaccine (e.g. measles-mumps-rubella, varicella, yellow fever).</summary>
+    public const string Live = "live";
+    /// <summary>Vaccination after contact with an infectious person.</summary>
+    public const string PostExposure = "postExposure";
+    /// <summary>Tetanus prophylaxis after an injury (wound care at the pharmacy).</summary>
+    public const string TetanusInjury = "tetanusInjury";
+    /// <summary>Mpox vaccination.</summary>
+    public const string Mpox = "mpox";
+
+    public static IReadOnlyList<string> All { get; } = [TetanusInjury, PostExposure, Live, Mpox];
+}
+
+/// <summary>
+/// Pharmacy or doctor for a special situation: <see cref="Ok"/> true = the pharmacy may give it, false = a doctor is
+/// needed, null = an open question decides (<see cref="Reasons"/> then names it).
+/// </summary>
+public sealed record SituationResult(
+    string Id, bool? Ok, IReadOnlyList<Msg> Reasons, IReadOnlyList<SourceRef> Sources, IReadOnlyList<CantonSource> Canton);
 
 /// <summary>A translatable message: i18n key plus parameters. Dates are ISO strings; values starting with "k." are keys.</summary>
 public sealed record Msg(
@@ -61,7 +88,9 @@ public sealed record SourceRef(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Passage = null);
 
 /// <summary>The facts the rules use. Risk flags are already answered here; open questions are handled by the caller.</summary>
-public sealed record Person(int Age, string Canton, bool Pregnant, bool Immunodeficient, bool Chronic, bool DtpPrimaryComplete = false)
+/// <param name="Birthdate">From the confirmed booklet, when known: gives the exact age at each dose.</param>
+public sealed record Person(int Age, string Canton, bool Pregnant, bool Immunodeficient, bool Chronic, bool DtpPrimaryComplete = false,
+    DateOnly? Birthdate = null, bool Autoimmune = false)
 {
     public Person With(string flag, bool value) => flag switch
     {
@@ -69,6 +98,7 @@ public sealed record Person(int Age, string Canton, bool Pregnant, bool Immunode
         RiskFlags.Immunodeficient => this with { Immunodeficient = value },
         RiskFlags.Chronic => this with { Chronic = value },
         RiskFlags.DtpPrimary => this with { DtpPrimaryComplete = value },
+        RiskFlags.Autoimmune => this with { Autoimmune = value },
         _ => throw new ArgumentOutOfRangeException(nameof(flag), flag, null),
     };
 }
@@ -112,4 +142,5 @@ public sealed record Assessment(
     DateOnly? Last);
 
 /// <summary>Results plus the unanswered risk checks that would change at least one result.</summary>
-public sealed record AssessResult(IReadOnlyList<Assessment> Results, IReadOnlyList<string> Questions, IReadOnlyList<Msg> Stops);
+public sealed record AssessResult(
+    IReadOnlyList<Assessment> Results, IReadOnlyList<string> Questions, IReadOnlyList<Msg> Stops, IReadOnlyList<SituationResult> Situations);

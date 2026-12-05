@@ -39,3 +39,25 @@ test('"vaccinated" starts at 1 dose; the stepper stays between 1 and 10 (0 is "n
   expect(stepCount(10, 1)).toBe(10)
   expect(stepCount(null, 1)).toBe(2)
 })
+
+test('a confirmed booklet becomes last date, number of doses and (TBE) first date per vaccine', async () => {
+  const { fromBooklet } = await import('./history')
+  const dose = (vaccine: string, date: string, doseNumber: number | null, entryId = vaccine + date) =>
+    ({ vaccine, date, doseNumber, precision: 'Day', entryId }) as never
+  const h = fromBooklet(
+    { influenza: { last: '2025-10-20', count: 1, first: '' }, rsv: { last: '', count: 0, first: '' } },
+    [dose('tbe', '2018-03-01', 1), dose('tbe', '2018-04-01', 2), dose('dtp_booster', '1990-05-01', null), dose('dtp_booster', '2014-05-10', 4)],
+  )
+  expect(h.tbe).toEqual({ last: '2018-04-01', count: 2, first: '2018-03-01', src: 'booklet' })
+  expect(h.dtp_booster).toEqual({ last: '2014-05-10', count: 4, first: '1990-05-01', src: 'booklet' })
+  // Vaccines the booklet does not mention keep what was typed at the counter.
+  expect(h.influenza).toEqual({ last: '2025-10-20', count: 1, first: '' })
+  expect(h.rsv).toEqual({ last: '', count: 0, first: '' })
+})
+
+test('a new reading drops what came from the previous booklet, keeps what was typed', async () => {
+  const { withoutBooklet } = await import('./history')
+  expect(withoutBooklet({ tbe: { last: '2018-04-01', count: 2, first: '2018-03-01', src: 'booklet' }, influenza: { last: '2025-10-20', count: 1, first: '' } })).toEqual({
+    influenza: { last: '2025-10-20', count: 1, first: '' },
+  })
+})
