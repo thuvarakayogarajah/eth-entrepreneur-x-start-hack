@@ -2,6 +2,8 @@
 
 As of: 5 Dec 2026 · Source: "Booklet Reader – Anleitung pro Requirement" (@Thuki) · Implementation: [booklet-reader.md](booklet-reader.md)
 
+> **6 Dec 2026:** scanning moved to the mobile app; the transcription reaches the browser directly ([phone-handoff.md](phone-handoff.md)). Requirements on the vision model, upload and photo handling now apply to the mobile app; the analysis requirements still apply here.
+
 ## Scope and principles
 
 The booklet reader reads an uploaded vaccination booklet, lists the vaccinations and outputs exactly one of four statuses

@@ -14,7 +14,6 @@ import { StartScreen } from '@/components/StartScreen'
 import { Stepper } from '@/components/Stepper'
 import { Button } from '@/components/ui/button'
 import { PERSON_CHECKS, REFERENCE_DATE, RISK_FLAGS, type Vaccine } from '@/lib/rules'
-import { releasePhotos } from '@/lib/bookletFiles'
 import { formatDate } from '@/lib/messages'
 import { EMPTY_RECORD, noneOf, VACCINATED } from '@/lib/history'
 import { needsHistory } from '@/lib/historyRows'
@@ -77,10 +76,7 @@ function App() {
     setSession(n => n + 1)
     setPatientView(false)
     setScreen('start')
-    undoTimer.current = window.setTimeout(() => {
-      releasePhotos(previous.photos)
-      setUndo(null)
-    }, UNDO_MS)
+    undoTimer.current = window.setTimeout(() => setUndo(null), UNDO_MS)
   }
 
   function undoNewPatient() {

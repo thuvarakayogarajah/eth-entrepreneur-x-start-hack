@@ -40,22 +40,16 @@
   },
   "history": {
     "title": "Vaccination history",
-    "hint": "For each vaccine, choose “Vaccinated” or “Not vaccinated”; if vaccinated, enter only the last dose and the number of doses (by hand or from a photo of the booklet). Highlighted vaccines are still needed for the recommendation.",
+    "hint": "Scan the booklet with the Helvaxtia app, or choose “Vaccinated” or “Not vaccinated” for each vaccine; if vaccinated, enter only the last dose and the number of doses.",
     "add": "Enter last dose",
     "vaccine": "Vaccine",
     "date": "Date",
     "dose": "Dose no.",
     "remove": "Remove",
     "empty": "No doses entered yet.",
-    "photoAlt": "Photo of the vaccination booklet",
-    "zoom": "Enlarge photo",
     "close": "Close",
     "noneConfirmed": "Confirmed: not vaccinated",
     "doseShort": "No.",
-    "takePhoto": "Take photo",
-    "choosePhoto": "Choose photo",
-    "capture": "Capture",
-    "cameraFailed": "Camera not available or not allowed. Please choose a photo instead.",
     "optional": "optional",
     "lastDose": "Last dose",
     "count": "Number of doses",
@@ -317,8 +311,6 @@
     "close": "Close"
   },
   "booklet": {
-    "chooseFiles": "Choose files",
-    "formats": "JPG, PNG, HEIC or PDF, several pages at once (up to {{n}}). You can also drag files here.",
     "pages": {
       "Unreadable": "Page {{page}} (photo {{photo}}{{side}}) could not be read.",
       "TimedOut": "Page {{page}} (photo {{photo}}{{side}}) was not finished in time.",
@@ -332,39 +324,6 @@
       "accepted_one": "Confirmed: continuing without this page. Its entries are missing from the result.",
       "accepted_other": "Confirmed: continuing without these {{count}} pages. Their entries are missing from the result.",
       "open": "Not all pages were read: read them again first, or deliberately continue without them."
-    },
-    "photoN": "page {{n}}",
-    "removePage": "Remove page",
-    "addPhoto": "Photo",
-    "addFile": "File",
-    "read_one": "Read booklet (1 page)",
-    "read_other": "Read booklet ({{count}} pages)",
-    "reading_one": "Reading 1 page …",
-    "reading_other": "Reading {{count}} pages …",
-    "readingHint": "This usually takes 10–20 seconds, at most 30. Whatever has been read by then is shown.",
-    "converting": "Preparing pages …",
-    "unavailable": "Automatic reading is not available on this device. Please type the doses you see.",
-    "summary_one": "1 entry found on {{pages}} pages.",
-    "summary_other": "{{count}} entries found on {{pages}} pages.",
-    "toReview_one": "1 entry needs checking.",
-    "toReview_other": "{{count}} entries need checking.",
-    "noReview": "Nothing needs checking.",
-    "privacy": "Photos stay on this device and are discarded after reading.",
-    "problem": {
-      "type": "not a supported file type (JPG, PNG, HEIC or PDF).",
-      "size": "file too large (max. 15 MB).",
-      "unreadable": "could not be opened.",
-      "tooMany": "not added, at most {{n}} pages."
-    },
-    "error": {
-      "no_photos": "No page was sent.",
-      "too_many_photos": "Too many pages: at most {{n}}.",
-      "photo_size": "A page is too large (max. 15 MB).",
-      "not_an_image": "A page could not be read as an image. Please take the photo again.",
-      "unsupported_format": "A page has a format the reader cannot open. Please add it again here.",
-      "reader_unavailable": "Automatic reading is not available. Please type the doses you see.",
-      "network": "The local service is not responding. Please type the doses you see.",
-      "unknown": "Reading failed. Please try again or type the doses you see."
     },
     "list": {
       "title": "Read from the booklet",
@@ -469,15 +428,6 @@
       "COPIED": "Copied, not the original entry.",
       "PATIENT_REPORTED": "The person's statement only, without proof.",
       "other": "Please compare with the booklet."
-    },
-    "progress": {
-      "label": "Reading progress",
-      "preparing": "Preparing photos …",
-      "loadingModel": "Loading the reading model (only after a start or a long pause) …",
-      "pages": "Page {{done}} of {{total}} read …",
-      "rows": "Reading uncertain rows again: {{done}} of {{total}} …",
-      "checking": "Checking entries …",
-      "seconds": "{{s}} s"
     }
   },
   "antigen": {
@@ -544,5 +494,39 @@
     "toOverview": "To the overview",
     "ageFirst": "Please enter a valid age first.",
     "noQuestions": "No more questions. On to the overview."
+  },
+  "phone": {
+    "title": "Scan the booklet with the phone",
+    "intro": "The Helvaxtia app reads the vaccination booklet on the phone and sends it straight here. Then you check the entries below.",
+    "show": "Show QR code",
+    "scanAgain": "Scan again",
+    "newCode": "New code",
+    "cancel": "Cancel",
+    "qrAlt": "QR code to connect the phone",
+    "code": "Code",
+    "creating": "Creating the code …",
+    "waiting": "Scan with the Helvaxtia app.",
+    "waitingHint": "Phone and computer must be on the same Wi-Fi. The code is valid for 10 minutes.",
+    "unreachable": "The phone cannot reach this computer as “localhost”.",
+    "unreachableHint": "Open the app via the computer’s network address, or start it with scripts/start.sh.",
+    "connecting": "Phone found, setting up the direct connection …",
+    "connected": "Phone connected.",
+    "checkCode": "The phone must show the same code. Now scan the booklet.",
+    "receiving_one": "{{count}} page received …",
+    "receiving_other": "{{count}} pages received …",
+    "receivingOf": "Page {{n}} of {{total}} received …",
+    "done_one": "{{count}} page received. Please check the entries below.",
+    "done_other": "{{count}} pages received. Please check the entries below.",
+    "expired": "The code has expired.",
+    "privacy": "The data goes directly and encrypted from the phone to this browser, not through a server.",
+    "sameWifi": "Are phone and computer on the same Wi-Fi? Guest networks often keep devices from talking to each other.",
+    "error": {
+      "server": "The code could not be created.",
+      "too_many": "Too many open codes. Please try again in a few minutes.",
+      "no_direct_connection": "No direct connection to the phone is possible.",
+      "protocol": "The app version does not match, or the data is not valid.",
+      "cancelled_on_phone": "Cancelled on the phone.",
+      "lost": "The connection to the phone was lost."
+    }
   }
 }

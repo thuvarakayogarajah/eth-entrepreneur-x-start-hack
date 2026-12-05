@@ -1,4 +1,7 @@
-# Privacy: ports are bound to 127.0.0.1 only, so nothing is reachable from the network.
+# Privacy: the counter app is bound to 127.0.0.1 only, so it is not reachable from the network.
+# Only the phone port (8080) is published on the local network: it serves nothing but pairing (the WebRTC set-up)
+# and the phone test page. The booklet goes from the phone straight to the browser, never through this server.
+# Start with scripts/start.sh, which sets PUBLIC_BASE_URL to this computer's network address for the QR code.
 services:
   app:
     build: .
@@ -7,24 +10,12 @@ services:
     ports:
       - "127.0.0.1:80:5163"   # http://localhost
       - "127.0.0.1:5163:5163" # http://localhost:5163 (same port as dev)
+      - "${PHONE_BIND:-0.0.0.0}:8080:5164" # phone port, on the local network
     environment:
-      # Default: Ollama running natively on the host (uses the Mac GPU; Ollama in Docker on macOS is CPU-only).
-      Ollama__BaseUrl: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      # Where phones reach the phone port, e.g. http://192.168.1.20:8080 (empty: no QR code from "localhost").
+      Pairing__PublicBaseUrl: ${PUBLIC_BASE_URL:-}
+      # Requests on the phone port carry the computer's network address as host name.
+      AllowedHosts: "*"
     read_only: true
     tmpfs:
       - /tmp
-
-  # Optional: Ollama in a container (Linux/Windows with GPU, or CPU-only fallback).
-  # Start with: OLLAMA_BASE_URL=http://ollama:11434 docker compose --profile ollama up
-  ollama:
-    profiles: ["ollama"]
-    image: ollama/ollama:latest
-    ports:
-      - "127.0.0.1:11434:11434"
-    volumes:
-      - ollama-models:/root/.ollama
-
-volumes:
-  ollama-models:

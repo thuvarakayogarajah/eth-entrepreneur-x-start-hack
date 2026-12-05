@@ -22,10 +22,10 @@ export default defineConfig({
         icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml' }],
       },
       workbox: {
-        // Precache fonts, canton coats of arms, the booklet file converters, the WebAssembly rules engine
-        // (public/engine), the 3D models/posters and the UI sounds, so the app works fully offline.
+        // Precache fonts, canton coats of arms, the WebAssembly rules engine and booklet analysis (public/engine),
+        // the 3D models/posters and the UI sounds, so the app works fully offline.
         globPatterns: ['**/*.{js,mjs,css,html,svg,woff2,wasm,glb,png,wav}'],
-        // The PDF renderer (pdf.js worker) and HEIC decoder are large but must work offline too.
+        // The .NET runtime files of the engine are large but must work offline too.
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         // Never cache API responses: they may contain patient data.
         navigateFallbackDenylist: [/^\/api\//],
@@ -48,5 +48,7 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
+    // phone.html: test stand-in for the mobile app (opened from the QR code), see docs/phone-handoff.md.
+    rollupOptions: { input: { main: path.resolve(__dirname, 'index.html'), phone: path.resolve(__dirname, 'phone.html') } },
   },
 })

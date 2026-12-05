@@ -1,5 +1,4 @@
 import { EMPTY_REVIEW, type BookletResult, type BookletReview } from '@/lib/bookletApi'
-import type { BookletPhoto } from '@/lib/bookletFiles'
 import { noneOf, toEntries, type History } from '@/lib/history'
 import { REFERENCE_DATE, RISK_FLAGS, type AssessRequest, type RiskFlag, type Situation } from '@/lib/rules'
 
@@ -20,8 +19,6 @@ export type PatientState = {
   noRecord: boolean | null
   /** Per vaccine: last dose date and number of doses (0 = confirmed never vaccinated), typed or from the booklet. */
   history: History
-  /** Booklet pages in page order (memory only). */
-  photos: BookletPhoto[]
   /** What the reader found on them; cleared when the pages change. */
   booklet: BookletResult | null
   /** The pharmacist's check of that reading; reset with it. */
@@ -40,7 +37,6 @@ export const EMPTY_PATIENT: PatientState = {
   situations: [],
   noRecord: null,
   history: {},
-  photos: [],
   booklet: null,
   review: EMPTY_REVIEW,
   birthdate: null,

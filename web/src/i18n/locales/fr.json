@@ -40,22 +40,16 @@
   },
   "history": {
     "title": "Historique vaccinal",
-    "hint": "Pour chaque vaccin, choisir « Vacciné » ou « Non vacciné » ; si vacciné, saisir seulement la dernière dose et le nombre de doses (à la main ou depuis la photo du carnet). Les vaccins marqués manquent encore pour la recommandation.",
+    "hint": "Scanner le carnet avec l’app Helvaxtia, ou choisir pour chaque vaccin « Vacciné » ou « Non vacciné » ; si vacciné, saisir seulement la dernière dose et le nombre de doses.",
     "add": "Saisir la dernière dose",
     "vaccine": "Vaccin",
     "date": "Date",
     "dose": "Dose n°",
     "remove": "Supprimer",
     "empty": "Aucune dose saisie.",
-    "photoAlt": "Photo du carnet de vaccination",
-    "zoom": "Agrandir la photo",
     "close": "Fermer",
     "noneConfirmed": "Confirmé : non vacciné",
     "doseShort": "N°",
-    "takePhoto": "Prendre une photo",
-    "choosePhoto": "Choisir une photo",
-    "capture": "Déclencher",
-    "cameraFailed": "Caméra indisponible ou non autorisée. Veuillez choisir une photo.",
     "optional": "facultatif",
     "lastDose": "Dernière dose",
     "count": "Nombre de doses",
@@ -317,8 +311,6 @@
     "close": "Fermer"
   },
   "booklet": {
-    "chooseFiles": "Choisir des fichiers",
-    "formats": "JPG, PNG, HEIC ou PDF, plusieurs pages à la fois (jusqu’à {{n}}). Vous pouvez aussi glisser les fichiers ici.",
     "pages": {
       "Unreadable": "La page {{page}} (photo {{photo}}{{side}}) n’a pas pu être lue.",
       "TimedOut": "La page {{page}} (photo {{photo}}{{side}}) n’a pas été lue à temps.",
@@ -332,39 +324,6 @@
       "accepted_one": "Confirmé : on continue sans cette page. Ses entrées manquent dans le résultat.",
       "accepted_other": "Confirmé : on continue sans ces {{count}} pages. Leurs entrées manquent dans le résultat.",
       "open": "Toutes les pages n’ont pas été lues : les relire d’abord, ou continuer sciemment sans elles."
-    },
-    "photoN": "page {{n}}",
-    "removePage": "Retirer la page",
-    "addPhoto": "Photo",
-    "addFile": "Fichier",
-    "read_one": "Lire le carnet (1 page)",
-    "read_other": "Lire le carnet ({{count}} pages)",
-    "reading_one": "Lecture de 1 page …",
-    "reading_other": "Lecture de {{count}} pages …",
-    "readingHint": "Cela prend en général 10 à 20 secondes, au plus 30. Ce qui a été lu d’ici là est affiché.",
-    "converting": "Préparation des pages …",
-    "unavailable": "La lecture automatique n’est pas disponible sur cet appareil. Veuillez saisir les doses à la main.",
-    "summary_one": "1 entrée trouvée sur {{pages}} pages.",
-    "summary_other": "{{count}} entrées trouvées sur {{pages}} pages.",
-    "toReview_one": "1 entrée doit être vérifiée.",
-    "toReview_other": "{{count}} entrées doivent être vérifiées.",
-    "noReview": "Rien à vérifier.",
-    "privacy": "Les photos restent sur cet appareil et sont supprimées après la lecture.",
-    "problem": {
-      "type": "type de fichier non pris en charge (JPG, PNG, HEIC ou PDF).",
-      "size": "fichier trop volumineux (max. 15 Mo).",
-      "unreadable": "impossible d’ouvrir le fichier.",
-      "tooMany": "non ajouté, {{n}} pages au maximum."
-    },
-    "error": {
-      "no_photos": "Aucune page n’a été envoyée.",
-      "too_many_photos": "Trop de pages : {{n}} au maximum.",
-      "photo_size": "Une page est trop volumineuse (max. 15 Mo).",
-      "not_an_image": "Une page n’a pas pu être lue comme image. Veuillez reprendre la photo.",
-      "unsupported_format": "Une page a un format que le lecteur ne peut pas ouvrir. Veuillez l’ajouter à nouveau ici.",
-      "reader_unavailable": "La lecture automatique n’est pas disponible. Veuillez saisir les doses à la main.",
-      "network": "Le service local ne répond pas. Veuillez saisir les doses à la main.",
-      "unknown": "La lecture a échoué. Veuillez réessayer ou saisir les doses à la main."
     },
     "list": {
       "title": "Lu dans le carnet",
@@ -469,15 +428,6 @@
       "COPIED": "Recopié, pas l’inscription originale.",
       "PATIENT_REPORTED": "Seulement selon la personne, sans preuve.",
       "other": "Veuillez comparer avec le carnet."
-    },
-    "progress": {
-      "label": "Progression de la lecture",
-      "preparing": "Préparation des photos …",
-      "loadingModel": "Chargement du modèle de lecture (seulement après le démarrage ou une longue pause) …",
-      "pages": "Page {{done}} sur {{total}} lue …",
-      "rows": "Relecture des lignes incertaines : {{done}} sur {{total}} …",
-      "checking": "Vérification des entrées …",
-      "seconds": "{{s}} s"
     }
   },
   "antigen": {
@@ -544,5 +494,39 @@
     "toOverview": "Vers l’aperçu",
     "ageFirst": "Veuillez d’abord saisir un âge valide.",
     "noQuestions": "Plus de questions. Passer à l’aperçu."
+  },
+  "phone": {
+    "title": "Scanner le carnet avec le téléphone",
+    "intro": "L’app Helvaxtia lit le carnet de vaccination sur le téléphone et l’envoie directement ici. Vous vérifiez ensuite les entrées ci-dessous.",
+    "show": "Afficher le code QR",
+    "scanAgain": "Scanner à nouveau",
+    "newCode": "Nouveau code",
+    "cancel": "Annuler",
+    "qrAlt": "Code QR pour connecter le téléphone",
+    "code": "Code",
+    "creating": "Création du code …",
+    "waiting": "Scanner avec l’app Helvaxtia.",
+    "waitingHint": "Le téléphone et l’ordinateur doivent être sur le même Wi-Fi. Le code est valable 10 minutes.",
+    "unreachable": "Le téléphone ne peut pas joindre cet ordinateur sous « localhost ».",
+    "unreachableHint": "Ouvrez l’app via l’adresse réseau de l’ordinateur ou démarrez-la avec scripts/start.sh.",
+    "connecting": "Téléphone trouvé, connexion directe en cours …",
+    "connected": "Téléphone connecté.",
+    "checkCode": "Le même code doit s’afficher sur le téléphone. Scannez maintenant le carnet.",
+    "receiving_one": "{{count}} page reçue …",
+    "receiving_other": "{{count}} pages reçues …",
+    "receivingOf": "Page {{n}} sur {{total}} reçue …",
+    "done_one": "{{count}} page reçue. Veuillez vérifier les entrées ci-dessous.",
+    "done_other": "{{count}} pages reçues. Veuillez vérifier les entrées ci-dessous.",
+    "expired": "Le code a expiré.",
+    "privacy": "Les données vont directement et chiffrées du téléphone à ce navigateur, sans passer par un serveur.",
+    "sameWifi": "Le téléphone et l’ordinateur sont-ils sur le même Wi-Fi ? Les Wi-Fi invités empêchent souvent les appareils de communiquer.",
+    "error": {
+      "server": "Le code n’a pas pu être créé.",
+      "too_many": "Trop de codes ouverts. Réessayez dans quelques minutes.",
+      "no_direct_connection": "Aucune connexion directe possible avec le téléphone.",
+      "protocol": "La version de l’app ne correspond pas ou les données ne sont pas valables.",
+      "cancelled_on_phone": "Annulé sur le téléphone.",
+      "lost": "La connexion avec le téléphone a été interrompue."
+    }
   }
 }

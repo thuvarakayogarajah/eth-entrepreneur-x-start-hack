@@ -1,22 +1,22 @@
 # Booklet reader (Part B)
 
-Photo of a paper vaccination booklet in, list of vaccinations with a status per entry out. The vision model only
-**transcribes**; every decision (dates, antigens, plausibility, what needs review) is fixed logic in `src/VaccNav.Booklet`.
-Everything runs on this device: photos stay in memory and go only to Ollama on localhost (`Ollama:BaseUrl` is rejected
-at startup if it is not a local address).
+The booklet is scanned and transcribed in the **mobile app**; the transcription goes directly from the phone to the
+counter browser ([phone-handoff.md](phone-handoff.md)). Everything after that is fixed logic in `src/VaccNav.Booklet`,
+compiled into the browser's WebAssembly module (`src/VaccNav.Wasm`, exports `AnalyzeBooklet`, `ConfirmBooklet`,
+`BookletProducts`): dates, antigens, plausibility and what needs review. No server is involved.
 
-## Pipeline
+The earlier reader (photos to a local Ollama vision model) was removed when scanning moved to the phone.
+
+## Analysis
 
 | Step | Code | What happens |
 |---|---|---|
-| 1. Prepare | `Imaging/ImagePrep.cs` (SkiaSharp) | EXIF rotation, scale to ~2000 px wide, contrast ×1.15, split the double page at the fold (darkest column between 35 and 65 % of the width) |
-| 2. Read pages | `Reading/OllamaVisionReader.cs`, `Reading/Prompts.cs` | One call per page, JSON schema output (`PageTranscript`): page header, birthdate (only date of birth, never name/address), one row per filled table line with bbox, `date_raw`, `product_raw`, `label` {brand, subtitle, lot, exp}, `notes_raw`, `legibility`. Verbatim, `?` for unreadable characters, label EXP never in `date_raw` |
-| 3. Read rows again (off) | `BookletPipeline.cs` | **Off by default (`Booklet:SecondPass` false):** with `qwen3-vl:4b-instruct` the row boxes are off by up to two rows, so the crop often showed the neighbouring entry and its date came back as an "alternative"; on B1 it took 2.5× as long and sent as many entries to review. Without it every entry is flagged `SINGLE_PASS` (also label rows: the date beside a label is usually handwritten; B3 had "12.4.99" read as "12.9.99" next to an Encepur label) and goes to review when it could change the result; the review image is the row box widened by `Booklet:ReviewCropRows` (2) box heights above and below. When on: each row cut out by its bbox, enlarged, read a second time (optionally with `Ollama:SecondPassModel`). Pages and rows run in parallel (`Booklet:MaxParallel`). A second reading that fails or is not done in time is dropped: the first counts, flagged `SINGLE_PASS` |
-| 3a. Partial result | same | Each page on its own (R9.5): a page the model cannot read is `Unreadable`, the others go on. After `Booklet:DeadlineSeconds` (30) of reading, counted from when the model is loaded, reading stops (R7.5): pages not done are `TimedOut`. Both are listed in `pages[].status` with the warnings `PAGE_UNREADABLE` / `READ_TIMEOUT`; `missingVaccines` is then empty (a page not read may hold any vaccine). The review blocks until the pharmacist reads the page again or continues without it. Only an unreachable Ollama fails the whole booklet (503). The duration and page/entry counts are logged, never content (R7.6) |
-| 4. Normalise | `Normalize/DateParser.cs`, `ProductCatalog.cs`, `NoteParser.cs` | Date → value + precision (day/month/year) + candidates; product → antigens via `data/booklet/products.csv`; "1re dose", "1/2", "Booster", "recopié", "lt. Pat" |
-| 5. Consensus | `Analysis/BookletAnalyzer.cs` | Both readings agree → `High`. They differ → `NeedsReview`, flag `READINGS_DIFFER`, both readings offered. Printed labels win over handwriting |
-| 6. Plausibility | same | Future date, before birth, date = label EXP, same antigen within 14 days, product vs. page header (hint only), same lot on different dates (info) |
-| 7. Impact | same + `IHistoryEvaluator` | For each uncertain entry the evaluator runs with every reading and once without the entry. Same result → `NoImpact` (shown, does not block); different → `ImpactsResult` (in `reviewQueue`, the pharmacist must confirm) |
+| 1. Import | `Phone/PhoneBooklet.cs` | The phone's pages (rows as written: date, product, label, notes, legibility, optional row image) are checked against limits and turned into the analyzer's input. Every entry counts as read once (`SINGLE_PASS`) |
+| 2. Normalise | `Normalize/DateParser.cs`, `ProductCatalog.cs`, `NoteParser.cs` | Date → value + precision (day/month/year) + candidates; product → antigens via `data/booklet/products.csv`; "1re dose", "1/2", "Booster", "recopié", "lt. Pat" |
+| 3. Labels | `Analysis/BookletAnalyzer.cs` | Printed labels win over handwriting; a label that contradicts the handwriting is flagged |
+| 4. Plausibility | same | Future date, before birth, date = label EXP, same antigen within 14 days, product vs. page header (hint only), same lot on different dates (info) |
+| 5. Impact | same + `IHistoryEvaluator` | For each uncertain entry the rules engine runs with every reading and once without the entry. Same result → `NoImpact` (shown, does not block); different → `ImpactsResult` (in `reviewQueue`, the pharmacist must confirm) |
+| 6. Confirm | `BookletConfirmer.cs` | The reviewed entries → `VaccinationHistory` and the doses per core vaccine for the counter, plus problems (missing date, unknown antigen, future date…) |
 
 Date rules: Swiss order day.month.year. Two-digit years take the century that puts the date between birthdate and today
 ("28.5.93" → 1993). A `/` mixed with dots may be a `1` ("19/1.16" → 19.01.2016 or 19.11.2016, ambiguous). `?.06.2013`
@@ -30,50 +30,23 @@ unrecognised name the entry carries up to three `suggestions` (a cut-off word th
 Dukoral, or similarity ≥ 0.6, one per antigen set). They are only offered in the review as one-click choices; the entry
 stays unmapped and blocking until the pharmacist picks one, changes it or leaves it out.
 
-## API (stateless)
-
-| Endpoint | |
-|---|---|
-| `GET /api/booklet/status` | Ollama running? model installed? The UI offers manual entry when not |
-| `POST /api/booklet/read` | multipart `photos` (up to 10 of 15 MB each, JPG/PNG/WebP, in page order; PDF and HEIC are turned into JPEG pages in the browser, sent directly they get 415 `unsupported_format`) → `BookletResult` with row crops as `data:` URLs. 503 `reader_unavailable` → manual entry |
-| `POST /api/booklet/confirm` | entries as confirmed/corrected in the review screen → `VaccinationHistory` (one dose per antigen), `counter` (the same doses per core vaccine, which the UI puts into the counter history; other vaccines such as cholera are not in it) + problems (missing date, unknown antigen, future date…) |
-| `GET /api/booklet/products` | one choice per antigen set of the product table, for "Change vaccine" in the review |
-
-The frontend holds the state between the two calls; the backend stores nothing.
-
-Model loading (`Reading/ModelLoader.cs`): before reading, the model is loaded with an empty prompt (no image) and the same
-`NumCtx` as the reader (a different context size would make Ollama load it again). The load is shared: the startup
-warm-up (`Ollama:WarmUp`, `src/VaccNav.Api/BookletWarmUp.cs`) and every booklet wait for the same one, and a cancelled
-request never cancels it (Ollama throws away a load whose request is gone, so the next one would start from zero). The
-time limit starts only once the model is loaded; meanwhile the stream reports `modelLoading: true` and the UI says
-"Loading the reading model". Loading may take up to `Ollama:LoadTimeoutSeconds` (360, longer than Ollama's own 5 min).
-On a device short of memory (e.g. 8 GB with swap in use) loading `qwen3-vl:4b-instruct` can take minutes: close other apps or
-VMs, and use 4b, not 8b.
-
 ## For the engine team
 
-`VaccNav.Engine.History.IHistoryEvaluator` returns a fingerprint of the outcome. The API registers the rules engine's
+`VaccNav.Engine.History.IHistoryEvaluator` returns a fingerprint of the outcome. The browser module uses the rules engine's
 `RulesHistoryEvaluator`: status and future next date per core vaccine, so an uncertain reading only needs review when it
 changes the answer (Meier's TBE "19/1.16" is `NoImpact`: booster due either way). Without a birth date it falls back to
 the cautious comparison of all core dose dates. `CoreVaccineFingerprint` remains the default when the reader is used
 without the engine (tests).
 
-## Tests and benchmark
+## Tests
 
-- `tests/VaccNav.Booklet.Tests`: date parser, product table, notes, consensus/plausibility/impact, confirm, image split
-  on all 12 photos, and `GroundTruth/B1–B5.json` (a perfect transcription must give exactly the expected entries).
-- Model benchmark against the ground truth (needs Ollama and the model):
-  ```bash
-  ollama pull qwen3-vl:4b-instruct
-  dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b-instruct
-  dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:8b-instruct --second-model <other-model>
-  ```
-  Prints accuracy per field, precision of auto-accepted entries (target 100 %), review share and time. B4 and B5 are
-  held out: tune prompts on B1–B3 only and report B4–B5 separately.
+`tests/VaccNav.Booklet.Tests`: date parser, product table, notes, analysis (labels, plausibility, impact), confirm, the
+phone import (`PhoneImportTests`) and `GroundTruth/B1–B5.json` (a perfect transcription must give exactly the expected
+entries). The ground truth is also what a mobile app's transcription can be measured against.
 
 ## Decisions that differ from the first draft
 
-- C# instead of Python (Pillow/OpenCV/rapidfuzz/asyncio): SkiaSharp, own Levenshtein, `Task.WhenAll`.
+- C# instead of Python (rapidfuzz): own Levenshtein; the same code runs in the browser as WebAssembly.
 - Stamp text is not transcribed (`stamp: true/false` only): it is not needed and holds names and addresses.
-- API names are camelCase (`reviewQueue`, `missingVaccines`); `missingVaccines` lists core vaccine ids.
+- Result names are camelCase (`reviewQueue`, `missingVaccines`); `missingVaccines` lists core vaccine ids.
 - Patient-reported entries ("lt. Pat") always go through the impact check; copied entries ("recopié") are info only.

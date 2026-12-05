@@ -6,6 +6,12 @@ type EngineExports = {
   Init(): void
   Today(): string
   Assess(requestJson: string): string
+  /** The phone's booklet (docs/phone-handoff.md) -> BookletResult JSON. */
+  AnalyzeBooklet(bookletJson: string): string
+  /** ConfirmRequest JSON -> ConfirmResult JSON. */
+  ConfirmBooklet(requestJson: string): string
+  /** ProductSuggestion[] JSON. */
+  BookletProducts(): string
 }
 
 type DotnetModule = {

@@ -6,6 +6,7 @@
     <Project Path="src/VaccNav.Wasm/VaccNav.Wasm.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/VaccNav.Api.Tests/VaccNav.Api.Tests.csproj" />
     <Project Path="tests/VaccNav.Booklet.Tests/VaccNav.Booklet.Tests.csproj" />
     <Project Path="tests/VaccNav.Engine.Tests/VaccNav.Engine.Tests.csproj" />
   </Folder>

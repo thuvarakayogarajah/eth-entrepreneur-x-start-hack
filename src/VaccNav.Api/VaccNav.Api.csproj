@@ -39,7 +39,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\VaccNav.Engine\VaccNav.Engine.csproj" />
-    <ProjectReference Include="..\VaccNav.Booklet\VaccNav.Booklet.csproj" />
   </ItemGroup>
 
   <!-- Rules, canton table, source metadata, document texts and the official PDFs ship with the app (bundled into the single exe on publish).

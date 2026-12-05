@@ -59,118 +59,135 @@
         }
       }
     },
-    "/api/booklet/status": {
+    "/api/pair": {
+      "post": {
+        "tags": [
+          "Pairing"
+        ],
+        "summary": "Open a pairing room (web app). The phone URL goes into the QR code.",
+        "operationId": "CreatePairRoom",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairCreated"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pair/{room}/join": {
+      "post": {
+        "tags": [
+          "Pairing"
+        ],
+        "summary": "The phone joins with the key from the QR code (header X-Pair-Key).",
+        "operationId": "JoinPairRoom",
+        "parameters": [
+          {
+            "name": "room",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairJoined"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/api/pair/{room}/events": {
       "get": {
         "tags": [
-          "Booklet"
+          "Pairing"
         ],
-        "summary": "Is the local reading model available? If not, the UI offers manual entry.",
-        "operationId": "GetBookletStatus",
+        "summary": "Server-sent events for one side: joined, signal, closed, expired. ?key= the side's key.",
+        "operationId": "PairEvents",
+        "parameters": [
+          {
+            "name": "room",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
             "content": {
-              "application/json": {
+              "text/event-stream": {
                 "schema": {
-                  "$ref": "#/components/schemas/BookletStatus"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/booklet/read": {
-      "post": {
-        "tags": [
-          "Booklet"
-        ],
-        "summary": "Photos of booklet pages in, transcribed and checked entries out. Nothing is stored.",
-        "operationId": "ReadBooklet",
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "required": [
-                  "photos"
-                ],
-                "type": "object",
-                "properties": {
-                  "photos": {
-                    "$ref": "#/components/schemas/IFormFileCollection"
-                  }
+                  "$ref": "#/components/schemas/SseItemOfstring"
                 }
               }
             }
           },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BookletResult"
-                }
-              }
-            }
+          "404": {
+            "description": "Not Found"
           }
         }
       }
     },
-    "/api/booklet/read/stream": {
+    "/api/pair/{room}/signal": {
       "post": {
         "tags": [
-          "Booklet"
+          "Pairing"
         ],
-        "summary": "Same as /read, streamed as newline-delimited JSON: progress lines, then the result (R7.4).",
-        "operationId": "ReadBookletStream",
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "required": [
-                  "photos"
-                ],
-                "type": "object",
-                "properties": {
-                  "photos": {
-                    "$ref": "#/components/schemas/IFormFileCollection"
-                  }
-                }
-              }
+        "summary": "Pass a WebRTC set-up message (offer, answer, candidate) to the other side.",
+        "operationId": "PairSignal",
+        "parameters": [
+          {
+            "name": "room",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
-          },
-          "required": true
-        },
+          }
+        ],
         "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/x-ndjson": {
-                "schema": {
-                  "$ref": "#/components/schemas/BookletReadEvent"
-                }
-              }
-            }
+          "202": {
+            "description": "Accepted"
+          },
+          "404": {
+            "description": "Not Found"
           },
           "400": {
             "description": "Bad Request",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "415": {
-            "description": "Unsupported Media Type",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
+                  "type": "string"
                 }
               }
             }
@@ -178,57 +195,29 @@
         }
       }
     },
-    "/api/booklet/confirm": {
-      "post": {
+    "/api/pair/{room}": {
+      "delete": {
         "tags": [
-          "Booklet"
+          "Pairing"
         ],
-        "summary": "Entries as confirmed by the pharmacist in, clean vaccination history out.",
-        "operationId": "ConfirmBooklet",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConfirmRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConfirmResult"
-                }
-              }
+        "summary": "Close the room (connected, cancelled or done).",
+        "operationId": "ClosePairRoom",
+        "parameters": [
+          {
+            "name": "room",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
-        }
-      }
-    },
-    "/api/booklet/products": {
-      "get": {
-        "tags": [
-          "Booklet"
         ],
-        "summary": "The vaccines of the product table, one per antigen set, for \"Change vaccine\" in the review.",
-        "operationId": "GetBookletProducts",
         "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ProductSuggestion"
-                  }
-                }
-              }
-            }
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
           }
         }
       }
@@ -449,347 +438,6 @@
           }
         }
       },
-      "BirthdateReading": {
-        "required": [
-          "value",
-          "confidence",
-          "raw"
-        ],
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "confidence": {
-            "type": "string"
-          },
-          "raw": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "BookletEntry": {
-        "required": [
-          "id",
-          "page",
-          "row",
-          "date",
-          "product",
-          "productRaw",
-          "label",
-          "antigens",
-          "match",
-          "source",
-          "doseNumber",
-          "doseTotal",
-          "booster",
-          "provenance",
-          "confidence",
-          "flags",
-          "impact",
-          "alternatives",
-          "suggestions",
-          "crop"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "page": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "row": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "date": {
-            "$ref": "#/components/schemas/EntryDate"
-          },
-          "product": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "productRaw": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "label": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/LabelTranscript"
-              }
-            ]
-          },
-          "antigens": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "match": {
-            "$ref": "#/components/schemas/MatchKind"
-          },
-          "source": {
-            "$ref": "#/components/schemas/EntrySource"
-          },
-          "doseNumber": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "doseTotal": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "booster": {
-            "type": "boolean"
-          },
-          "provenance": {
-            "$ref": "#/components/schemas/Provenance"
-          },
-          "confidence": {
-            "$ref": "#/components/schemas/EntryConfidence"
-          },
-          "flags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "impact": {
-            "$ref": "#/components/schemas/Impact"
-          },
-          "alternatives": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EntryAlternative"
-            }
-          },
-          "suggestions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProductSuggestion"
-            }
-          },
-          "crop": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "BookletPage": {
-        "required": [
-          "page",
-          "photo",
-          "side",
-          "header",
-          "rows"
-        ],
-        "type": "object",
-        "properties": {
-          "page": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "photo": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "side": {
-            "type": "string"
-          },
-          "header": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "rows": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "status": {
-            "$ref": "#/components/schemas/PageStatus"
-          }
-        }
-      },
-      "BookletReadEvent": {
-        "required": [
-          "type"
-        ],
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string"
-          },
-          "progress": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ReadProgress"
-              }
-            ]
-          },
-          "result": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/BookletResult"
-              }
-            ]
-          },
-          "error": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "BookletResult": {
-        "required": [
-          "birthdate",
-          "pages",
-          "entries",
-          "reviewQueue",
-          "missingVaccines",
-          "model",
-          "secondPass",
-          "warnings",
-          "elapsedMs"
-        ],
-        "type": "object",
-        "properties": {
-          "birthdate": {
-            "$ref": "#/components/schemas/BirthdateReading"
-          },
-          "pages": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BookletPage"
-            }
-          },
-          "entries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BookletEntry"
-            }
-          },
-          "reviewQueue": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "missingVaccines": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "model": {
-            "type": "string"
-          },
-          "secondPass": {
-            "type": "boolean"
-          },
-          "warnings": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "elapsedMs": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int64"
-          }
-        }
-      },
-      "BookletStatus": {
-        "required": [
-          "running",
-          "model",
-          "fallbackModel",
-          "modelInstalled",
-          "secondPass"
-        ],
-        "type": "object",
-        "properties": {
-          "running": {
-            "type": "boolean"
-          },
-          "model": {
-            "type": "string"
-          },
-          "fallbackModel": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "modelInstalled": {
-            "type": "boolean"
-          },
-          "secondPass": {
-            "type": "boolean"
-          }
-        }
-      },
       "CantonSource": {
         "required": [
           "title",
@@ -828,168 +476,6 @@
           }
         }
       },
-      "ConfirmedEntry": {
-        "required": [
-          "id",
-          "include",
-          "date",
-          "precision",
-          "antigens",
-          "product",
-          "doseNumber",
-          "booster",
-          "provenance"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "include": {
-            "type": "boolean"
-          },
-          "date": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "precision": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/DatePrecision"
-              }
-            ]
-          },
-          "antigens": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "product": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "doseNumber": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "booster": {
-            "type": "boolean"
-          },
-          "provenance": {
-            "$ref": "#/components/schemas/Provenance"
-          }
-        }
-      },
-      "ConfirmProblem": {
-        "required": [
-          "entryId",
-          "code"
-        ],
-        "type": "object",
-        "properties": {
-          "entryId": {
-            "type": "string"
-          },
-          "code": {
-            "type": "string"
-          }
-        }
-      },
-      "ConfirmRequest": {
-        "required": [
-          "birthdate",
-          "entries"
-        ],
-        "type": "object",
-        "properties": {
-          "birthdate": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "entries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ConfirmedEntry"
-            }
-          }
-        }
-      },
-      "ConfirmResult": {
-        "required": [
-          "history",
-          "counter",
-          "problems"
-        ],
-        "type": "object",
-        "properties": {
-          "history": {
-            "$ref": "#/components/schemas/VaccinationHistory"
-          },
-          "counter": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CounterDose"
-            }
-          },
-          "problems": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ConfirmProblem"
-            }
-          }
-        }
-      },
-      "CounterDose": {
-        "required": [
-          "vaccine",
-          "date",
-          "precision",
-          "doseNumber",
-          "entryId"
-        ],
-        "type": "object",
-        "properties": {
-          "vaccine": {
-            "type": "string"
-          },
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "precision": {
-            "$ref": "#/components/schemas/DatePrecision"
-          },
-          "doseNumber": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "entryId": {
-            "type": "string"
-          }
-        }
-      },
       "Coverage": {
         "required": [
           "key"
@@ -1007,163 +493,6 @@
               {
                 "$ref": "#/components/schemas/SourceRef"
               }
-            ]
-          }
-        }
-      },
-      "DateCandidate": {
-        "required": [
-          "date",
-          "precision"
-        ],
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "precision": {
-            "$ref": "#/components/schemas/DatePrecision"
-          }
-        }
-      },
-      "DatePrecision": {
-        "enum": [
-          "Day",
-          "Month",
-          "Year",
-          null
-        ]
-      },
-      "EntryAlternative": {
-        "required": [
-          "pass",
-          "date",
-          "product",
-          "antigens"
-        ],
-        "type": "object",
-        "properties": {
-          "pass": {
-            "type": "string"
-          },
-          "date": {
-            "$ref": "#/components/schemas/EntryDate"
-          },
-          "product": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "antigens": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "EntryConfidence": {
-        "enum": [
-          "High",
-          "NeedsReview"
-        ]
-      },
-      "EntryDate": {
-        "required": [
-          "value",
-          "precision",
-          "candidates",
-          "raw"
-        ],
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "precision": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/DatePrecision"
-              }
-            ]
-          },
-          "candidates": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DateCandidate"
-            }
-          },
-          "raw": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "EntrySource": {
-        "enum": [
-          "Label",
-          "Handwriting"
-        ]
-      },
-      "HistoryDose": {
-        "required": [
-          "antigen",
-          "date",
-          "precision",
-          "product",
-          "doseNumber",
-          "booster",
-          "provenance",
-          "sourceEntryId"
-        ],
-        "type": "object",
-        "properties": {
-          "antigen": {
-            "type": "string"
-          },
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "precision": {
-            "$ref": "#/components/schemas/DatePrecision"
-          },
-          "product": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "doseNumber": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "booster": {
-            "type": "boolean"
-          },
-          "provenance": {
-            "$ref": "#/components/schemas/Provenance"
-          },
-          "sourceEntryId": {
-            "type": [
-              "null",
-              "string"
             ]
           }
         }
@@ -1243,66 +572,6 @@
           }
         }
       },
-      "IFormFile": {
-        "type": "string",
-        "format": "binary"
-      },
-      "IFormFileCollection": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/IFormFile"
-        }
-      },
-      "Impact": {
-        "enum": [
-          "None",
-          "NoImpact",
-          "ImpactsResult"
-        ]
-      },
-      "LabelTranscript": {
-        "required": [
-          "brand",
-          "subtitle",
-          "lot",
-          "exp"
-        ],
-        "type": "object",
-        "properties": {
-          "brand": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "subtitle": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "lot": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "exp": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "MatchKind": {
-        "enum": [
-          "Exact",
-          "Partial",
-          "Fuzzy",
-          "None"
-        ]
-      },
       "Msg": {
         "required": [
           "key"
@@ -1320,13 +589,70 @@
           }
         }
       },
-      "PageStatus": {
-        "enum": [
-          "Read",
-          "Unreadable",
-          "TimedOut"
+      "PairCreated": {
+        "required": [
+          "room",
+          "code",
+          "hostKey",
+          "phoneKey",
+          "phoneBaseUrl",
+          "expiresAt",
+          "iceServers"
         ],
-        "default": "Read"
+        "type": "object",
+        "properties": {
+          "room": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "hostKey": {
+            "type": "string"
+          },
+          "phoneKey": {
+            "type": "string"
+          },
+          "phoneBaseUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "iceServers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PairJoined": {
+        "required": [
+          "code",
+          "expiresAt",
+          "iceServers"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "iceServers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "PharmacyDecision": {
         "required": [
@@ -1353,116 +679,6 @@
             "items": {
               "$ref": "#/components/schemas/CantonSource"
             }
-          }
-        }
-      },
-      "ProblemDetails": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "title": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "status": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "detail": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "instance": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "ProductSuggestion": {
-        "required": [
-          "product",
-          "antigens"
-        ],
-        "type": "object",
-        "properties": {
-          "product": {
-            "type": "string"
-          },
-          "antigens": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "Provenance": {
-        "enum": [
-          "Original",
-          "Copied",
-          "PatientReported"
-        ]
-      },
-      "ReadProgress": {
-        "required": [
-          "pages",
-          "pagesRead",
-          "rows",
-          "rowsRead"
-        ],
-        "type": "object",
-        "properties": {
-          "pages": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "pagesRead": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "rows": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "rowsRead": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "modelLoading": {
-            "type": "boolean",
-            "default": false
           }
         }
       },
@@ -1546,25 +762,33 @@
           }
         }
       },
-      "VaccinationHistory": {
-        "required": [
-          "birthdate",
-          "doses"
-        ],
+      "SseItemOfstring": {
         "type": "object",
         "properties": {
-          "birthdate": {
+          "data": {
             "type": [
               "null",
               "string"
-            ],
-            "format": "date"
+            ]
           },
-          "doses": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/HistoryDose"
-            }
+          "eventType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "eventId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reconnectionInterval": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       }
@@ -1578,7 +802,7 @@
       "name": "Rules"
     },
     {
-      "name": "Booklet"
+      "name": "Pairing"
     }
   ]
 }

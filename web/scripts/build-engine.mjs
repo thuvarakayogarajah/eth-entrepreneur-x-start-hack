@@ -1,4 +1,4 @@
-// Builds the rules engine (src/VaccNav.Wasm) to WebAssembly into public/engine/_framework, where the app loads it.
+// Builds the rules engine and booklet analysis (src/VaccNav.Wasm) to WebAssembly into public/engine/_framework, where the app loads it.
 // Rebuilds only when an input is newer than the build. Without a .NET SDK (e.g. the Docker node stage, which gets a
 // prebuilt copy) an existing build is used as is.
 // Usage: node scripts/build-engine.mjs [--force]
@@ -12,7 +12,7 @@ const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const root = path.resolve(web, '..')
 const out = path.join(web, 'public', 'engine', '_framework')
 const marker = path.join(out, 'dotnet.js')
-const inputs = ['src/VaccNav.Engine', 'src/VaccNav.Wasm', 'data/cantons.json', 'data/sources.json', 'data/rules', 'Directory.Build.props']
+const inputs = ['src/VaccNav.Engine', 'src/VaccNav.Booklet', 'src/VaccNav.Wasm', 'data/cantons.json', 'data/sources.json', 'data/rules', 'data/booklet', 'Directory.Build.props']
 
 function newest(p) {
   if (!existsSync(p)) return 0

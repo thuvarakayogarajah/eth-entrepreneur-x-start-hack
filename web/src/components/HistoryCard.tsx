@@ -1,14 +1,13 @@
 import { useTranslation } from 'react-i18next'
 
 import { BookletEntries } from '@/components/BookletEntries'
-import { BookletUpload } from '@/components/BookletUpload'
 import { HistoryRows } from '@/components/HistoryRows'
+import { PhoneScan } from '@/components/PhoneScan'
 import { Card, CardContent } from '@/components/ui/card'
 import { EMPTY_REVIEW } from '@/lib/bookletApi'
 import { fromBooklet, withoutBooklet } from '@/lib/history'
 import type { Vaccine } from '@/lib/rules'
 import { ageOn, type PatientState } from '@/lib/patient'
-import { useSound } from '@/lib/useSound'
 
 export function HistoryCard({ value, onChange, focus }: {
   value: PatientState
@@ -17,8 +16,7 @@ export function HistoryCard({ value, onChange, focus }: {
   focus: { v: Vaccine; k: number } | null
 }) {
   const { t } = useTranslation()
-  const { history, photos, booklet, review } = value
-  const { play } = useSound()
+  const { history, booklet, review } = value
 
   return (
     <Card>
@@ -26,14 +24,9 @@ export function HistoryCard({ value, onChange, focus }: {
         <h2 className="text-lg font-bold">{t('history.title')}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{t('history.hint')}</p>
 
-        {/* Booklet pages: read automatically, and shown so the pharmacist can check or type the doses. */}
+        {/* The booklet is scanned in the mobile app and sent straight to this browser; checked in the review below. */}
         <div className="mt-4">
-          <BookletUpload
-            photos={photos}
-            onPhotos={p => {
-              if (p.length > photos.length) play('attach')
-              onChange({ photos: p })
-            }}
+          <PhoneScan
             result={booklet}
             // A new reading (or changed pages) starts a new review; doses from the old one no longer count.
             onResult={r => onChange({ booklet: r, review: EMPTY_REVIEW, history: withoutBooklet(history), birthdate: null })}
@@ -53,12 +46,12 @@ export function HistoryCard({ value, onChange, focus }: {
                 }
               />
             )}
-          </BookletUpload>
+          </PhoneScan>
         </div>
 
         {/* One block per vaccine: vaccinated or not; if vaccinated, only the last dose and how many doses
             (the engine needs nothing else, except the first TBE dose when there are exactly two). */}
-        {/* Or type it in: the same history, without a photo. */}
+        {/* Or type it in: the same history, without the phone. */}
         <div className="mt-6 flex items-center gap-3 text-sm font-bold text-muted-foreground">
           <span aria-hidden className="h-px flex-1 bg-border" />
           {t('history.orManual')}

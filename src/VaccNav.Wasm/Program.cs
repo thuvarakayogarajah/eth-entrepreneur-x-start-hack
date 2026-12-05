@@ -1,6 +1,10 @@
 using System.Runtime.InteropServices.JavaScript;
 using System.Runtime.Versioning;
 using System.Text.Json;
+using VaccNav.Booklet;
+using VaccNav.Booklet.Analysis;
+using VaccNav.Booklet.Normalize;
+using VaccNav.Booklet.Phone;
 using VaccNav.Engine.Rules;
 
 // Nothing to do at start-up: the frontend calls the exported methods below.
@@ -41,6 +45,40 @@ namespace VaccNav.Wasm
             var response = Counter.Assess(Engine.Value, req, today);
             return JsonSerializer.Serialize(response, CounterJson.Default.AssessResponse);
         }
+
+        /// <summary>
+        /// Analyse a booklet transcribed on the phone (JSON as in docs/phone-handoff.md): dates, products, plausibility
+        /// and whether an uncertain entry changes the answer. Returns the review list (BookletResult) as JSON.
+        /// </summary>
+        [JSExport]
+        public static string AnalyzeBooklet(string bookletJson)
+        {
+            var booklet = JsonSerializer.Deserialize(bookletJson, BookletJson.Default.PhoneBooklet)
+                ?? throw new ArgumentException("Empty booklet.");
+            var result = PhoneImport.Analyze(booklet, Analyzer.Value, new RulesOptions().Today);
+            return JsonSerializer.Serialize(result, BookletJson.Default.BookletResult);
+        }
+
+        /// <summary>The reviewed entries -> clean vaccination history for the counter (same as POST /api/booklet/confirm was).</summary>
+        [JSExport]
+        public static string ConfirmBooklet(string requestJson)
+        {
+            var request = JsonSerializer.Deserialize(requestJson, BookletJson.Default.ConfirmRequest)
+                ?? throw new ArgumentException("Empty request.");
+            var result = BookletConfirmer.Confirm(request, new RulesOptions().Today);
+            return JsonSerializer.Serialize(result, BookletJson.Default.ConfirmResult);
+        }
+
+        /// <summary>One choice per antigen set of the product table, for "Change vaccine" in the review.</summary>
+        [JSExport]
+        public static string BookletProducts() =>
+            JsonSerializer.Serialize(Catalog.Value.Choices(), BookletJson.Default.IReadOnlyListProductSuggestion);
+
+        private static readonly Lazy<ProductCatalog> Catalog = new(() => ProductCatalog.Parse(Resource("products.csv")));
+
+        // The real rules decide whether an uncertain entry changes the answer.
+        private static readonly Lazy<BookletAnalyzer> Analyzer = new(() =>
+            new BookletAnalyzer(Catalog.Value, new RulesHistoryEvaluator(Engine.Value), new BookletOptions()));
 
         private static string Resource(string name)
         {

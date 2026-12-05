@@ -40,22 +40,16 @@
   },
   "history": {
     "title": "Storia vaccinale",
-    "hint": "Per ogni vaccino scegliere «Vaccinato» o «Non vaccinato»; se vaccinato, inserire solo l’ultima dose e il numero di dosi (a mano o dalla foto del libretto). I vaccini evidenziati servono ancora per la raccomandazione.",
+    "hint": "Scansionare il libretto con l’app Helvaxtia, oppure scegliere per ogni vaccino «Vaccinato» o «Non vaccinato»; se vaccinato, inserire solo l’ultima dose e il numero di dosi.",
     "add": "Inserire l’ultima dose",
     "vaccine": "Vaccino",
     "date": "Data",
     "dose": "Dose n.",
     "remove": "Rimuovi",
     "empty": "Nessuna dose inserita.",
-    "photoAlt": "Foto del libretto vaccinale",
-    "zoom": "Ingrandisci la foto",
     "close": "Chiudi",
     "noneConfirmed": "Confermato: non vaccinato",
     "doseShort": "N.",
-    "takePhoto": "Scatta una foto",
-    "choosePhoto": "Scegli una foto",
-    "capture": "Scatta",
-    "cameraFailed": "Fotocamera non disponibile o non consentita. Scegli una foto.",
     "optional": "facoltativo",
     "lastDose": "Ultima dose",
     "count": "Numero di dosi",
@@ -317,8 +311,6 @@
     "close": "Chiudi"
   },
   "booklet": {
-    "chooseFiles": "Scegli file",
-    "formats": "JPG, PNG, HEIC o PDF, più pagine alla volta (fino a {{n}}). Puoi anche trascinare i file qui.",
     "pages": {
       "Unreadable": "Non è stato possibile leggere la pagina {{page}} (foto {{photo}}{{side}}).",
       "TimedOut": "La pagina {{page}} (foto {{photo}}{{side}}) non è stata letta in tempo.",
@@ -332,39 +324,6 @@
       "accepted_one": "Confermato: si continua senza questa pagina. Le sue voci mancano nel risultato.",
       "accepted_other": "Confermato: si continua senza queste {{count}} pagine. Le loro voci mancano nel risultato.",
       "open": "Non tutte le pagine sono state lette: rileggerle prima, oppure continuare consapevolmente senza di esse."
-    },
-    "photoN": "pagina {{n}}",
-    "removePage": "Rimuovi pagina",
-    "addPhoto": "Foto",
-    "addFile": "File",
-    "read_one": "Leggi libretto (1 pagina)",
-    "read_other": "Leggi libretto ({{count}} pagine)",
-    "reading_one": "Lettura di 1 pagina …",
-    "reading_other": "Lettura di {{count}} pagine …",
-    "readingHint": "Di solito richiede 10–20 secondi, al massimo 30. Quanto letto fino ad allora viene mostrato.",
-    "converting": "Preparazione delle pagine …",
-    "unavailable": "La lettura automatica non è disponibile su questo dispositivo. Inserisci le dosi a mano.",
-    "summary_one": "1 voce trovata su {{pages}} pagine.",
-    "summary_other": "{{count}} voci trovate su {{pages}} pagine.",
-    "toReview_one": "1 voce da verificare.",
-    "toReview_other": "{{count}} voci da verificare.",
-    "noReview": "Niente da verificare.",
-    "privacy": "Le foto restano su questo dispositivo e vengono eliminate dopo la lettura.",
-    "problem": {
-      "type": "tipo di file non supportato (JPG, PNG, HEIC o PDF).",
-      "size": "file troppo grande (max. 15 MB).",
-      "unreadable": "impossibile aprire il file.",
-      "tooMany": "non aggiunto, al massimo {{n}} pagine."
-    },
-    "error": {
-      "no_photos": "Nessuna pagina inviata.",
-      "too_many_photos": "Troppe pagine: al massimo {{n}}.",
-      "photo_size": "Una pagina è troppo grande (max. 15 MB).",
-      "not_an_image": "Una pagina non è leggibile come immagine. Rifai la foto.",
-      "unsupported_format": "Una pagina ha un formato che il lettore non può aprire. Aggiungila di nuovo qui.",
-      "reader_unavailable": "La lettura automatica non è disponibile. Inserisci le dosi a mano.",
-      "network": "Il servizio locale non risponde. Inserisci le dosi a mano.",
-      "unknown": "Lettura non riuscita. Riprova o inserisci le dosi a mano."
     },
     "list": {
       "title": "Letto dal libretto",
@@ -469,15 +428,6 @@
       "COPIED": "Ricopiata, non la voce originale.",
       "PATIENT_REPORTED": "Solo dichiarazione della persona, senza prova.",
       "other": "Confrontare con il libretto."
-    },
-    "progress": {
-      "label": "Avanzamento della lettura",
-      "preparing": "Preparazione delle foto …",
-      "loadingModel": "Caricamento del modello di lettura (solo dopo l’avvio o una lunga pausa) …",
-      "pages": "Pagina {{done}} di {{total}} letta …",
-      "rows": "Rilettura delle righe incerte: {{done}} di {{total}} …",
-      "checking": "Verifica delle voci …",
-      "seconds": "{{s}} s"
     }
   },
   "antigen": {
@@ -544,5 +494,39 @@
     "toOverview": "Alla panoramica",
     "ageFirst": "Inserire prima un’età valida.",
     "noQuestions": "Nessuna altra domanda. Avanti alla panoramica."
+  },
+  "phone": {
+    "title": "Scansionare il libretto con il telefono",
+    "intro": "L’app Helvaxtia legge il libretto delle vaccinazioni sul telefono e lo invia direttamente qui. Poi verifica le voci qui sotto.",
+    "show": "Mostra codice QR",
+    "scanAgain": "Scansiona di nuovo",
+    "newCode": "Nuovo codice",
+    "cancel": "Annulla",
+    "qrAlt": "Codice QR per collegare il telefono",
+    "code": "Codice",
+    "creating": "Creazione del codice …",
+    "waiting": "Scansiona con l’app Helvaxtia.",
+    "waitingHint": "Telefono e computer devono essere sulla stessa rete Wi-Fi. Il codice è valido 10 minuti.",
+    "unreachable": "Il telefono non può raggiungere questo computer come «localhost».",
+    "unreachableHint": "Apri l’app tramite l’indirizzo di rete del computer o avviala con scripts/start.sh.",
+    "connecting": "Telefono trovato, connessione diretta in corso …",
+    "connected": "Telefono collegato.",
+    "checkCode": "Sul telefono deve apparire lo stesso codice. Ora scansiona il libretto.",
+    "receiving_one": "{{count}} pagina ricevuta …",
+    "receiving_other": "{{count}} pagine ricevute …",
+    "receivingOf": "Pagina {{n}} di {{total}} ricevuta …",
+    "done_one": "{{count}} pagina ricevuta. Verifica le voci qui sotto.",
+    "done_other": "{{count}} pagine ricevute. Verifica le voci qui sotto.",
+    "expired": "Il codice è scaduto.",
+    "privacy": "I dati vanno direttamente e cifrati dal telefono a questo browser, non tramite un server.",
+    "sameWifi": "Telefono e computer sono sulla stessa rete Wi-Fi? Le reti ospiti spesso impediscono ai dispositivi di comunicare.",
+    "error": {
+      "server": "Non è stato possibile creare il codice.",
+      "too_many": "Troppi codici aperti. Riprova tra qualche minuto.",
+      "no_direct_connection": "Nessuna connessione diretta con il telefono.",
+      "protocol": "La versione dell’app non corrisponde o i dati non sono validi.",
+      "cancelled_on_phone": "Annullato sul telefono.",
+      "lost": "La connessione con il telefono si è interrotta."
+    }
   }
 }

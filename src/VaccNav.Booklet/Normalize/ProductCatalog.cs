@@ -77,16 +77,20 @@ public sealed class ProductCatalog
 
     public int Count => _entries.Count;
 
-    public static ProductCatalog Load(string csvPath)
+    public static ProductCatalog Load(string csvPath) => Parse(File.ReadAllText(csvPath), csvPath);
+
+    /// <summary>The table from its text (the browser module has it embedded; there is no file system there).</summary>
+    public static ProductCatalog Parse(string csv, string source = "products.csv")
     {
         var rows = new List<(string, IReadOnlyList<string>)>();
         var header = true;
-        foreach (var line in File.ReadLines(csvPath))
+        foreach (var raw in csv.Split('\n'))
         {
+            var line = raw.TrimEnd('\r');
             if (line.Length == 0 || line.StartsWith('#')) continue;
             if (header) { header = false; continue; }
             var cols = line.Split(';');
-            if (cols.Length < 2) throw new InvalidDataException($"Bad line in {csvPath}: {line}");
+            if (cols.Length < 2) throw new InvalidDataException($"Bad line in {source}: {line}");
             var antigens = cols[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
             foreach (var spelling in cols[1].Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                 rows.Add((spelling, antigens));

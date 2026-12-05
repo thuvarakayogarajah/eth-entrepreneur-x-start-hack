@@ -5,7 +5,6 @@ Counter assistant that tells a pharmacist, in under 30 seconds, whether a person
 ## Prerequisites
 - .NET SDK 10 (pinned in `global.json`)
 - Node.js 24+ and npm
-- Ollama (only for the booklet reader)
 
 ## Run in development
 ```bash
@@ -26,11 +25,14 @@ Output: `artifacts/<runtime>/VaccNav.Api(.exe)`. Start it and open http://localh
 
 ## Run with Docker
 ```bash
-docker compose up -d --build       # http://localhost (also :5163); then start/stop from Docker Desktop
+scripts/start.sh                   # http://localhost (also :5163); then start/stop from Docker Desktop
 ```
-The port is bound to 127.0.0.1 only. The container talks to Ollama on the host (`host.docker.internal:11434`), because on macOS only native Ollama can use the GPU. To run Ollama in a container instead:
-```bash
-OLLAMA_BASE_URL=http://ollama:11434 docker compose --profile ollama up --build
-```
+The counter app is bound to 127.0.0.1 only. `scripts/start.sh` also publishes the phone port 8080 on the local network
+(pairing only) and puts this computer's address into the QR code, so the mobile app can connect. Plain
+`docker compose up -d --build` works too, without phone pairing.
+
+## Booklet scanning
+The booklet is scanned in the mobile app and sent directly to the counter browser (WebRTC, same Wi-Fi). The server only
+pairs the two devices with a QR code. See `docs/phone-handoff.md`; `phone.html` is a test stand-in for the app.
 
 See `CLAUDE.md` for architecture and conventions.

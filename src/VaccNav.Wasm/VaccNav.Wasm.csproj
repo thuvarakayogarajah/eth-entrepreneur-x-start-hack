@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\VaccNav.Engine\VaccNav.Engine.csproj" />
+    <!-- The booklet analysis: the phone's transcription is analysed here, in the browser (docs/phone-handoff.md). -->
+    <ProjectReference Include="..\VaccNav.Booklet\VaccNav.Booklet.csproj" />
   </ItemGroup>
 
   <!-- The same rule data the server uses, compiled into the module (no file system in the browser). -->
@@ -28,6 +30,7 @@
     <EmbeddedResource Include="..\..\data\cantons.json" LogicalName="cantons.json" />
     <EmbeddedResource Include="..\..\data\sources.json" LogicalName="sources.json" />
     <EmbeddedResource Include="..\..\data\rules\passages.json" LogicalName="passages.json" />
+    <EmbeddedResource Include="..\..\data\booklet\products.csv" LogicalName="products.csv" />
   </ItemGroup>
 
 </Project>

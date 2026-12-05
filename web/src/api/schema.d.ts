@@ -37,15 +37,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/booklet/status": {
+    "/api/pair": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Is the local reading model available? If not, the UI offers manual entry. */
-        get: operations["GetBookletStatus"];
+        get?: never;
+        put?: never;
+        /** Open a pairing room (web app). The phone URL goes into the QR code. */
+        post: operations["CreatePairRoom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pair/{room}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The phone joins with the key from the QR code (header X-Pair-Key). */
+        post: operations["JoinPairRoom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pair/{room}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Server-sent events for one side: joined, signal, closed, expired. ?key= the side's key. */
+        get: operations["PairEvents"];
         put?: never;
         post?: never;
         delete?: never;
@@ -54,7 +88,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/booklet/read": {
+    "/api/pair/{room}/signal": {
         parameters: {
             query?: never;
             header?: never;
@@ -63,15 +97,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Photos of booklet pages in, transcribed and checked entries out. Nothing is stored. */
-        post: operations["ReadBooklet"];
+        /** Pass a WebRTC set-up message (offer, answer, candidate) to the other side. */
+        post: operations["PairSignal"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/booklet/read/stream": {
+    "/api/pair/{room}": {
         parameters: {
             query?: never;
             header?: never;
@@ -79,44 +113,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
-        /** Same as /read, streamed as newline-delimited JSON: progress lines, then the result (R7.4). */
-        post: operations["ReadBookletStream"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/booklet/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Entries as confirmed by the pharmacist in, clean vaccination history out. */
-        post: operations["ConfirmBooklet"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/booklet/products": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The vaccines of the product table, one per antigen set, for "Change vaccine" in the review. */
-        get: operations["GetBookletProducts"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Close the room (connected, cancelled or done). */
+        delete: operations["ClosePairRoom"];
         options?: never;
         head?: never;
         patch?: never;
@@ -169,74 +169,6 @@ export interface components {
             stops: components["schemas"]["Msg"][];
             situations: components["schemas"]["SituationResult"][];
         };
-        BirthdateReading: {
-            /** Format: date */
-            value: null | string;
-            confidence: string;
-            raw: null | string;
-        };
-        BookletEntry: {
-            id: string;
-            /** Format: int32 */
-            page: number | string;
-            /** Format: int32 */
-            row: number | string;
-            date: components["schemas"]["EntryDate"];
-            product: null | string;
-            productRaw: null | string;
-            label: null | components["schemas"]["LabelTranscript"];
-            antigens: string[];
-            match: components["schemas"]["MatchKind"];
-            source: components["schemas"]["EntrySource"];
-            /** Format: int32 */
-            doseNumber: null | number | string;
-            /** Format: int32 */
-            doseTotal: null | number | string;
-            booster: boolean;
-            provenance: components["schemas"]["Provenance"];
-            confidence: components["schemas"]["EntryConfidence"];
-            flags: string[];
-            impact: components["schemas"]["Impact"];
-            alternatives: components["schemas"]["EntryAlternative"][];
-            suggestions: components["schemas"]["ProductSuggestion"][];
-            crop: null | string;
-        };
-        BookletPage: {
-            /** Format: int32 */
-            page: number | string;
-            /** Format: int32 */
-            photo: number | string;
-            side: string;
-            header: null | string;
-            /** Format: int32 */
-            rows: number | string;
-            status?: components["schemas"]["PageStatus"];
-        };
-        BookletReadEvent: {
-            type: string;
-            progress?: null | components["schemas"]["ReadProgress"];
-            result?: null | components["schemas"]["BookletResult"];
-            error?: null | string;
-        };
-        BookletResult: {
-            birthdate: components["schemas"]["BirthdateReading"];
-            pages: components["schemas"]["BookletPage"][];
-            entries: components["schemas"]["BookletEntry"][];
-            reviewQueue: string[];
-            missingVaccines: string[];
-            model: string;
-            secondPass: boolean;
-            warnings: string[];
-            /** Format: int64 */
-            elapsedMs: number | string;
-        };
-        BookletStatus: {
-            running: boolean;
-            model: string;
-            fallbackModel: null | string;
-            modelInstalled: boolean;
-            secondPass: boolean;
-        };
         CantonSource: {
             title: string;
             url: string;
@@ -246,81 +178,9 @@ export interface components {
             pharmaSuisse: string;
             differs: boolean;
         };
-        ConfirmedEntry: {
-            id: string;
-            include: boolean;
-            /** Format: date */
-            date: null | string;
-            precision: null | components["schemas"]["DatePrecision"];
-            antigens: string[];
-            product: null | string;
-            /** Format: int32 */
-            doseNumber: null | number | string;
-            booster: boolean;
-            provenance: components["schemas"]["Provenance"];
-        };
-        ConfirmProblem: {
-            entryId: string;
-            code: string;
-        };
-        ConfirmRequest: {
-            /** Format: date */
-            birthdate: null | string;
-            entries: components["schemas"]["ConfirmedEntry"][];
-        };
-        ConfirmResult: {
-            history: components["schemas"]["VaccinationHistory"];
-            counter: components["schemas"]["CounterDose"][];
-            problems: components["schemas"]["ConfirmProblem"][];
-        };
-        CounterDose: {
-            vaccine: string;
-            /** Format: date */
-            date: string;
-            precision: components["schemas"]["DatePrecision"];
-            /** Format: int32 */
-            doseNumber: null | number | string;
-            entryId: string;
-        };
         Coverage: {
             key: string;
             source?: null | components["schemas"]["SourceRef"];
-        };
-        DateCandidate: {
-            /** Format: date */
-            date: string;
-            precision: components["schemas"]["DatePrecision"];
-        };
-        /** @enum {unknown} */
-        DatePrecision: "Day" | "Month" | "Year" | null;
-        EntryAlternative: {
-            pass: string;
-            date: components["schemas"]["EntryDate"];
-            product: null | string;
-            antigens: string[];
-        };
-        /** @enum {unknown} */
-        EntryConfidence: "High" | "NeedsReview";
-        EntryDate: {
-            /** Format: date */
-            value: null | string;
-            precision: null | components["schemas"]["DatePrecision"];
-            candidates: components["schemas"]["DateCandidate"][];
-            raw: null | string;
-        };
-        /** @enum {unknown} */
-        EntrySource: "Label" | "Handwriting";
-        HistoryDose: {
-            antigen: string;
-            /** Format: date */
-            date: string;
-            precision: components["schemas"]["DatePrecision"];
-            product: null | string;
-            /** Format: int32 */
-            doseNumber: null | number | string;
-            booster: boolean;
-            provenance: components["schemas"]["Provenance"];
-            sourceEntryId: null | string;
         };
         HistoryEntry: {
             vaccine: string;
@@ -340,58 +200,30 @@ export interface components {
                 [key: string]: string[];
             };
         };
-        /** Format: binary */
-        IFormFile: string;
-        IFormFileCollection: components["schemas"]["IFormFile"][];
-        /** @enum {unknown} */
-        Impact: "None" | "NoImpact" | "ImpactsResult";
-        LabelTranscript: {
-            brand: null | string;
-            subtitle: null | string;
-            lot: null | string;
-            exp: null | string;
-        };
-        /** @enum {unknown} */
-        MatchKind: "Exact" | "Partial" | "Fuzzy" | "None";
         Msg: {
             key: string;
             params?: null | Record<string, never>;
         };
-        /**
-         * @default Read
-         * @enum {unknown}
-         */
-        PageStatus: "Read" | "Unreadable" | "TimedOut";
+        PairCreated: {
+            room: string;
+            code: string;
+            hostKey: string;
+            phoneKey: string;
+            phoneBaseUrl: null | string;
+            /** Format: date-time */
+            expiresAt: string;
+            iceServers: string[];
+        };
+        PairJoined: {
+            code: string;
+            /** Format: date-time */
+            expiresAt: string;
+            iceServers: string[];
+        };
         PharmacyDecision: {
             ok: null | boolean;
             msgs: components["schemas"]["Msg"][];
             sources: components["schemas"]["CantonSource"][];
-        };
-        ProblemDetails: {
-            type?: null | string;
-            title?: null | string;
-            /** Format: int32 */
-            status?: null | number | string;
-            detail?: null | string;
-            instance?: null | string;
-        };
-        ProductSuggestion: {
-            product: string;
-            antigens: string[];
-        };
-        /** @enum {unknown} */
-        Provenance: "Original" | "Copied" | "PatientReported";
-        ReadProgress: {
-            /** Format: int32 */
-            pages: number | string;
-            /** Format: int32 */
-            pagesRead: number | string;
-            /** Format: int32 */
-            rows: number | string;
-            /** Format: int32 */
-            rowsRead: number | string;
-            /** @default false */
-            modelLoading: boolean;
         };
         SituationResult: {
             id: string;
@@ -409,10 +241,11 @@ export interface components {
             page: number | string;
             passage?: null | string;
         };
-        VaccinationHistory: {
-            /** Format: date */
-            birthdate: null | string;
-            doses: components["schemas"]["HistoryDose"][];
+        SseItemOfstring: {
+            data?: null | string;
+            eventType?: null | string;
+            eventId?: null | string;
+            reconnectionInterval?: null | string;
         };
     };
     responses: never;
@@ -474,7 +307,7 @@ export interface operations {
             };
         };
     };
-    GetBookletStatus: {
+    CreatePairRoom: {
         parameters: {
             query?: never;
             header?: never;
@@ -489,25 +322,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BookletStatus"];
+                    "application/json": components["schemas"]["PairCreated"];
                 };
             };
         };
     };
-    ReadBooklet: {
+    JoinPairRoom: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                room: string;
+            };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    photos: components["schemas"]["IFormFileCollection"];
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -515,25 +344,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BookletResult"];
+                    "application/json": components["schemas"]["PairJoined"];
                 };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
-    ReadBookletStream: {
+    PairEvents: {
         parameters: {
-            query?: never;
+            query?: {
+                key?: string;
+            };
             header?: never;
-            path?: never;
+            path: {
+                room: string;
+            };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    photos: components["schemas"]["IFormFileCollection"];
-                };
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -541,8 +382,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/x-ndjson": components["schemas"]["BookletReadEvent"];
+                    "text/event-stream": components["schemas"]["SseItemOfstring"];
                 };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PairSignal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                room: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Bad Request */
             400: {
@@ -550,61 +418,42 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                    "application/json": string;
                 };
             };
-            /** @description Unsupported Media Type */
-            415: {
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
+                content?: never;
             };
         };
     };
-    ConfirmBooklet: {
+    ClosePairRoom: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ConfirmRequest"];
+            path: {
+                room: string;
             };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConfirmResult"];
-                };
-            };
-        };
-    };
-    GetBookletProducts: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description OK */
-            200: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ProductSuggestion"][];
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
                 };
+                content?: never;
             };
         };
     };
