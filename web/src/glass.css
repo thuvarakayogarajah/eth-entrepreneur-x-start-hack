@@ -1,5 +1,5 @@
 /* Glass design layer: a soft gradient backdrop with the counter-icons pattern, frosted (glass) surfaces,
-   gradient primary buttons. Imported after index.css. Cards are clear glass (strong blur keeps text readable over the orbs and icons);
+   gradient primary buttons. Imported after index.css. Cards are clear glass (strong blur keeps text readable over the germs and icons);
    with "reduce transparency" everything falls back to solid surfaces. Printing is unaffected (index.css). */
 
 :root {
@@ -19,13 +19,6 @@
     --card: var(--glass-bg);
     --popover: oklch(1 0 0 / 0.86);
     --muted: oklch(1 0 0 / 0.32);
-    /* Coloured orbs behind the glass (the classic glassmorphism look). */
-    --orbs:
-        radial-gradient(circle at 14% 24%, oklch(0.78 0.13 200) 0 9rem, transparent 9.6rem),
-        radial-gradient(circle at 86% 18%, oklch(0.74 0.15 290) 0 11rem, transparent 11.6rem),
-        radial-gradient(circle at 78% 82%, oklch(0.82 0.12 165) 0 8rem, transparent 8.6rem),
-        radial-gradient(circle at 26% 88%, oklch(0.8 0.12 30) 0 6rem, transparent 6.5rem);
-    --orbs-strength: 0.55;
 }
 .dark {
     --primary-2: oklch(0.72 0.12 280);
@@ -43,27 +36,11 @@
     --card: var(--glass-bg);
     --popover: oklch(0.22 0.03 250 / 0.9);
     --muted: oklch(1 0 0 / 0.06);
-    --orbs:
-        radial-gradient(circle at 14% 24%, oklch(0.55 0.13 205) 0 9rem, transparent 9.6rem),
-        radial-gradient(circle at 86% 18%, oklch(0.5 0.17 290) 0 11rem, transparent 11.6rem),
-        radial-gradient(circle at 78% 82%, oklch(0.55 0.12 170) 0 8rem, transparent 8.6rem),
-        radial-gradient(circle at 26% 88%, oklch(0.55 0.14 25) 0 6rem, transparent 6.5rem);
-    --orbs-strength: 0.6;
 }
 
-/* Backdrop: gradient light, coloured orbs, then the counter icons; all fixed while the content scrolls. */
+/* Backdrop: gradient light and the counter icons, fixed while the content scrolls; the glass germs float on top (Backdrop.tsx). */
 html { background: var(--backdrop); background-attachment: fixed; }
 body { background: transparent; min-height: 100svh; }
-body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -2;
-    pointer-events: none;
-    background: var(--orbs);
-    opacity: var(--orbs-strength);
-    filter: blur(2px);
-}
 body::before {
     content: "";
     position: fixed;
@@ -102,7 +79,7 @@ body::before {
 @media (prefers-reduced-transparency: reduce) {
     :root { --glass-bg: oklch(1 0 0); --popover: oklch(1 0 0); --muted: oklch(0.965 0.008 230); }
     .dark { --glass-bg: oklch(0.21 0.018 240); --popover: oklch(0.21 0.018 240); --muted: oklch(0.25 0.018 240); }
-    body::before, body::after { display: none; }
+    body::before, .backdrop-germs { display: none; }
 }
 
 @media print {
@@ -116,7 +93,14 @@ body::before {
         --glass-highlight: transparent;
     }
     html { background: #fff; }
-    body::before, body::after { display: none; }
+    body::before, .backdrop-germs { display: none; }
     .bg-card, [data-slot="card"], .glass { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
     .patient-sheet { background: #fff; }
 }
+
+/* The glass germs drift slowly (frozen by the reduced-motion rule in index.css). */
+@keyframes germ-float {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(6px, -14px) rotate(4deg); }
+}
+.germ-float { animation: germ-float 15s ease-in-out infinite; }

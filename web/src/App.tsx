@@ -3,6 +3,7 @@ import { ArrowLeftIcon, ArrowRightIcon, LockIcon, MessageCircleQuestionIcon } fr
 import { useTranslation } from 'react-i18next'
 
 import { AppHeader } from '@/components/AppHeader'
+import { Backdrop } from '@/components/Backdrop'
 import { CantonPicker } from '@/components/CantonPicker'
 import { HistoryCard } from '@/components/HistoryCard'
 import { PatientCard } from '@/components/PatientCard'
@@ -156,6 +157,7 @@ function App() {
 
   return (
     <div className="min-h-svh">
+      <Backdrop />
       <AppHeader canton={canton} onPickCanton={() => setPickerOpen(true)} onNewPatient={newPatient} canUndo={!!undo} onUndo={undoNewPatient} onHome={() => go('start')} minimal={step === null} />
 
       {step === null ? (
