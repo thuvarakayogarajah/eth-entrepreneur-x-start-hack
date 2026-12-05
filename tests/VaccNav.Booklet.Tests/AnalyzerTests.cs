@@ -136,6 +136,8 @@ public class AnalyzerTests
         Assert.Empty(e.Antigens);
         Assert.Contains(Flags.ProductUnknown, e.Flags);
         Assert.Equal(Impact.ImpactsResult, e.Impact);
+        // Offered as a one-click choice in the review, never applied.
+        Assert.Equal("Dukoral", Assert.Single(e.Suggestions).Product);
     }
 
     [Fact]

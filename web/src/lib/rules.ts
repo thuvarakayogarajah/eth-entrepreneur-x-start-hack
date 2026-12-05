@@ -75,7 +75,14 @@ export type Assessment = {
 }
 
 /** One documented dose, as entered at the counter or confirmed from the booklet. */
-export type HistoryEntry = { id: number; v: Vaccine; d: string; n: number | null }
+export type HistoryEntry = {
+  id: number
+  v: Vaccine
+  d: string
+  n: number | null
+  /** Booklet entry it was taken from (e.g. "p4r5"); absent for doses typed at the counter. */
+  src?: string
+}
 
 export type AssessRequest = {
   age: number

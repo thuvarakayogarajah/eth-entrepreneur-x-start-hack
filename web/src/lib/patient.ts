@@ -1,4 +1,4 @@
-import type { BookletResult } from '@/lib/bookletApi'
+import { EMPTY_REVIEW, type BookletResult, type BookletReview } from '@/lib/bookletApi'
 import type { BookletPhoto } from '@/lib/bookletFiles'
 import { REFERENCE_DATE, RISK_FLAGS, type AssessRequest, type HistoryEntry, type RiskFlag, type Vaccine } from '@/lib/rules'
 
@@ -19,6 +19,8 @@ export type PatientState = {
   photos: BookletPhoto[]
   /** What the reader found on them; cleared when the pages change. */
   booklet: BookletResult | null
+  /** The pharmacist's check of that reading; reset with it. */
+  review: BookletReview
 }
 
 export const EMPTY_PATIENT: PatientState = {
@@ -32,6 +34,7 @@ export const EMPTY_PATIENT: PatientState = {
   none: [],
   photos: [],
   booklet: null,
+  review: EMPTY_REVIEW,
 }
 
 export function ageError(age: string): 'err.age' | null {

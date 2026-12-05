@@ -1,13 +1,15 @@
 import { useEffect } from 'react'
-import { CircleAlertIcon, PlusIcon, XIcon } from 'lucide-react'
+import { BookOpenIcon, CircleAlertIcon, PlusIcon, XIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { BookletEntries } from '@/components/BookletEntries'
 import { BookletUpload } from '@/components/BookletUpload'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { REFERENCE_DATE, VACCINES, type HistoryEntry, type Vaccine } from '@/lib/rules'
+import { EMPTY_REVIEW, type CounterDose } from '@/lib/bookletApi'
 import { newEntryId, type PatientState } from '@/lib/patient'
 
 export function HistoryCard({ value, onChange, focusId }: {
@@ -17,7 +19,7 @@ export function HistoryCard({ value, onChange, focusId }: {
   focusId: number | null
 }) {
   const { t } = useTranslation()
-  const { entries, photos, booklet } = value
+  const { entries, photos, booklet, review } = value
 
   useEffect(() => {
     if (focusId === null) return
@@ -35,6 +37,12 @@ export function HistoryCard({ value, onChange, focusId }: {
     return id
   }
 
+  /** The reviewed booklet replaces the doses taken from it before; doses typed at the counter stay. */
+  const fromBooklet = (doses: CounterDose[]) => [
+    ...entries.filter(e => !e.src),
+    ...doses.map(d => ({ id: newEntryId(), v: d.vaccine as Vaccine, d: d.date, n: Number(d.doseNumber) || null, src: d.entryId })),
+  ]
+
   return (
     <Card>
       <CardContent>
@@ -47,8 +55,18 @@ export function HistoryCard({ value, onChange, focusId }: {
             photos={photos}
             onPhotos={p => onChange({ photos: p })}
             result={booklet}
-            onResult={r => onChange({ booklet: r })}
-          />
+            // A new reading (or changed pages) starts a new review; doses from the old one no longer count.
+            onResult={r => onChange({ booklet: r, review: EMPTY_REVIEW, entries: entries.filter(e => !e.src) })}
+          >
+            {booklet && (
+              <BookletEntries
+                result={booklet}
+                review={review}
+                onReview={r => onChange({ review: r })}
+                onApply={doses => onChange({ entries: fromBooklet(doses) })}
+              />
+            )}
+          </BookletUpload>
         </div>
 
         <div className="mt-4">
@@ -103,6 +121,12 @@ export function HistoryCard({ value, onChange, focusId }: {
                           onChange={ev => setEntry(e.id, { n: ev.target.value === '' ? null : Number(ev.target.value) })}
                         />
                       </div>
+                      {e.src && (
+                        <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                          <BookOpenIcon aria-hidden className="size-4 shrink-0" />
+                          {t('history.fromBooklet')}
+                        </p>
+                      )}
                       {future && (
                         <p id={`entry-error-${e.id}`} className="mt-1 flex items-center gap-1.5 text-sm font-bold text-destructive">
                           <CircleAlertIcon aria-hidden className="size-4 shrink-0" />

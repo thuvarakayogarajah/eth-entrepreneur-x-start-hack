@@ -46,7 +46,8 @@
     "takePhoto": "Foto aufnehmen",
     "choosePhoto": "Foto wählen",
     "capture": "Auslösen",
-    "cameraFailed": "Kamera nicht verfügbar oder nicht erlaubt. Bitte ein Foto wählen."
+    "cameraFailed": "Kamera nicht verfügbar oder nicht erlaubt. Bitte ein Foto wählen.",
+    "fromBooklet": "aus dem Büchlein"
   },
   "booklet": {
     "chooseFiles": "Dateien wählen",
@@ -115,6 +116,49 @@
       "provenance": {
         "Copied": "abgeschrieben",
         "PatientReported": "Angabe der Person"
+      }
+    },
+    "review": {
+      "confirm": "Stimmt",
+      "change": "Ändern",
+      "leaveOut": "Weglassen",
+      "undo": "Rückgängig",
+      "confirmed": "Bestätigt",
+      "changed": "Korrigiert",
+      "left": "Weggelassen",
+      "suggest": "Gemeint vielleicht:",
+      "suggestHint": "Nur ein Vorschlag nach dem geschriebenen Namen. Bitte im Büchlein oder bei der Person nachprüfen.",
+      "date": "Datum",
+      "vaccine": "Impfstoff",
+      "chooseVaccine": "Impfstoff wählen",
+      "partialDate": "Im Büchlein steht nur {{d}}.",
+      "productsFailed": "Impfstoffliste nicht verfügbar. Ist das Programm noch gestartet?",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "cropAlt": "Ausschnitt aus dem Büchlein, Seite {{page}}, Zeile {{row}}",
+      "cannotConfirm": "Datum oder Impfstoff fehlt: bitte ändern oder weglassen.",
+      "confirmNoImpact_one": "{{count}} Eintrag ohne Einfluss aufs Ergebnis bestätigen",
+      "confirmNoImpact_other": "{{count}} Einträge ohne Einfluss aufs Ergebnis bestätigen",
+      "open_one": "Noch {{count}} Eintrag prüfen, der das Ergebnis beeinflusst. Erst dann zählt das Büchlein.",
+      "open_other": "Noch {{count}} Einträge prüfen, die das Ergebnis beeinflussen. Erst dann zählt das Büchlein.",
+      "apply": "In die Beurteilung übernehmen",
+      "applying": "Wird übernommen …",
+      "applied_one": "{{count}} Dosis aus dem Büchlein zählt für das Ergebnis. Weitere Korrekturen werden sofort neu berechnet.",
+      "applied_other": "{{count}} Dosen aus dem Büchlein zählen für das Ergebnis. Weitere Korrekturen werden sofort neu berechnet.",
+      "notUsed_one": "{{count}} Eintrag konnte nicht verwendet werden (siehe oben).",
+      "notUsed_other": "{{count}} Einträge konnten nicht verwendet werden (siehe oben).",
+      "error": "Konnte nicht übernommen werden. Ist das Programm noch gestartet?",
+      "impact": {
+        "ImpactsResult": "beeinflusst das Ergebnis",
+        "NoImpact": "ändert das Ergebnis nicht"
+      },
+      "problem": {
+        "DATE_MISSING": "Nicht verwendet: Datum fehlt.",
+        "ANTIGENS_MISSING": "Nicht verwendet: Impfstoff unbekannt.",
+        "ANTIGEN_UNKNOWN": "Nicht verwendet: Impfstoff unbekannt.",
+        "DATE_IN_FUTURE": "Nicht verwendet: Datum liegt in der Zukunft.",
+        "DATE_BEFORE_BIRTH": "Nicht verwendet: Datum vor der Geburt.",
+        "other": "Nicht verwendet."
       }
     }
   },

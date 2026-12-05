@@ -81,6 +81,8 @@ public sealed record BookletEntry(
     IReadOnlyList<string> Flags,
     Impact Impact,
     IReadOnlyList<EntryAlternative> Alternatives,
+    /// <summary>For an unrecognised product only: what it might be ("Dukor.." -> Dukoral). The pharmacist picks one or not.</summary>
+    IReadOnlyList<ProductSuggestion> Suggestions,
     string? Crop);
 
 public sealed record BirthdateReading(DateOnly? Value, string Confidence, string? Raw);

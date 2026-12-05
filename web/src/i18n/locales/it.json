@@ -46,7 +46,8 @@
     "takePhoto": "Scatta una foto",
     "choosePhoto": "Scegli una foto",
     "capture": "Scatta",
-    "cameraFailed": "Fotocamera non disponibile o non consentita. Scegli una foto."
+    "cameraFailed": "Fotocamera non disponibile o non consentita. Scegli una foto.",
+    "fromBooklet": "dal libretto"
   },
   "booklet": {
     "chooseFiles": "Scegli file",
@@ -115,6 +116,49 @@
       "provenance": {
         "Copied": "ricopiato",
         "PatientReported": "secondo la persona"
+      }
+    },
+    "review": {
+      "confirm": "Corretto",
+      "change": "Modifica",
+      "leaveOut": "Escludi",
+      "undo": "Annulla",
+      "confirmed": "Confermato",
+      "changed": "Corretto",
+      "left": "Escluso",
+      "suggest": "Si intende forse:",
+      "suggestHint": "Solo un suggerimento in base al nome scritto. Verificare nel libretto o chiedere alla persona.",
+      "date": "Data",
+      "vaccine": "Vaccino",
+      "chooseVaccine": "Scegliere il vaccino",
+      "partialDate": "Nel libretto c'è solo {{d}}.",
+      "productsFailed": "Elenco dei vaccini non disponibile. Il programma è ancora avviato?",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "cropAlt": "Ritaglio dal libretto, pagina {{page}}, riga {{row}}",
+      "cannotConfirm": "Manca la data o il vaccino: modificare o escludere.",
+      "confirmNoImpact_one": "Confermare {{count}} voce senza effetto sul risultato",
+      "confirmNoImpact_other": "Confermare {{count}} voci senza effetto sul risultato",
+      "open_one": "Ancora {{count}} voce da verificare, che influisce sul risultato. Solo dopo il libretto conta.",
+      "open_other": "Ancora {{count}} voci da verificare, che influiscono sul risultato. Solo dopo il libretto conta.",
+      "apply": "Riprendere per la valutazione",
+      "applying": "Ripresa in corso …",
+      "applied_one": "{{count}} dose del libretto conta per il risultato. Le correzioni successive sono ricalcolate subito.",
+      "applied_other": "{{count}} dosi del libretto contano per il risultato. Le correzioni successive sono ricalcolate subito.",
+      "notUsed_one": "{{count}} voce non ha potuto essere utilizzata (vedi sopra).",
+      "notUsed_other": "{{count}} voci non hanno potuto essere utilizzate (vedi sopra).",
+      "error": "Ripresa non riuscita. Il programma è ancora avviato?",
+      "impact": {
+        "ImpactsResult": "influisce sul risultato",
+        "NoImpact": "non cambia il risultato"
+      },
+      "problem": {
+        "DATE_MISSING": "Non utilizzata: data mancante.",
+        "ANTIGENS_MISSING": "Non utilizzata: vaccino sconosciuto.",
+        "ANTIGEN_UNKNOWN": "Non utilizzata: vaccino sconosciuto.",
+        "DATE_IN_FUTURE": "Non utilizzata: data nel futuro.",
+        "DATE_BEFORE_BIRTH": "Non utilizzata: data prima della nascita.",
+        "other": "Non utilizzata."
       }
     }
   },

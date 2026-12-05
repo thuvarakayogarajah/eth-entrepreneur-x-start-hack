@@ -19,6 +19,21 @@ public class ConfirmerTests
         Assert.Empty(r.Problems);
         Assert.Equal(4, r.History.Doses.Count);
         Assert.All(r.History.Doses, d => Assert.Equal("p2r6", d.SourceEntryId));
+        // For the counter: one dTpa-IPV dose is one dose of the diphtheria-tetanus-pertussis booster.
+        var c = Assert.Single(r.Counter);
+        Assert.Equal(("dtp_booster", new DateOnly(2006, 9, 14), "p2r6"), (c.Vaccine, c.Date, c.EntryId));
+    }
+
+    [Fact]
+    public void Non_core_vaccines_stay_in_the_history_but_not_on_the_counter()
+    {
+        var r = BookletConfirmer.Confirm(new ConfirmRequest(null,
+        [
+            Entry("cholera", new DateOnly(2013, 6, 1), "cholera") with { Precision = DatePrecision.Month },
+            Entry("flu", new DateOnly(2025, 10, 20), "influenza"),
+        ]), Today);
+        Assert.Equal(2, r.History.Doses.Count);
+        Assert.Equal(["flu"], r.Counter.Select(d => d.EntryId));
     }
 
     [Fact]
