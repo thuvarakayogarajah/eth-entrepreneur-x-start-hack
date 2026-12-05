@@ -1,13 +1,14 @@
 /* Glass design layer: a soft gradient backdrop with the counter-icons pattern, frosted (glass) surfaces,
-   gradient primary buttons. Imported after index.css. Text stays on near-opaque glass for readability;
+   gradient primary buttons. Imported after index.css. Cards are clear glass (strong blur keeps text readable over the orbs and icons);
    with "reduce transparency" everything falls back to solid surfaces. Printing is unaffected (index.css). */
 
 :root {
     --primary-2: oklch(0.5 0.13 262);
-    --glass-bg: oklch(1 0 0 / 0.64);
-    --glass-highlight: oklch(1 0 0 / 0.8);
+    --glass-bg: oklch(1 0 0 / 0.26);
+    --glass-highlight: oklch(1 0 0 / 0.75);
+    --glass-edge: oklch(1 0 0 / 0.55);
     --glass-shadow: 0 12px 32px -14px oklch(0.35 0.07 230 / 0.28), 0 2px 6px -2px oklch(0.35 0.07 230 / 0.10);
-    --glass-blur: blur(18px) saturate(165%);
+    --glass-blur: blur(26px) saturate(185%);
     --backdrop:
         radial-gradient(70rem 45rem at -10% -10%, oklch(0.86 0.09 200 / 0.75), transparent 60%),
         radial-gradient(60rem 45rem at 110% 0%, oklch(0.86 0.08 285 / 0.65), transparent 60%),
@@ -17,12 +18,20 @@
     --pattern-strength: 0.08;
     --card: var(--glass-bg);
     --popover: oklch(1 0 0 / 0.86);
-    --muted: oklch(1 0 0 / 0.5);
+    --muted: oklch(1 0 0 / 0.32);
+    /* Coloured orbs behind the glass (the classic glassmorphism look). */
+    --orbs:
+        radial-gradient(circle at 14% 24%, oklch(0.78 0.13 200) 0 9rem, transparent 9.6rem),
+        radial-gradient(circle at 86% 18%, oklch(0.74 0.15 290) 0 11rem, transparent 11.6rem),
+        radial-gradient(circle at 78% 82%, oklch(0.82 0.12 165) 0 8rem, transparent 8.6rem),
+        radial-gradient(circle at 26% 88%, oklch(0.8 0.12 30) 0 6rem, transparent 6.5rem);
+    --orbs-strength: 0.55;
 }
 .dark {
     --primary-2: oklch(0.72 0.12 280);
-    --glass-bg: oklch(0.23 0.03 250 / 0.58);
-    --glass-highlight: oklch(1 0 0 / 0.08);
+    --glass-bg: oklch(1 0 0 / 0.06);
+    --glass-highlight: oklch(1 0 0 / 0.14);
+    --glass-edge: oklch(1 0 0 / 0.14);
     --glass-shadow: 0 14px 38px -14px oklch(0 0 0 / 0.65), 0 2px 6px -2px oklch(0 0 0 / 0.3);
     --backdrop:
         radial-gradient(70rem 45rem at -10% -10%, oklch(0.42 0.1 215 / 0.75), transparent 60%),
@@ -33,12 +42,28 @@
     --pattern-strength: 0.07;
     --card: var(--glass-bg);
     --popover: oklch(0.22 0.03 250 / 0.9);
-    --muted: oklch(1 0 0 / 0.07);
+    --muted: oklch(1 0 0 / 0.06);
+    --orbs:
+        radial-gradient(circle at 14% 24%, oklch(0.55 0.13 205) 0 9rem, transparent 9.6rem),
+        radial-gradient(circle at 86% 18%, oklch(0.5 0.17 290) 0 11rem, transparent 11.6rem),
+        radial-gradient(circle at 78% 82%, oklch(0.55 0.12 170) 0 8rem, transparent 8.6rem),
+        radial-gradient(circle at 26% 88%, oklch(0.55 0.14 25) 0 6rem, transparent 6.5rem);
+    --orbs-strength: 0.6;
 }
 
-/* Backdrop: gradient light, then the counter icons, both fixed while the content scrolls. */
+/* Backdrop: gradient light, coloured orbs, then the counter icons; all fixed while the content scrolls. */
 html { background: var(--backdrop); background-attachment: fixed; }
 body { background: transparent; min-height: 100svh; }
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background: var(--orbs);
+    opacity: var(--orbs-strength);
+    filter: blur(2px);
+}
 body::before {
     content: "";
     position: fixed;
@@ -58,7 +83,7 @@ body::before {
     .bg-card, [data-slot="card"], .glass {
         -webkit-backdrop-filter: var(--glass-blur);
         backdrop-filter: var(--glass-blur);
-        box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+        box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight), inset 0 0 0 1px var(--glass-edge);
     }
     .bg-popover {
         -webkit-backdrop-filter: var(--glass-blur);
@@ -77,7 +102,7 @@ body::before {
 @media (prefers-reduced-transparency: reduce) {
     :root { --glass-bg: oklch(1 0 0); --popover: oklch(1 0 0); --muted: oklch(0.965 0.008 230); }
     .dark { --glass-bg: oklch(0.21 0.018 240); --popover: oklch(0.21 0.018 240); --muted: oklch(0.25 0.018 240); }
-    body::before { display: none; }
+    body::before, body::after { display: none; }
 }
 
 @media print {
@@ -91,7 +116,7 @@ body::before {
         --glass-highlight: transparent;
     }
     html { background: #fff; }
-    body::before { display: none; }
+    body::before, body::after { display: none; }
     .bg-card, [data-slot="card"], .glass { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
     .patient-sheet { background: #fff; }
 }
