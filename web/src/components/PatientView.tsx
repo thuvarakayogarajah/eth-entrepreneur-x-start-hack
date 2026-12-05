@@ -6,6 +6,7 @@ import { PathogenPoster } from '@/components/PathogenPoster'
 import { Button } from '@/components/ui/button'
 import { REFERENCE_DATE, type Assessment, type Group, type Vaccine } from '@/lib/rules'
 import { useMessages } from '@/lib/messages'
+import { useSound } from '@/lib/useSound'
 import { useScrollLock } from '@/lib/useScrollLock'
 import { cn } from '@/lib/utils'
 import { PATHOGENS_BY_VACCINE } from '@/three/pathogens'
@@ -31,6 +32,7 @@ export function PatientView({ results, lang, onLang, onClose }: {
   onClose: () => void
 }) {
   const { t, date } = useMessages(lang)
+  const { play } = useSound()
   const back = useRef<HTMLButtonElement>(null)
   useScrollLock()
 
@@ -47,6 +49,7 @@ export function PatientView({ results, lang, onLang, onClose }: {
     stageOpen.current = stageFor !== null
   })
   const closeStage = () => {
+    play('dismiss')
     setStageFor(null)
     requestAnimationFrame(() => opener.current?.focus())
   }
@@ -79,7 +82,10 @@ export function PatientView({ results, lang, onLang, onClose }: {
           </Button>
           <div className="ml-auto flex flex-wrap items-center gap-3">
             <LanguageSwitch value={lang} onChange={onLang} label={t('pv.language')} />
-            <Button variant="outline" size="lg" onClick={() => window.print()}>
+            <Button variant="outline" size="lg" onClick={() => {
+                play('print')
+                window.print()
+              }}>
               <PrinterIcon aria-hidden />
               {t('pv.print')}
             </Button>
@@ -116,6 +122,7 @@ export function PatientView({ results, lang, onLang, onClose }: {
                           className="mt-4"
                           onClick={e => {
                             opener.current = e.currentTarget
+                            play('present')
                             setStageFor(a.v)
                           }}
                         >

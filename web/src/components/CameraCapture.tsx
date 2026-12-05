@@ -3,6 +3,7 @@ import { CameraIcon, CameraOffIcon, XIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { useSound } from '@/lib/useSound'
 import { useScrollLock } from '@/lib/useScrollLock'
 
 /**
@@ -15,11 +16,14 @@ export function CameraCapture({ onCapture, onClose }: { onCapture: (file: File) 
   const shoot = useRef<HTMLButtonElement>(null)
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
+  const { play } = useSound()
   useScrollLock()
 
   const onCloseRef = useRef(onClose)
+  const playRef = useRef(play)
   useEffect(() => {
     onCloseRef.current = onClose
+    playRef.current = play
   })
 
   useEffect(() => {
@@ -37,7 +41,10 @@ export function CameraCapture({ onCapture, onClose }: { onCapture: (file: File) 
         setReady(true)
         shoot.current?.focus()
       })
-      .catch(() => setFailed(true))
+      .catch(() => {
+        playRef.current('error')
+        setFailed(true)
+      })
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCloseRef.current()
     window.addEventListener('keydown', onKey)
     return () => {
@@ -54,6 +61,7 @@ export function CameraCapture({ onCapture, onClose }: { onCapture: (file: File) 
     canvas.width = v.videoWidth
     canvas.height = v.videoHeight
     canvas.getContext('2d')!.drawImage(v, 0, 0)
+    play('shutter')
     canvas.toBlob(
       blob => blob && onCapture(new File([blob], `booklet-${Date.now()}.jpg`, { type: 'image/jpeg' })),
       'image/jpeg',

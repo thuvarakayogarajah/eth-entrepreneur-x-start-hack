@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { GROUP_ORDER, type Assessment, type Group, type Msg, type RiskFlag, type Vaccine } from '@/lib/rules'
 import { useMessages } from '@/lib/messages'
 import { cn } from '@/lib/utils'
+import { useSound } from '@/lib/useSound'
 
 const GROUP_STYLE: Record<Group, { Icon: LucideIcon; tone: string }> = {
   today: { Icon: CalendarClockIcon, tone: 'bg-status-due-bg text-status-due' },
@@ -45,6 +46,7 @@ export function ResultsPanel({ error, results, questions, answers, onAnswer, sto
   onShowPatient: () => void
 }) {
   const { t, msg } = useMessages()
+  const { play } = useSound()
   const [open, setOpen] = useState<Vaccine | null>(null)
 
   if (ready && error) {
@@ -71,7 +73,13 @@ export function ResultsPanel({ error, results, questions, answers, onAnswer, sto
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="mr-auto text-xl font-bold">{t('results.title')}</h2>
-        <Button size="lg" onClick={onShowPatient}>
+        <Button
+          size="lg"
+          onClick={() => {
+            play('present')
+            onShowPatient()
+          }}
+        >
           <PresentationIcon aria-hidden />
           {t('results.showPatient')}
         </Button>
@@ -152,7 +160,10 @@ export function ResultsPanel({ error, results, questions, answers, onAnswer, sto
                   a={a}
                   canton={canton}
                   open={open === a.v}
-                  onToggle={() => setOpen(open === a.v ? null : a.v)}
+                  onToggle={() => {
+                    play(open === a.v ? 'collapse' : 'expand')
+                    setOpen(open === a.v ? null : a.v)
+                  }}
                   onAddDose={() => onAddDose(a.v)}
                   noneConfirmed={none.includes(a.v)}
                   onNone={n => onNone(a.v, n)}

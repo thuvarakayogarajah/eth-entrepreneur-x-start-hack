@@ -2,6 +2,7 @@ import { BabyIcon, HeartPulseIcon, ShieldAlertIcon, SyringeIcon, type LucideIcon
 import { useTranslation } from 'react-i18next'
 
 import type { RiskFlag } from '@/lib/rules'
+import { useSound } from '@/lib/useSound'
 import { cn } from '@/lib/utils'
 
 const RISK_META: Record<RiskFlag, { label: string; Icon: LucideIcon }> = {
@@ -19,6 +20,7 @@ export function RiskQuestion({ flag, value, onChange, idPrefix }: {
   idPrefix: string
 }) {
   const { t } = useTranslation()
+  const { play } = useSound()
   const { label, Icon } = RISK_META[flag]
   const labelId = `${idPrefix}-${flag}`
   const option = (answer: boolean) => {
@@ -27,7 +29,10 @@ export function RiskQuestion({ flag, value, onChange, idPrefix }: {
       <button
         type="button"
         aria-pressed={on}
-        onClick={() => onChange(on ? null : answer)}
+        onClick={() => {
+          play(on ? 'tap-off' : 'tap')
+          onChange(on ? null : answer)
+        }}
         className={cn(
           'min-h-11 min-w-14 rounded-md px-3 text-sm font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
           on

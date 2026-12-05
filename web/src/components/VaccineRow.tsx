@@ -6,6 +6,7 @@ import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { LABEL_TONE, type Assessment } from '@/lib/rules'
 import { useMessages } from '@/lib/messages'
+import { useSound } from '@/lib/useSound'
 import { cn } from '@/lib/utils'
 
 function PharmacyChip({ a, canton }: { a: Assessment; canton: string }) {
@@ -37,6 +38,7 @@ export function VaccineRow({ a, canton, open, onToggle, onAddDose, noneConfirmed
 }) {
   const { t, msg, date } = useMessages()
   const [showCalc, setShowCalc] = useState(false)
+  const { play } = useSound()
   const panelId = `row-${a.v}`
   const first = a.reasons[0]
 
@@ -116,7 +118,10 @@ export function VaccineRow({ a, canton, open, onToggle, onAddDose, noneConfirmed
 
           {a.calc.length > 0 && (
             <section>
-              <Button variant="outline" size="sm" aria-expanded={showCalc} onClick={() => setShowCalc(s => !s)}>
+              <Button variant="outline" size="sm" aria-expanded={showCalc} onClick={() => {
+                play(showCalc ? 'collapse' : 'expand')
+                setShowCalc(s => !s)
+              }}>
                 {t(showCalc ? 'card.hideCalc' : 'card.showCalc')}
                 <ChevronDownIcon aria-hidden className={cn('transition-transform', showCalc && 'rotate-180')} />
               </Button>

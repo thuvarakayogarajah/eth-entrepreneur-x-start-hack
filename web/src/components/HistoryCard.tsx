@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { REFERENCE_DATE, VACCINES, type HistoryEntry, type Vaccine } from '@/lib/rules'
 import { newEntryId, type PatientState } from '@/lib/patient'
+import { useSound } from '@/lib/useSound'
 import { useScrollLock } from '@/lib/useScrollLock'
 import { cn } from '@/lib/utils'
 
@@ -56,6 +57,7 @@ export function HistoryCard({ value, onChange, focusId }: {
     else nativeCamera.current?.click()
   }
   const { entries, photo } = value
+  const { play } = useSound()
 
   useEffect(() => {
     if (focusId === null) return
@@ -75,6 +77,7 @@ export function HistoryCard({ value, onChange, focusId }: {
 
   function setPhoto(file: File | undefined) {
     if (photo) URL.revokeObjectURL(photo.url)
+    if (file) play('attach')
     onChange({ photo: file ? { url: URL.createObjectURL(file), name: file.name } : null })
   }
 

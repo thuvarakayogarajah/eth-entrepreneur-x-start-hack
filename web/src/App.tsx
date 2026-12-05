@@ -12,7 +12,9 @@ import { Button } from '@/components/ui/button'
 import { PERSON_CHECKS, REFERENCE_DATE, RISK_FLAGS, type Vaccine } from '@/lib/rules'
 import { formatDate } from '@/lib/messages'
 import { EMPTY_PATIENT, ageError, newEntryId, toRequest, type PatientState } from '@/lib/patient'
+import { rose } from '@/lib/soundEvents'
 import { useAssessment } from '@/lib/useAssessment'
+import { useSound } from '@/lib/useSound'
 
 const RULES_VERSION = 'DEMO 0.3'
 const CANTON_KEY = 'vaccnav.pharmacyCanton'
@@ -38,6 +40,7 @@ function App() {
   const [pickerOpen, setPickerOpen] = useState(() => !canton)
   const [patientLang, setPatientLang] = useState(i18n.language)
   const [undo, setUndo] = useState<PatientState | null>(null)
+  const { play } = useSound()
   const undoTimer = useRef<number | undefined>(undefined)
 
   const update = (patch: Partial<PatientState>) => setPatient(p => ({ ...p, ...patch }))
@@ -52,6 +55,7 @@ function App() {
   }
 
   function newPatient() {
+    play('clear')
     window.clearTimeout(undoTimer.current)
     const previous = patient
     setUndo(previous)
@@ -65,6 +69,7 @@ function App() {
   }
 
   function undoNewPatient() {
+    play('undo')
     window.clearTimeout(undoTimer.current)
     if (undo) setPatient(undo)
     setUndo(null)
@@ -83,6 +88,7 @@ function App() {
   }
 
   function loadExample() {
+    play('confirm')
     update({
       age: '68',
       pregnant: false,
@@ -106,6 +112,14 @@ function App() {
   const results = ready ? (assessment.data?.results ?? []) : []
   const questions = ready ? (assessment.data?.questions ?? []) : []
   const stops = ready ? (assessment.data?.stops ?? []) : []
+  // The engine becoming unreachable sounds once, on the change. Results and follow-up questions never sound:
+  // questions appear while facts are typed, and nothing plays while typing.
+  const hadError = useRef(false)
+  const engineDown = ready && !!assessment.error
+  useEffect(() => {
+    if (rose(hadError.current, engineDown)) play('error')
+    hadError.current = engineDown
+  })
   // Extra questions (primary series) appear on the card once asked, so an answer can be changed later.
   const extraChecks = RISK_FLAGS.filter(f => !(PERSON_CHECKS as readonly string[]).includes(f) && (questions.includes(f) || patient[f] !== null))
 
@@ -158,6 +172,7 @@ function App() {
         <CantonPicker
           value={canton}
           onPick={c => {
+            play('confirm')
             chooseCanton(c)
             setPickerOpen(false)
           }}
@@ -166,7 +181,10 @@ function App() {
       )}
 
       {patientView && ready && (
-        <PatientView results={results} lang={patientLang} onLang={setPatientLang} onClose={() => setPatientView(false)} />
+        <PatientView results={results} lang={patientLang} onLang={setPatientLang} onClose={() => {
+            play('dismiss')
+            setPatientView(false)
+          }} />
       )}
     </div>
   )
