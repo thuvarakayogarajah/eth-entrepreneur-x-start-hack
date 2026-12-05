@@ -87,7 +87,7 @@ export function PatientView({ results, person, canton, rulesVersion, lang, onLan
       aria-modal="true"
       aria-labelledby="pv-title"
       lang={lang}
-      className="patient-sheet fixed inset-0 z-50 overflow-auto bg-background"
+      className="patient-sheet fixed inset-0 z-50 overflow-auto"
     >
       <div className="mx-auto max-w-4xl px-4 py-6 sm:px-8 sm:py-10 print:max-w-none print:p-0">
         <div className="flex flex-wrap items-center gap-3 print:hidden">
@@ -283,7 +283,7 @@ export function PatientView({ results, person, canton, rulesVersion, lang, onLan
           role="dialog"
           aria-modal="true"
           aria-label={t(`vaccine.${stageFor}`)}
-          className="fixed inset-0 z-[60] flex flex-col bg-background p-4 sm:p-8 print:hidden"
+          className="patient-sheet fixed inset-0 z-[60] flex flex-col p-4 sm:p-8 print:hidden"
         >
           <Suspense
             fallback={

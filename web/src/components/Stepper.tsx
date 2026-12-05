@@ -9,8 +9,8 @@ export function Stepper({ steps, current, onGo }: { steps: Step[]; current: Scre
   const { t } = useTranslation()
   const at = steps.indexOf(current as Step)
   return (
-    <nav aria-label={t('steps.label')}>
-      <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2">
+    <nav aria-label={t('steps.label')} className="flex justify-center">
+      <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 rounded-full border border-white/70 bg-card p-1.5 dark:border-white/10">
         {steps.map((s, i) => {
           const isCurrent = s === current
           const done = at > i
@@ -23,7 +23,7 @@ export function Stepper({ steps, current, onGo }: { steps: Step[]; current: Scre
                 onClick={() => onGo(s)}
                 className={cn(
                   'flex min-h-10 items-center gap-2 rounded-full border-2 py-1 pr-4 pl-1 text-sm font-bold transition outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                  isCurrent ? 'border-primary bg-primary text-primary-foreground' : done ? 'border-primary/50 text-foreground hover:bg-muted' : 'border-border text-muted-foreground hover:bg-muted',
+                  isCurrent ? 'border-transparent bg-[linear-gradient(135deg,var(--primary),var(--primary-2))] text-primary-foreground shadow-[0_8px_20px_-10px_var(--primary)]' : done ? 'border-primary/40 text-foreground hover:bg-white/60 dark:hover:bg-white/10' : 'border-transparent text-muted-foreground hover:bg-white/60 dark:hover:bg-white/10',
                 )}
               >
                 <span

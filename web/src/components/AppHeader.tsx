@@ -64,7 +64,7 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo,
     applyTheme(next)
   }
   return (
-    <header className="border-b bg-card print:hidden">
+    <header className="sticky top-0 z-40 border-b border-white/50 bg-card print:hidden dark:border-white/10">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
         <button
           type="button"

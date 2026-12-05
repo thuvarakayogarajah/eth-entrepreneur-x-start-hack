@@ -1,0 +1,97 @@
+/* Glass design layer: a soft gradient backdrop with the counter-icons pattern, frosted (glass) surfaces,
+   gradient primary buttons. Imported after index.css. Text stays on near-opaque glass for readability;
+   with "reduce transparency" everything falls back to solid surfaces. Printing is unaffected (index.css). */
+
+:root {
+    --primary-2: oklch(0.5 0.13 262);
+    --glass-bg: oklch(1 0 0 / 0.64);
+    --glass-highlight: oklch(1 0 0 / 0.8);
+    --glass-shadow: 0 12px 32px -14px oklch(0.35 0.07 230 / 0.28), 0 2px 6px -2px oklch(0.35 0.07 230 / 0.10);
+    --glass-blur: blur(18px) saturate(165%);
+    --backdrop:
+        radial-gradient(70rem 45rem at -10% -10%, oklch(0.86 0.09 200 / 0.75), transparent 60%),
+        radial-gradient(60rem 45rem at 110% 0%, oklch(0.86 0.08 285 / 0.65), transparent 60%),
+        radial-gradient(70rem 50rem at 40% 120%, oklch(0.9 0.08 165 / 0.65), transparent 60%),
+        oklch(0.965 0.014 225);
+    --pattern-ink: oklch(0.42 0.08 225);
+    --pattern-strength: 0.08;
+    --card: var(--glass-bg);
+    --popover: oklch(1 0 0 / 0.86);
+    --muted: oklch(1 0 0 / 0.5);
+}
+.dark {
+    --primary-2: oklch(0.72 0.12 280);
+    --glass-bg: oklch(0.23 0.03 250 / 0.58);
+    --glass-highlight: oklch(1 0 0 / 0.08);
+    --glass-shadow: 0 14px 38px -14px oklch(0 0 0 / 0.65), 0 2px 6px -2px oklch(0 0 0 / 0.3);
+    --backdrop:
+        radial-gradient(70rem 45rem at -10% -10%, oklch(0.42 0.1 215 / 0.75), transparent 60%),
+        radial-gradient(60rem 45rem at 110% 0%, oklch(0.4 0.14 290 / 0.65), transparent 60%),
+        radial-gradient(70rem 50rem at 40% 120%, oklch(0.38 0.09 175 / 0.6), transparent 60%),
+        oklch(0.15 0.022 252);
+    --pattern-ink: oklch(0.86 0.06 210);
+    --pattern-strength: 0.07;
+    --card: var(--glass-bg);
+    --popover: oklch(0.22 0.03 250 / 0.9);
+    --muted: oklch(1 0 0 / 0.07);
+}
+
+/* Backdrop: gradient light, then the counter icons, both fixed while the content scrolls. */
+html { background: var(--backdrop); background-attachment: fixed; }
+body { background: transparent; min-height: 100svh; }
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--pattern-ink);
+    opacity: var(--pattern-strength);
+    -webkit-mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgMjQwIDI0MCI+PGRlZnM+PGcgaWQ9Im0wIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNiA0MCkgcm90YXRlKC0xMikgc2NhbGUoMS4wODMzMzMzMzMzMzMzMzMzKSB0cmFuc2xhdGUoLTEyIC0xMikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjM4NDYxNTM4NDYxNTM4NDYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0ibTE4IDIgNCA0Ij48L3BhdGg+PHBhdGggZD0ibTE3IDcgMy0zIj48L3BhdGg+PHBhdGggZD0iTTE5IDkgOC43IDE5LjNjLTEgMS0yLjUgMS0zLjQgMGwtLjYtLjZjLTEtMS0xLTIuNSAwLTMuNEwxNSA1Ij48L3BhdGg+PHBhdGggZD0ibTkgMTEgNCA0Ij48L3BhdGg+PHBhdGggZD0ibTUgMTktMyAzIj48L3BhdGg+PHBhdGggZD0ibTE0IDQgNiA2Ij48L3BhdGg+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1MCAzMCkgcm90YXRlKDgpIHNjYWxlKDEpIHRyYW5zbGF0ZSgtMTIgLTEyKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMjEgNyA2LjgyIDIxLjE4YTIuODMgMi44MyAwIDAgMS0zLjk5LS4wMSAyLjgzIDIuODMgMCAwIDEgMC00TDE3IDMiPjwvcGF0aD48cGF0aCBkPSJtMTYgMiA2IDYiPjwvcGF0aD48cGF0aCBkPSJNMTIgMTZINCI+PC9wYXRoPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMTAgMTA0KSByb3RhdGUoMCkgc2NhbGUoMSkgdHJhbnNsYXRlKC0xMiAtMTIpIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMCAxM2MwIDUtMy41IDcuNS03LjY2IDguOTVhMSAxIDAgMCAxLS42Ny0uMDFDNy41IDIwLjUgNCAxOCA0IDEzVjZhMSAxIDAgMCAxIDEtMWMyIDAgNC41LTEuMiA2LjI0LTIuNzJhMS4xNyAxLjE3IDAgMCAxIDEuNTIgMEMxNC41MSAzLjgxIDE3IDUgMTkgNWExIDEgMCAwIDEgMSAxeiI+PC9wYXRoPjxwYXRoIGQ9Im05IDEyIDIgMiA0LTQiPjwvcGF0aD48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTYgMTAwKSByb3RhdGUoMCkgc2NhbGUoMC44MzMzMzMzMzMzMzMzMzM0KSB0cmFuc2xhdGUoLTEyIC0xMikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDIyYTcgNyAwIDAgMCA3LTdjMC0yLTEtMy45LTMtNS41cy0zLjUtNC00LTYuNWMtLjUgMi41LTIgNC45LTQgNi41UzUgMTMgNSAxNWE3IDcgMCAwIDAgNyA3Ij48L3BhdGg+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMwIDE2MCkgcm90YXRlKC02KSBzY2FsZSgxKSB0cmFuc2xhdGUoLTEyIC0xMikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTggMnYzIj48L3BhdGg+PHBhdGggZD0iTTE2IDJ2MyI+PC9wYXRoPjxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgcng9IjIiPjwvcmVjdD48cGF0aCBkPSJNMyA5aDE4Ij48L3BhdGg+PHBhdGggZD0ibTkgMTUgMiAyIDQtNCI+PC9wYXRoPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNDAgMTY4KSByb3RhdGUoMzApIHNjYWxlKDEuMDgzMzMzMzMzMzMzMzMzMykgdHJhbnNsYXRlKC0xMiAtMTIpIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS4zODQ2MTUzODQ2MTUzODQ2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMCAxMC4wMWguMDEiPjwvcGF0aD48cGF0aCBkPSJNMTAgMTQuMDFoLjAxIj48L3BhdGg+PHBhdGggZD0iTTE0IDEwLjAxaC4wMSI+PC9wYXRoPjxwYXRoIGQ9Ik0xNCAxNC4wMWguMDEiPjwvcGF0aD48cGF0aCBkPSJNMTggNnYxMiI+PC9wYXRoPjxwYXRoIGQ9Ik02IDZ2MTIiPjwvcGF0aD48cmVjdCB4PSIyIiB5PSI2IiB3aWR0aD0iMjAiIGhlaWdodD0iMTIiIHJ4PSIyIj48L3JlY3Q+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIxNCAyMTQpIHJvdGF0ZSgtMzApIHNjYWxlKDAuOTE2NjY2NjY2NjY2NjY2NikgdHJhbnNsYXRlKC0xMiAtMTIpIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS42MzYzNjM2MzYzNjM2MzY1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0xMC41IDIwLjUgMTAtMTBhNC45NSA0Ljk1IDAgMSAwLTctN2wtMTAgMTBhNC45NSA0Ljk1IDAgMSAwIDcgNyI+PC9wYXRoPjxwYXRoIGQ9Im04LjUgOC41IDcgNyI+PC9wYXRoPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4NiAyMjIpIHJvdGF0ZSg0KSBzY2FsZSgxKSB0cmFuc2xhdGUoLTEyIC0xMikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIgOS41YTUuNSA1LjUgMCAwIDEgOS41OTEtMy42NzYuNTYuNTYgMCAwIDAgLjgxOCAwQTUuNDkgNS40OSAwIDAgMSAyMiA5LjVjMCAyLjI5LTEuNSA0LTMgNS41bC01LjQ5MiA1LjMxM2EyIDIgMCAwIDEtMyAuMDE5TDUgMTVjLTEuNS0xLjUtMy0zLjItMy01LjUiPjwvcGF0aD48cGF0aCBkPSJNMy4yMiAxM0g5LjVsLjUtMSAyIDQuNSAyLTcgMS41IDMuNWg1LjI3Ij48L3BhdGg+PC9nPjwvZz48L2RlZnM+PHVzZSBocmVmPSIjbTAiIHg9Ii0yNDAiIHk9Ii0yNDAiLz48dXNlIGhyZWY9IiNtMCIgeD0iLTI0MCIgeT0iMCIvPjx1c2UgaHJlZj0iI20wIiB4PSItMjQwIiB5PSIyNDAiLz48dXNlIGhyZWY9IiNtMCIgeD0iMCIgeT0iLTI0MCIvPjx1c2UgaHJlZj0iI20wIiB4PSIwIiB5PSIwIi8+PHVzZSBocmVmPSIjbTAiIHg9IjAiIHk9IjI0MCIvPjx1c2UgaHJlZj0iI20wIiB4PSIyNDAiIHk9Ii0yNDAiLz48dXNlIGhyZWY9IiNtMCIgeD0iMjQwIiB5PSIwIi8+PHVzZSBocmVmPSIjbTAiIHg9IjI0MCIgeT0iMjQwIi8+PC9zdmc+") repeat;
+    mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgMjQwIDI0MCI+PGRlZnM+PGcgaWQ9Im0wIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNiA0MCkgcm90YXRlKC0xMikgc2NhbGUoMS4wODMzMzMzMzMzMzMzMzMzKSB0cmFuc2xhdGUoLTEyIC0xMikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjM4NDYxNTM4NDYxNTM4NDYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0ibTE4IDIgNCA0Ij48L3BhdGg+PHBhdGggZD0ibTE3IDcgMy0zIj48L3BhdGg+PHBhdGggZD0iTTE5IDkgOC43IDE5LjNjLTEgMS0yLjUgMS0zLjQgMGwtLjYtLjZjLTEtMS0xLTIuNSAwLTMuNEwxNSA1Ij48L3BhdGg+PHBhdGggZD0ibTkgMTEgNCA0Ij48L3BhdGg+PHBhdGggZD0ibTUgMTktMyAzIj48L3BhdGg+PHBhdGggZD0ibTE0IDQgNiA2Ij48L3BhdGg+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1MCAzMCkgcm90YXRlKDgpIHNjYWxlKDEpIHRyYW5zbGF0ZSgtMTIgLTEyKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMjEgNyA2LjgyIDIxLjE4YTIuODMgMi44MyAwIDAgMS0zLjk5LS4wMSAyLjgzIDIuODMgMCAwIDEgMC00TDE3IDMiPjwvcGF0aD48cGF0aCBkPSJtMTYgMiA2IDYiPjwvcGF0aD48cGF0aCBkPSJNMTIgMTZINCI+PC9wYXRoPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMTAgMTA0KSByb3RhdGUoMCkgc2NhbGUoMSkgdHJhbnNsYXRlKC0xMiAtMTIpIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMCAxM2MwIDUtMy41IDcuNS03LjY2IDguOTVhMSAxIDAgMCAxLS42Ny0uMDFDNy41IDIwLjUgNCAxOCA0IDEzVjZhMSAxIDAgMCAxIDEtMWMyIDAgNC41LTEuMiA2LjI0LTIuNzJhMS4xNyAxLjE3IDAgMCAxIDEuNTIgMEMxNC41MSAzLjgxIDE3IDUgMTkgNWExIDEgMCAwIDEgMSAxeiI+PC9wYXRoPjxwYXRoIGQ9Im05IDEyIDIgMiA0LTQiPjwvcGF0aD48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTYgMTAwKSByb3RhdGUoMCkgc2NhbGUoMC44MzMzMzMzMzMzMzMzMzM0KSB0cmFuc2xhdGUoLTEyIC0xMikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDIyYTcgNyAwIDAgMCA3LTdjMC0yLTEtMy45LTMtNS41cy0zLjUtNC00LTYuNWMtLjUgMi41LTIgNC45LTQgNi41UzUgMTMgNSAxNWE3IDcgMCAwIDAgNyA3Ij48L3BhdGg+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMwIDE2MCkgcm90YXRlKC02KSBzY2FsZSgxKSB0cmFuc2xhdGUoLTEyIC0xMikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTggMnYzIj48L3BhdGg+PHBhdGggZD0iTTE2IDJ2MyI+PC9wYXRoPjxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgcng9IjIiPjwvcmVjdD48cGF0aCBkPSJNMyA5aDE4Ij48L3BhdGg+PHBhdGggZD0ibTkgMTUgMiAyIDQtNCI+PC9wYXRoPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNDAgMTY4KSByb3RhdGUoMzApIHNjYWxlKDEuMDgzMzMzMzMzMzMzMzMzMykgdHJhbnNsYXRlKC0xMiAtMTIpIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS4zODQ2MTUzODQ2MTUzODQ2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMCAxMC4wMWguMDEiPjwvcGF0aD48cGF0aCBkPSJNMTAgMTQuMDFoLjAxIj48L3BhdGg+PHBhdGggZD0iTTE0IDEwLjAxaC4wMSI+PC9wYXRoPjxwYXRoIGQ9Ik0xNCAxNC4wMWguMDEiPjwvcGF0aD48cGF0aCBkPSJNMTggNnYxMiI+PC9wYXRoPjxwYXRoIGQ9Ik02IDZ2MTIiPjwvcGF0aD48cmVjdCB4PSIyIiB5PSI2IiB3aWR0aD0iMjAiIGhlaWdodD0iMTIiIHJ4PSIyIj48L3JlY3Q+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIxNCAyMTQpIHJvdGF0ZSgtMzApIHNjYWxlKDAuOTE2NjY2NjY2NjY2NjY2NikgdHJhbnNsYXRlKC0xMiAtMTIpIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS42MzYzNjM2MzYzNjM2MzY1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0xMC41IDIwLjUgMTAtMTBhNC45NSA0Ljk1IDAgMSAwLTctN2wtMTAgMTBhNC45NSA0Ljk1IDAgMSAwIDcgNyI+PC9wYXRoPjxwYXRoIGQ9Im04LjUgOC41IDcgNyI+PC9wYXRoPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4NiAyMjIpIHJvdGF0ZSg0KSBzY2FsZSgxKSB0cmFuc2xhdGUoLTEyIC0xMikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIgOS41YTUuNSA1LjUgMCAwIDEgOS41OTEtMy42NzYuNTYuNTYgMCAwIDAgLjgxOCAwQTUuNDkgNS40OSAwIDAgMSAyMiA5LjVjMCAyLjI5LTEuNSA0LTMgNS41bC01LjQ5MiA1LjMxM2EyIDIgMCAwIDEtMyAuMDE5TDUgMTVjLTEuNS0xLjUtMy0zLjItMy01LjUiPjwvcGF0aD48cGF0aCBkPSJNMy4yMiAxM0g5LjVsLjUtMSAyIDQuNSAyLTcgMS41IDMuNWg1LjI3Ij48L3BhdGg+PC9nPjwvZz48L2RlZnM+PHVzZSBocmVmPSIjbTAiIHg9Ii0yNDAiIHk9Ii0yNDAiLz48dXNlIGhyZWY9IiNtMCIgeD0iLTI0MCIgeT0iMCIvPjx1c2UgaHJlZj0iI20wIiB4PSItMjQwIiB5PSIyNDAiLz48dXNlIGhyZWY9IiNtMCIgeD0iMCIgeT0iLTI0MCIvPjx1c2UgaHJlZj0iI20wIiB4PSIwIiB5PSIwIi8+PHVzZSBocmVmPSIjbTAiIHg9IjAiIHk9IjI0MCIvPjx1c2UgaHJlZj0iI20wIiB4PSIyNDAiIHk9Ii0yNDAiLz48dXNlIGhyZWY9IiNtMCIgeD0iMjQwIiB5PSIwIi8+PHVzZSBocmVmPSIjbTAiIHg9IjI0MCIgeT0iMjQwIi8+PC9zdmc+") repeat;
+    -webkit-mask-size: 132px 132px;
+    mask-size: 132px 132px;
+}
+
+@layer components {
+    /* Frosted surfaces: every card-coloured element and popover blurs what is behind it. */
+    .bg-card, [data-slot="card"], .glass {
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+        box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+    }
+    .bg-popover {
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+    }
+    /* Full-screen overlays (patient view, 3D view) keep the same backdrop instead of a flat colour. */
+    .patient-sheet { background: var(--backdrop); background-attachment: fixed; }
+    .text-gradient {
+        background: linear-gradient(120deg, var(--primary), var(--primary-2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    :root { --glass-bg: oklch(1 0 0); --popover: oklch(1 0 0); --muted: oklch(0.965 0.008 230); }
+    .dark { --glass-bg: oklch(0.21 0.018 240); --popover: oklch(0.21 0.018 240); --muted: oklch(0.25 0.018 240); }
+    body::before { display: none; }
+}
+
+@media print {
+    /* Paper: solid white surfaces whatever the screen theme. */
+    :root, .dark {
+        --glass-bg: #fff;
+        --card: #fff;
+        --popover: #fff;
+        --muted: oklch(0.965 0.008 230);
+        --primary-2: oklch(0.5 0.13 262);
+        --glass-highlight: transparent;
+    }
+    html { background: #fff; }
+    body::before { display: none; }
+    .bg-card, [data-slot="card"], .glass { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+    .patient-sheet { background: #fff; }
+}

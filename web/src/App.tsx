@@ -155,7 +155,7 @@ function App() {
   const extraChecks = RISK_FLAGS.filter(f => !(PERSON_CHECKS as readonly string[]).includes(f) && (questions.includes(f) || patient[f] !== null))
 
   return (
-    <div className="min-h-svh bg-background">
+    <div className="min-h-svh">
       <AppHeader canton={canton} onPickCanton={() => setPickerOpen(true)} onNewPatient={newPatient} canUndo={!!undo} onUndo={undoNewPatient} onHome={() => go('start')} minimal={step === null} />
 
       {step === null ? (
@@ -225,7 +225,7 @@ function App() {
           </div>
 
           {step !== 'overview' && (
-            <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-3 border-t bg-background/95 py-4 backdrop-blur">
+            <div className="glass sticky bottom-4 mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-white/70 bg-card p-3 dark:border-white/10">
               <Button variant="outline" size="lg" onClick={() => go(prevStep(step, steps))}>
                 <ArrowLeftIcon aria-hidden />
                 {t('nav.back')}

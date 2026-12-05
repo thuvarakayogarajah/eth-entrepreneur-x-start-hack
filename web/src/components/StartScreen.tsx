@@ -14,9 +14,14 @@ export function StartScreen({ canton, onPickCanton, onStart, onExample }: {
 }) {
   const { t } = useTranslation()
   return (
-    <section aria-labelledby="start-title" className="mx-auto flex max-w-xl flex-col items-center px-4 py-12 text-center sm:py-20">
-      <BrandIntro className="size-64 rounded-3xl border shadow-lg sm:size-72" />
-      <h1 id="start-title" tabIndex={-1} className="brand-reveal mt-6 font-brand text-4xl font-bold tracking-wide uppercase outline-none sm:text-5xl">
+    <section aria-labelledby="start-title" className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
+      {/* One frosted panel in front of the gradient and the counter icons. */}
+      <div className="flex flex-col items-center rounded-[2rem] border border-white/70 bg-card px-6 py-10 text-center sm:px-12 sm:py-12 dark:border-white/10">
+      <div className="relative">
+        <span aria-hidden className="absolute -inset-6 rounded-full bg-[radial-gradient(closest-side,var(--primary),transparent)] opacity-30 blur-2xl" />
+        <BrandIntro className="relative size-56 rounded-3xl border border-white/60 shadow-xl sm:size-64 dark:border-white/10" />
+      </div>
+      <h1 id="start-title" tabIndex={-1} className="brand-reveal text-gradient mt-6 font-brand text-4xl font-bold tracking-wide uppercase outline-none sm:text-5xl">
         {t('app.title')}
       </h1>
       <p className="mt-2 text-lg font-bold text-muted-foreground">{t('app.sub')}</p>
@@ -59,6 +64,7 @@ export function StartScreen({ canton, onPickCanton, onStart, onExample }: {
         <LockIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
         {t('start.privacy')}
       </p>
+      </div>
     </section>
   )
 }
