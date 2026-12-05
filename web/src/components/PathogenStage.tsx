@@ -1,14 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { RotateCcwIcon, XIcon } from 'lucide-react'
 
+import GermCanvas from '@/components/GermCanvas'
 import { PathogenPoster } from '@/components/PathogenPoster'
 import { Button } from '@/components/ui/button'
-import { useSound } from '@/lib/useSound'
 import { useMessages } from '@/lib/messages'
-import { hasWebGL, prefersReducedMotion, shouldAnimate } from '@/three/canAnimate'
+import { canAnimateNow } from '@/three/canAnimate'
 import { PROTECT_STORY, type PathogenId } from '@/three/pathogens'
-import { storyCues } from '@/three/protect'
-import { Stage } from '@/three/stage'
+import type { Stage } from '@/three/stage'
 
 /**
  * Germ models for one vaccine, animated, or as still pictures with reduced motion / without WebGL.
@@ -16,66 +15,18 @@ import { Stage } from '@/three/stage'
  */
 export default function PathogenStage({ ids, lang, onClose }: { ids: PathogenId[]; lang: string; onClose: () => void }) {
   const { t } = useMessages(lang)
-  const sound = useSound()
-  const soundRef = useRef(sound)
-  useEffect(() => {
-    soundRef.current = sound
-  })
-  const host = useRef<HTMLDivElement>(null)
   const stage = useRef<Stage | null>(null)
   // Decided once, before any WebGL context exists.
-  const [live, setLive] = useState(() => shouldAnimate({ reducedMotion: prefersReducedMotion(), webgl: hasWebGL() }))
+  const [live, setLive] = useState(canAnimateNow)
   const story = live && ids.every(id => PROTECT_STORY.has(id))
-  const key = ids.join(',')
-
-  useEffect(() => {
-    if (!live || !host.current) return
-    // A fresh canvas per mount: dispose() releases the WebGL context, so a canvas is never reused
-    // (React's development double-mount would otherwise start on a lost context).
-    const canvas = document.createElement('canvas')
-    canvas.setAttribute('aria-hidden', 'true')
-    canvas.className = 'block size-full touch-none'
-    host.current.append(canvas)
-    let s: Stage
-    try {
-      s = new Stage(canvas)
-    } catch {
-      canvas.remove()
-      setLive(false)
-      return
-    }
-    stage.current = s
-    // Story sounds run on timers rather than scheduled in the audio clock: scheduled sources would count
-    // against the player's voice limit and cut each other off. Close or replay cancels what is pending;
-    // notes already sounding fade out by themselves (stopping everything would also cut "present"/"dismiss").
-    let timers: number[] = []
-    const cancel = () => {
-      timers.forEach(clearTimeout)
-      timers = []
-    }
-    s.onStoryStart = () => {
-      cancel()
-      timers = storyCues().map(c => window.setTimeout(() => soundRef.current.play(c.sound), c.at * 1000))
-    }
-    s.onContextLost = () => {
-      cancel()
-      setLive(false)
-    }
-    s.show(key.split(',') as PathogenId[], story).catch(() => setLive(false))
-    return () => {
-      cancel()
-      s.dispose()
-      canvas.remove()
-      stage.current = null
-    }
-  }, [live, key, story])
-
   const names = ids.map(id => t(`pathogen.${id}`)).join(' · ')
 
   return (
     <figure className="flex h-full flex-col">
       {live ? (
-        <div ref={host} className="min-h-0 w-full flex-1" />
+        <div className="min-h-0 w-full flex-1">
+          <GermCanvas ids={ids} story={story} sounds stageRef={stage} onFail={() => setLive(false)} />
+        </div>
       ) : (
         <div className="flex min-h-0 flex-1 items-center justify-center gap-4">
           {ids.map(id => (

@@ -154,7 +154,7 @@ export class Stage {
     const h = this.canvas.clientHeight || 1
     this.renderer.setSize(w, h, false)
     this.camera.aspect = w / h
-    const dist = (4.2 + 1.6 * (this.count - 1)) * Math.max(1, this.count > 1 ? 1.4 / this.camera.aspect : 1 / this.camera.aspect)
+    const dist = ((this.story ? 5.6 : 4.2) + 1.6 * (this.count - 1)) * Math.max(1, this.count > 1 ? 1.4 / this.camera.aspect : 1 / this.camera.aspect)
     this.camera.position.set(0, 0.3, dist)
     this.camera.lookAt(0, 0, 0)
     this.camera.updateProjectionMatrix()

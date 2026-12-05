@@ -25,3 +25,7 @@ export function shouldAnimate(o: { reducedMotion: boolean; webgl: boolean }): bo
 
 export const prefersReducedMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+let webgl: boolean | undefined
+/** Live 3D allowed right now? The WebGL probe runs once per session; reduced motion is read each time. */
+export const canAnimateNow = () => shouldAnimate({ reducedMotion: prefersReducedMotion(), webgl: (webgl ??= hasWebGL()) })

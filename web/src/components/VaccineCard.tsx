@@ -1,13 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { BanIcon, CalendarIcon, ChevronDownIcon, PlusIcon, ShieldCheckIcon, ShieldXIcon, StoreIcon, Undo2Icon } from 'lucide-react'
 
+import { GermMedia } from '@/components/GermMedia'
 import { CantonSourceBox, PassageSourceBox } from '@/components/SourceBox'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { LABEL_TONE, type Assessment } from '@/lib/rules'
+import { cardSummary } from '@/lib/cardSummary'
+import { createHoverIntent } from '@/lib/hoverIntent'
 import { useMessages } from '@/lib/messages'
 import { useSound } from '@/lib/useSound'
 import { cn } from '@/lib/utils'
+import { PATHOGENS_BY_VACCINE } from '@/three/pathogens'
 
 function PharmacyChip({ a, canton }: { a: Assessment; canton: string }) {
   const { t } = useMessages()
@@ -27,7 +31,12 @@ function PharmacyChip({ a, canton }: { a: Assessment; canton: string }) {
   )
 }
 
-export function VaccineRow({ a, canton, open, onToggle, onAddDose, noneConfirmed, onNone }: {
+/**
+ * One vaccine as a card. Closed: germ picture, status, the pharmacy answer, the next date and the main reason.
+ * Resting the pointer on it (or keyboard focus) brings the germ to life; clicking opens the card across the
+ * full width with every reason, the calculation, coverage and sources.
+ */
+export function VaccineCard({ a, canton, open, onToggle, onAddDose, noneConfirmed, onNone }: {
   a: Assessment
   canton: string
   open: boolean
@@ -38,52 +47,66 @@ export function VaccineRow({ a, canton, open, onToggle, onAddDose, noneConfirmed
 }) {
   const { t, msg, date } = useMessages()
   const [showCalc, setShowCalc] = useState(false)
+  const [hover, setHover] = useState(false)
+  const intent = useMemo(() => createHoverIntent(180, setHover), [])
+  useEffect(() => intent.dispose, [intent])
   const { play } = useSound()
-  const panelId = `row-${a.v}`
-  const first = a.reasons[0]
+  const panelId = `card-${a.v}-details`
+  const s = cardSummary(a)
 
   return (
-    <li className={cn('rounded-xl border bg-card transition-shadow', open && 'shadow-md')}>
+    <li
+      id={`card-${a.v}`}
+      style={{ viewTransitionName: `vcard-${a.v}` }}
+      className={cn(
+        'scroll-mt-4 overflow-hidden rounded-2xl border bg-card transition-shadow',
+        open ? 'col-span-full shadow-lg' : 'hover:shadow-md',
+      )}
+      onPointerEnter={e => e.pointerType === 'mouse' && intent.enter()}
+      onPointerLeave={() => intent.leave()}
+    >
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={onToggle}
-        className="flex w-full items-start gap-3 rounded-xl p-3 text-left outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-4"
+        onFocus={e => e.currentTarget.matches(':focus-visible') && intent.enter()}
+        onBlur={() => intent.leave()}
+        className={cn(
+          'w-full text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset',
+          open ? 'grid gap-x-5 sm:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] sm:items-center' : 'flex flex-col',
+        )}
       >
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <span className="text-lg font-bold">{t(`vaccine.${a.v}`)}</span>
+        <GermMedia ids={PATHOGENS_BY_VACCINE[a.v]} live={open || hover} className={cn('bg-muted/50', open ? 'h-52 sm:h-60' : 'h-32')} />
+        <div className="min-w-0 p-4">
+          <div className="flex items-start gap-2">
+            <span className="mr-auto text-lg leading-tight font-bold">{t(`vaccine.${a.v}`)}</span>
+            <ChevronDownIcon aria-hidden className={cn('mt-0.5 size-5 shrink-0 text-muted-foreground transition-transform', open && 'rotate-180')} />
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <StatusBadge tone={LABEL_TONE[a.label]}>{t(`label.${a.label}`)}</StatusBadge>
-            <PharmacyChip a={a} canton={canton} />
-            {a.coverage.source && (
+            {s.pharmacy && <PharmacyChip a={a} canton={canton} />}
+            {s.notCovered && (
               <span className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-sm font-bold whitespace-nowrap text-muted-foreground">
                 <ShieldXIcon aria-hidden className="size-3.5" />
                 {t(`${a.coverage.key}Short`)}
               </span>
             )}
           </div>
-          {first && <p className="mt-1 text-muted-foreground">{msg(first)}</p>}
-          {(a.next || a.last) && (
-            <p className="mt-1 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
-              {a.next && (
-                <span className="inline-flex items-center gap-1 font-bold text-foreground">
-                  <CalendarIcon aria-hidden className="size-4" />
-                  {a.latest ? t('results.nextWindow', { d: date(a.next), d2: date(a.latest) }) : t('results.next', { d: date(a.next) })}
-                </span>
-              )}
-              {a.last && <span>{t('results.lastDose', { d: date(a.last), n: a.doses })}</span>}
+          {s.next && (
+            <p className="mt-2 inline-flex items-center gap-1 text-sm font-bold">
+              <CalendarIcon aria-hidden className="size-4" />
+              {s.next.to ? t('results.nextWindow', { d: date(s.next.from), d2: date(s.next.to) }) : t('results.next', { d: date(s.next.from) })}
             </p>
           )}
+          {s.reason && <p className={cn('mt-1.5 text-sm text-muted-foreground', !open && 'line-clamp-2')}>{msg(s.reason)}</p>}
+          <span className="sr-only">{t(open ? 'results.hideDetails' : 'results.details')}</span>
         </div>
-        <span className="mt-1 hidden items-center gap-1 text-sm font-bold text-muted-foreground sm:flex">
-          {t(open ? 'results.hideDetails' : 'results.details')}
-        </span>
-        <ChevronDownIcon aria-hidden className={cn('mt-1.5 size-5 shrink-0 transition-transform', open && 'rotate-180')} />
       </button>
 
       {open && (
-        <div id={panelId} className="space-y-4 border-t px-3 pt-3 pb-4 sm:px-4">
+        <div id={panelId} className="space-y-4 border-t px-4 pt-4 pb-5">
+          {a.last && <p className="text-sm text-muted-foreground">{t('results.lastDose', { d: date(a.last), n: a.doses })}</p>}
           {a.label === 'missing' && (
             <div className="flex flex-wrap gap-2">
               <Button onClick={onAddDose}>

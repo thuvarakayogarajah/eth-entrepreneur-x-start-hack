@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { flushSync } from 'react-dom'
 import {
   CalendarClockIcon,
   CircleCheckIcon,
@@ -14,12 +15,13 @@ import {
 } from 'lucide-react'
 
 import { RiskQuestion } from '@/components/RiskQuestion'
-import { VaccineRow } from '@/components/VaccineRow'
+import { VaccineCard } from '@/components/VaccineCard'
 import { Button } from '@/components/ui/button'
 import { GROUP_ORDER, type Assessment, type Group, type Msg, type RiskFlag, type Vaccine } from '@/lib/rules'
 import { useMessages } from '@/lib/messages'
 import { cn } from '@/lib/utils'
 import { useSound } from '@/lib/useSound'
+import { prefersReducedMotion } from '@/three/canAnimate'
 
 const GROUP_STYLE: Record<Group, { Icon: LucideIcon; tone: string }> = {
   today: { Icon: CalendarClockIcon, tone: 'bg-status-due-bg text-status-due' },
@@ -65,6 +67,16 @@ export function ResultsPanel({ error, results, questions, answers, onAnswer, sto
         <p className="max-w-sm text-lg">{t('results.start')}</p>
       </div>
     )
+  }
+
+  /** Open or close a card; the card grows into place with a view transition where the browser has one. */
+  function toggle(v: Vaccine) {
+    const opening = open !== v
+    play(opening ? 'expand' : 'collapse')
+    const run = () => flushSync(() => setOpen(opening ? v : null))
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
+    const done = doc.startViewTransition && !prefersReducedMotion() ? doc.startViewTransition(run).finished : (run(), Promise.resolve())
+    if (opening) void done.then(() => document.getElementById(`card-${v}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
   }
 
   const groups = GROUP_ORDER.map(g => ({ g, items: results.filter(r => r.group === g) })).filter(x => x.items.length)
@@ -153,17 +165,14 @@ export function ResultsPanel({ error, results, questions, answers, onAnswer, sto
               <Icon aria-hidden className="size-5" />
               {t(`group.${g}`)} · {items.length}
             </h3>
-            <ul className="space-y-2">
+            <ul className="grid grid-flow-row-dense gap-3 sm:grid-cols-2 2xl:grid-cols-3">
               {items.map(a => (
-                <VaccineRow
+                <VaccineCard
                   key={a.v}
                   a={a}
                   canton={canton}
                   open={open === a.v}
-                  onToggle={() => {
-                    play(open === a.v ? 'collapse' : 'expand')
-                    setOpen(open === a.v ? null : a.v)
-                  }}
+                  onToggle={() => toggle(a.v)}
                   onAddDose={() => onAddDose(a.v)}
                   noneConfirmed={none.includes(a.v)}
                   onNone={n => onNone(a.v, n)}
