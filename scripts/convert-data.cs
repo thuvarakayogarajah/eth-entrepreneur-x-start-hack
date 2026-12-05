@@ -119,6 +119,10 @@ void ConvertCantons()
                 note = NullIfEmpty(r["Vaccine-specific note"]),
                 pharmaSuisse,
                 permissionDiffersFromPharmaSuisse = permission != pharmaSuisse,
+                // Any difference between cantonal text and pharmaSuisse: the permission itself, or one the table's
+                // note records (e.g. NE shingles: canton from 65, pharmaSuisse no age limit; "cantonal text prevails").
+                sourcesDiffer = permission != pharmaSuisse
+                    || r["Vaccine-specific note"].Contains("cantonal text prevails", StringComparison.OrdinalIgnoreCase),
                 status = r["Status"],
                 source = new { title = r["Source"], url = r["Source URL"], date = r["Source date"] },
             };

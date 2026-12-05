@@ -3,7 +3,7 @@ import { ArrowLeftIcon, CalendarCheckIcon, CircleCheckIcon, CircleHelpIcon, Lock
 
 import { LanguageSwitch } from '@/components/AppHeader'
 import { Button } from '@/components/ui/button'
-import { REFERENCE_DATE, type Assessment, type Group } from '@/demo/engine'
+import { REFERENCE_DATE, type Assessment, type Group } from '@/lib/rules'
 import { useMessages } from '@/lib/messages'
 import { useScrollLock } from '@/lib/useScrollLock'
 import { cn } from '@/lib/utils'

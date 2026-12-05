@@ -1,6 +1,6 @@
 import { CalendarClockIcon, CircleCheckIcon, CircleHelpIcon, StethoscopeIcon, type LucideIcon } from 'lucide-react'
 
-import type { Status } from '@/demo/engine'
+import type { Status } from '@/lib/rules'
 
 /** Colour + icon per status, so the meaning never depends on colour alone. */
 export const STATUS_STYLE: Record<Status, { tone: string; border: string; Icon: LucideIcon }> = {

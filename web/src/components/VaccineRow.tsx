@@ -4,7 +4,7 @@ import { BanIcon, CalendarIcon, ChevronDownIcon, PlusIcon, ShieldCheckIcon, Shie
 import { CantonSourceBox, PassageSourceBox } from '@/components/SourceBox'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
-import { LABEL_TONE, type Assessment } from '@/demo/engine'
+import { LABEL_TONE, type Assessment } from '@/lib/rules'
 import { useMessages } from '@/lib/messages'
 import { cn } from '@/lib/utils'
 
@@ -67,7 +67,7 @@ export function VaccineRow({ a, canton, open, onToggle, onAddDose, noneConfirmed
               {a.next && (
                 <span className="inline-flex items-center gap-1 font-bold text-foreground">
                   <CalendarIcon aria-hidden className="size-4" />
-                  {t('results.next', { d: date(a.next) })}
+                  {a.latest ? t('results.nextWindow', { d: date(a.next), d2: date(a.latest) }) : t('results.next', { d: date(a.next) })}
                 </span>
               )}
               {a.last && <span>{t('results.lastDose', { d: date(a.last), n: a.doses })}</span>}

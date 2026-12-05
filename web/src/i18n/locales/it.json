@@ -25,7 +25,8 @@
     "increase": "Aumenta l’età",
     "yes": "Sì",
     "no": "No",
-    "notAsked": "Non ancora chiesto"
+    "notAsked": "Non ancora chiesto",
+    "dtpPrimary": "Ciclo di base difterite/tetano completo (almeno 3 dosi)"
   },
   "history": {
     "title": "Storia vaccinale",
@@ -99,7 +100,9 @@
     "notHere": "Serve il medico",
     "cantonUnknown": "Cantone non scelto",
     "questions": "Domande che cambiano il risultato",
-    "questionsHint": "Chieda alla persona: il risultato si aggiorna subito."
+    "questionsHint": "Chieda alla persona: il risultato si aggiorna subito.",
+    "engineDown": "Il motore delle regole non risponde. Avvia l’app con Docker o «dotnet run», poi ricarica.",
+    "nextWindow": "Prossima dose: dal {{d}} al {{d2}}"
   },
   "group": {
     "today": "Possibile oggi",
@@ -155,7 +158,14 @@
     "pPrev": "Già vaccinato: se serve un’altra dose dipende dal vaccino usato (p. es. PCV13). Controllare il libretto.",
     "pRisk": "Sotto i 65 anni con malattia cronica: verificare le raccomandazioni per i gruppi a rischio (piano vaccinale, capitolo 3.1 h).",
     "zRisk": "Sotto i 65 anni con malattia cronica: verificare le raccomandazioni per i gruppi a rischio (piano vaccinale, capitolo 3.1 d).",
-    "ask": "Domanda aperta: {{q}}"
+    "ask": "Domanda aperta: {{q}}",
+    "rsv0": "Raccomandato dai 75 anni: una dose singola, idealmente prima o all’inizio della stagione VRS.",
+    "rsvDone": "Già vaccinato: una dose protegge almeno 3 anni; non è ancora noto se serva un richiamo.",
+    "rsvRisk": "Con una malattia cronica: raccomandato solo per determinate condizioni ad alto rischio (bollettino VRS, tabella 3). Verificare l’elenco.",
+    "dtpPrimary": "Ciclo di base incompleto (meno di 3 dosi): il recupero richiede una valutazione medica.",
+    "fdose2": "Ciclo di base: seconda dose dal {{d}} (1 mese dopo la prima).",
+    "fdose3": "Ciclo di base: terza dose tra il {{d1}} e il {{d2}} (6–12 mesi dopo la prima).",
+    "seasonAssumption": "Ipotesi: la stagione influenzale conta dal 1° settembre (i documenti dicono solo «ogni anno»)."
   },
   "c": {
     "ok": "Il cantone consente la vaccinazione in farmacia dai {{m}} anni (senza ricetta).",
@@ -184,7 +194,13 @@
     "covid": "Ultima dose {{l}} + 6 mesi = {{d}}",
     "q_pregnant": "incinta?",
     "q_immunodeficient": "immunodeficienza?",
-    "q_chronic": "malattia cronica?"
+    "q_chronic": "malattia cronica?",
+    "tbeDose2": "Dose 1 {{l}} + 1 mese = {{d}}",
+    "tbeDose3": "Dose 1 {{f}} + da 6 a 12 mesi = dal {{d1}} al {{d2}}",
+    "seasonStart": "Stagione attuale dal {{d}} (ipotesi)",
+    "fluThisSeason": "Ultima dose {{l}}: in questa stagione",
+    "fluEarlier": "Ultima dose {{l}}: prima di questa stagione",
+    "q_dtpPrimary": "ciclo di base difterite/tetano completo?"
   },
   "vaccine": {
     "influenza": "Influenza",

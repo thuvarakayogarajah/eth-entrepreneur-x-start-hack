@@ -5,7 +5,7 @@ import { RiskQuestion } from '@/components/RiskQuestion'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { RISK_FLAGS } from '@/demo/engine'
+import { PERSON_CHECKS, type RiskFlag } from '@/lib/rules'
 import { ageError, type PatientState } from '@/lib/patient'
 import { cn } from '@/lib/utils'
 
@@ -18,7 +18,12 @@ const DEFAULT_AGE = 50
 /** Ages where pharmacy or vaccination rules change. */
 const AGE_TICKS = [16, 25, 45, 65, 75]
 
-export function PatientCard({ value, onChange }: { value: PatientState; onChange: (patch: Partial<PatientState>) => void }) {
+export function PatientCard({ value, onChange, extraChecks = [] }: {
+  value: PatientState
+  onChange: (patch: Partial<PatientState>) => void
+  /** Questions beyond the three checks that came up for this person (e.g. primary series), so answers stay editable. */
+  extraChecks?: readonly RiskFlag[]
+}) {
   const { t } = useTranslation()
   const error = value.age !== '' ? ageError(value.age) : null
   const current = Number(value.age)
@@ -93,7 +98,7 @@ export function PatientCard({ value, onChange }: { value: PatientState; onChange
         <fieldset className="mt-5">
           <legend className="text-sm font-bold">{t('patient.checks')}</legend>
           <div className="mt-2 space-y-2">
-            {RISK_FLAGS.map(f => (
+            {[...PERSON_CHECKS, ...extraChecks].map(f => (
               <RiskQuestion key={f} idPrefix="pc" flag={f} value={value[f]} onChange={v => onChange({ [f]: v })} />
             ))}
             <button

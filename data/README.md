@@ -8,7 +8,7 @@ Everything comes from the GSK data pack (frozen 2 December 2026). **Internal to 
 | `sources.json` | One entry per document, table, booklet page and link (ID, title, publisher, version, URL, retrieved on). Source IDs `D01`–`D05`, `T01`, `B1.1`–`B5.2`, `L01`–`L04` | Generated |
 | `cantons.json` | Cantonal table: 26 cantons × 8 vaccines (permission, min. age, prescription, note, pharmaSuisse value, source per row), general conditions per canton, federal rules from 01.01.2027 | Generated |
 | `text/D01.md` … `D05.md` | Text of each official PDF, split by `## Page N` (N = PDF page index, 1-based). Use it to find and quote exact passages | Generated |
-| `rules/` | Hand-written YAML rules, each with a source reference into the files above | By hand |
+| `rules/passages.json` | Exact quotes behind the rules: document ID, page, passage. Checked by `PassageTests` (must appear verbatim on that page of `text/`) | By hand |
 | `booklet/products.csv` | Booklet reader: written spellings (brands, abbreviations) → antigens. See `docs/booklet-reader.md` | By hand |
 
 Regenerate after changing anything in `pack/` (needs `brew install poppler`):

@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 import { STATUS_STYLE } from '@/lib/status'
-import type { Status } from '@/demo/engine'
+import type { Status } from '@/lib/rules'
 
 export function StatusBadge({ tone, children }: { tone: Status; children: React.ReactNode }) {
   const { tone: cls, Icon } = STATUS_STYLE[tone]

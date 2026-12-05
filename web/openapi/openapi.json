@@ -18,6 +18,47 @@
         }
       }
     },
+    "/api/assess": {
+      "post": {
+        "tags": [
+          "Rules"
+        ],
+        "summary": "Status, pharmacy permission, coverage and sources for all core vaccines of one person.",
+        "operationId": "Assess",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssessRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/booklet/status": {
       "get": {
         "tags": [
@@ -112,6 +153,190 @@
   },
   "components": {
     "schemas": {
+      "Assessment": {
+        "required": [
+          "v",
+          "coverage",
+          "label",
+          "group",
+          "reasons",
+          "calc",
+          "sources",
+          "next",
+          "latest",
+          "pharmacy",
+          "actionable",
+          "doses",
+          "last"
+        ],
+        "type": "object",
+        "properties": {
+          "v": {
+            "type": "string"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/Coverage"
+          },
+          "label": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Msg"
+            }
+          },
+          "calc": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Msg"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceRef"
+            }
+          },
+          "next": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "latest": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "pharmacy": {
+            "$ref": "#/components/schemas/PharmacyDecision"
+          },
+          "actionable": {
+            "type": "boolean"
+          },
+          "doses": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "last": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "AssessRequest": {
+        "required": [
+          "age",
+          "canton",
+          "pregnant",
+          "immunodeficient",
+          "chronic",
+          "dtpPrimary",
+          "noRecord",
+          "entries",
+          "none"
+        ],
+        "type": "object",
+        "properties": {
+          "age": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "canton": {
+            "type": "string"
+          },
+          "pregnant": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "immunodeficient": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "chronic": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "dtpPrimary": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "noRecord": {
+            "type": "boolean"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryEntry"
+            }
+          },
+          "none": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "AssessResponse": {
+        "required": [
+          "referenceDate",
+          "results",
+          "questions",
+          "stops"
+        ],
+        "type": "object",
+        "properties": {
+          "referenceDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Assessment"
+            }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Msg"
+            }
+          }
+        }
+      },
       "BirthdateReading": {
         "required": [
           "value",
@@ -406,6 +631,44 @@
           }
         }
       },
+      "CantonSource": {
+        "required": [
+          "title",
+          "url",
+          "date",
+          "note",
+          "generalConditions",
+          "pharmaSuisse",
+          "differs"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "generalConditions": {
+            "type": "string"
+          },
+          "pharmaSuisse": {
+            "type": "string"
+          },
+          "differs": {
+            "type": "boolean"
+          }
+        }
+      },
       "ConfirmedEntry": {
         "required": [
           "id",
@@ -524,6 +787,27 @@
             "items": {
               "$ref": "#/components/schemas/ConfirmProblem"
             }
+          }
+        }
+      },
+      "Coverage": {
+        "required": [
+          "key"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SourceRef"
+              }
+            ]
           }
         }
       },
@@ -684,6 +968,81 @@
           }
         }
       },
+      "HistoryEntry": {
+        "required": [
+          "vaccine",
+          "date"
+        ],
+        "type": "object",
+        "properties": {
+          "vaccine": {
+            "type": "string"
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "dose": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "HttpValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
       "IFormFile": {
         "type": "string",
         "format": "binary"
@@ -744,12 +1103,98 @@
           "None"
         ]
       },
+      "Msg": {
+        "required": [
+          "key"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "params": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        }
+      },
+      "PharmacyDecision": {
+        "required": [
+          "ok",
+          "msgs",
+          "sources"
+        ],
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "msgs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Msg"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CantonSource"
+            }
+          }
+        }
+      },
       "Provenance": {
         "enum": [
           "Original",
           "Copied",
           "PatientReported"
         ]
+      },
+      "SourceRef": {
+        "required": [
+          "doc",
+          "title",
+          "version",
+          "url",
+          "page"
+        ],
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "passage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "VaccinationHistory": {
         "required": [
@@ -778,6 +1223,9 @@
   "tags": [
     {
       "name": "VaccNav.Api"
+    },
+    {
+      "name": "Rules"
     },
     {
       "name": "Booklet"

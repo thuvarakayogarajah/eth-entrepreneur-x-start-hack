@@ -38,11 +38,11 @@ The frontend holds the state between the two calls; the backend stores nothing.
 
 ## For the engine team
 
-`VaccNav.Engine.History.IHistoryEvaluator` returns a fingerprint of the outcome (e.g. status + next date per vaccine).
-Register the engine's implementation in DI; until then `CoreVaccineFingerprint` is used, which is deliberately
-conservative: any uncertain entry that touches a core vaccine counts as `ImpactsResult`. With the real engine, Meier's
-TBE "19/1.16" becomes `NoImpact` (booster due either way). `VaccinationHistory` / `HistoryDose` is the input `/evaluate`
-should take.
+`VaccNav.Engine.History.IHistoryEvaluator` returns a fingerprint of the outcome. The API registers the rules engine's
+`RulesHistoryEvaluator`: status and future next date per core vaccine, so an uncertain reading only needs review when it
+changes the answer (Meier's TBE "19/1.16" is `NoImpact`: booster due either way). Without a birth date it falls back to
+the cautious comparison of all core dose dates. `CoreVaccineFingerprint` remains the default when the reader is used
+without the engine (tests).
 
 ## Tests and benchmark
 

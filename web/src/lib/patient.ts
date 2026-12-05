@@ -1,6 +1,6 @@
 import type { BookletResult } from '@/lib/bookletApi'
 import type { BookletPhoto } from '@/lib/bookletFiles'
-import { REFERENCE_DATE, RISK_FLAGS, type HistoryEntry, type Person, type RiskFlag, type Vaccine } from '@/demo/engine'
+import { REFERENCE_DATE, RISK_FLAGS, type AssessRequest, type HistoryEntry, type RiskFlag, type Vaccine } from '@/lib/rules'
 
 /** Everything about the current patient. Lives in memory only and is cleared with "New patient". */
 export type PatientState = {
@@ -9,6 +9,8 @@ export type PatientState = {
   pregnant: boolean | null
   immunodeficient: boolean | null
   chronic: boolean | null
+  /** Primary diphtheria/tetanus series complete? Asked by the engine only when fewer than 3 doses are documented. */
+  dtpPrimary: boolean | null
   noRecord: boolean
   entries: HistoryEntry[]
   /** Vaccines the pharmacist confirmed were never given. */
@@ -24,6 +26,7 @@ export const EMPTY_PATIENT: PatientState = {
   pregnant: null,
   immunodeficient: null,
   chronic: null,
+  dtpPrimary: null,
   noRecord: false,
   entries: [],
   none: [],
@@ -36,13 +39,18 @@ export function ageError(age: string): 'err.age' | null {
   return age === '' || !Number.isInteger(n) || n < 1 || n > 120 ? 'err.age' : null
 }
 
-export function toPerson(s: PatientState, canton: string): Person {
+/** The request for the rules engine. Unanswered risk checks stay null: the engine asks instead of assuming. */
+export function toRequest(s: PatientState, canton: string): AssessRequest {
   return {
     age: Number(s.age),
     canton,
-    pregnant: s.pregnant === true,
-    immunodeficient: s.immunodeficient === true,
-    chronic: s.chronic === true,
+    pregnant: s.pregnant,
+    immunodeficient: s.immunodeficient,
+    chronic: s.chronic,
+    dtpPrimary: s.dtpPrimary,
+    noRecord: s.noRecord,
+    entries: validEntries(s.entries).map(e => ({ vaccine: e.v, date: e.d, dose: e.n })),
+    none: s.none,
   }
 }
 

@@ -1,0 +1,160 @@
+{
+  "_comment": "Exact passages behind the rules, keyed by rule. Each must appear verbatim (whitespace-normalised) on the cited page of data/text/<doc>.md; checked by tests/VaccNav.Engine.Tests/PassageTests. Drafted from the PDFs, not yet reviewed by a pharmacist.",
+  "passages": {
+    "national.minAge": {
+      "doc": "D03",
+      "page": 3,
+      "passage": "Für die Kostenübernahme gilt das Mindestalter der Versicherten von 16 Jahren."
+    },
+    "national.immuno": {
+      "doc": "D03",
+      "page": 3,
+      "passage": "Versicherte mit Immunschwäche (z.B. angeborene Immundefekte oder bei Krankheiten wie Leukämie, Lymphom, oder HIV oder bei immunsuppressiven Therapien wie Chemotherapie). Hier muss unter anderem der optimale Impfzeitpunkt ärztlich festgelegt werden."
+    },
+    "national.noRecord": {
+      "doc": "D03",
+      "page": 3,
+      "passage": "Versicherte mit unbekanntem Impfstatus: wenn kein Impfausweis oder sonstige Dokumentation vorliegt, benötigt es eine medizinische Abklärung, eventuell Laboranalysen sowie deren Interpretation."
+    },
+    "national.pregnancy": {
+      "doc": "D03",
+      "page": 4,
+      "passage": "Schwangerschaft: Schwangere sind in der Schweiz engmaschig ärztlich betreut. Im Hinblick auf die Kohärenz der Versorgung sollen Impfungen bei Schwangeren ärztlich angeordnet werden."
+    },
+    "influenza.age": {
+      "doc": "D01",
+      "page": 15,
+      "passage": "Die jährliche Impfung gegen saisonale Influenza wird Personen im Alter von ≥ 65 Jahre als ergänzende Impfung primär für den individuellen Schutz empfohlen."
+    },
+    "influenza.risk": {
+      "doc": "D01",
+      "page": 24,
+      "passage": "Die saisonale Grippeimpfung wird empfohlen für Personen mit erhöhtem Komplikationsrisiko und / oder erhöhtem Übertragungsrisiko im Vergleich zu Allgemeinbevölkerung"
+    },
+    "influenza.repeat": {
+      "doc": "D01",
+      "page": 25,
+      "passage": "Impfung jährlich wiederholen, vorzugsweise zwischen Mitte Oktober und dem Beginn der Grippewelle."
+    },
+    "covid19.age": {
+      "doc": "D01",
+      "page": 16,
+      "passage": "Die Impfung gegen Covid-19 wird jährlich im Herbst / Winter (idealerweise zwischen Mitte Oktober und Dezember) für alle Personen ab 65 Jahren als ergänzende Impfung empfohlen"
+    },
+    "covid19.interval": {
+      "doc": "D01",
+      "page": 16,
+      "passage": "Die Impfung umfasst eine Dosis und erfolgt frühestens sechs Monate nach der letzten Impfung gegen Covid-19 oder bestätigten Infektion mit SARS-CoV-2."
+    },
+    "dtp.boosters": {
+      "doc": "D01",
+      "page": 14,
+      "passage": "Weitere Auffrischimpfungen gegen Diphtherie und Tetanus sollen im Alter von 45 und 65 Jahren erfolgen"
+    },
+    "dtp.interval": {
+      "doc": "D01",
+      "page": 14,
+      "passage": "wurde eine dT-Impfdosis im Alter von 16– 24 Jahren verabreicht, so wird die nächste Auffrischimpfung 10 Jahre später empfohlen respektive 20 Jahre später, wenn die Impfung im Alter von 25– 64 Jahre erfolgte."
+    },
+    "dtp.senior": {
+      "doc": "D01",
+      "page": 15,
+      "passage": "Für ≥ 65-Jährige mit vollständiger Grundimmunisierung gegen Diphtherie und Tetanus (mindestens 3 Impfdosen) wird eine Auffrischimpfung im Alter von 65 Jahren und anschliessend je eine Impfdosis alle 10 Jahre empfohlen"
+    },
+    "dtp.age25": {
+      "doc": "D01",
+      "page": 14,
+      "passage": "Für Personen im Alter von 16 – 64 Jahren mit vollständiger Grundimmunisierung wird eine Auffrischimpfung gegen Diphtherie, Tetanus und Pertussis im Alter von 25 Jahren mit einem dTpa -Kombinationsimpfstoff empfohlen"
+    },
+    "dtp.noCatchUp": {
+      "doc": "D01",
+      "page": 19,
+      "passage": "Das Nachholen von in der Vergangenheit nicht erfolgten Auffrischimpfungen ist nicht erforderlich."
+    },
+    "tbe.area": {
+      "doc": "D01",
+      "page": 22,
+      "passage": "Die ganze Schweiz, mit Ausnahme des Kantons Tessin, gilt als FSME-Risikogebiet"
+    },
+    "tbe.recommended": {
+      "doc": "D01",
+      "page": 22,
+      "passage": "Die Impfung wird allen Erwachsenen und Kindern im Allgemeinen neu bereits ab 3 Jahren empfohlen (vor 2024 ab 6 Jahren), die in einem Risikogebiet wohnen oder sich dort zeitweise aufhalten"
+    },
+    "tbe.schedule": {
+      "doc": "D01",
+      "page": 22,
+      "passage": "3 Dosen zu den Zeitpunkten 0, 1 und 6 – 12 Monate"
+    },
+    "tbe.booster": {
+      "doc": "D01",
+      "page": 22,
+      "passage": "Eine Auffrischimpfung wird alle 10 Jahre empfohlen."
+    },
+    "zoster.age": {
+      "doc": "D01",
+      "page": 15,
+      "passage": "Immunkompetente Personen ab dem Alter von 65 Jahren profitieren von der Impfung gegen Herpes Zoster"
+    },
+    "zoster.schedule": {
+      "doc": "D01",
+      "page": 15,
+      "passage": "zu den Zeitpunkten 0 und 2 Monate."
+    },
+    "pneumo.age": {
+      "doc": "D01",
+      "page": 15,
+      "passage": "Seit 2024 wird allen Personen im Alter von ≥ 65 Jahre eine einmalige Impfdosis mit einem zugelassenen und vergüteten konjugierten Pneumokokken-Impfstoff (PCV) als ergänzende Impfung empfohlen"
+    },
+    "pneumo.none": {
+      "doc": "D01",
+      "page": 16,
+      "passage": "Bisher keine PCV-Impfdosis erhalten: 1 Dosis mit PCV20 oder PCV21"
+    },
+    "pneumo.previous": {
+      "doc": "D01",
+      "page": 16,
+      "passage": "Bisher nur mit PCV13 geimpft: 1 Dosis mit PCV21 oder PCV20, wenn die PCV13-Impfdosis ≥ 1 Jahr zurückliegt."
+    },
+    "pneumo.under65": {
+      "doc": "D01",
+      "page": 19,
+      "passage": "Ab dem 5. Geburtstag bis 64 Jahre ist eine Pneumokokkenimpfung bei Personen ohne Risikofaktoren nicht indiziert."
+    },
+    "rsv.notCovered": {
+      "doc": "D05",
+      "page": 11,
+      "passage": "Per 2026 und bis auf weiteres nicht vergütet sind die RSV-Impfungen für nicht-schwangere Personen."
+    },
+    "national.primaryCatchUp": {
+      "doc": "D03",
+      "page": 4,
+      "passage": "Nachholimpfungen der Grundimmunisierung gegen Diphtherie, Tetanus und/oder Poliomyelitis erfordern eine strukturierte medizinische Beurteilung des individuellen Impfstatus und der bisherigen Krankengeschichte."
+    },
+    "rsv.age": {
+      "doc": "D05",
+      "page": 6,
+      "passage": "Als ergänzende Impfung für alle Personen ab 75 Jahren."
+    },
+    "rsv.risk": {
+      "doc": "D05",
+      "page": 6,
+      "passage": "Als Risikogruppenimpfung für Personen zwischen 65 und 74 Jahren mit einem hohen Risiko für eine schwere RSV-Erkrankung."
+    },
+    "rsv.veryHighRisk": {
+      "doc": "D05",
+      "page": 6,
+      "passage": "Als Risikogruppenimpfung für Patientinnen und Patienten im Alter von 18 bis 64 Jahren mit einem sehr hohen Risiko für eine schwere RSV-Erkrankung."
+    },
+    "rsv.single": {
+      "doc": "D05",
+      "page": 6,
+      "passage": "Eine einzelne Dosis mit einem zugelassenen Impfstoff gegen RSV, präferentiell vor oder zu Beginn einer RSV-Welle."
+    },
+    "rsv.duration": {
+      "doc": "D05",
+      "page": 6,
+      "passage": "Gemäss aktuellem Wissenstand ist eine Dosis mindestens 3 Jahre wirksam."
+    }
+  }
+}

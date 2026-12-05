@@ -25,7 +25,8 @@
     "increase": "Augmenter l’âge",
     "yes": "Oui",
     "no": "Non",
-    "notAsked": "Pas encore demandé"
+    "notAsked": "Pas encore demandé",
+    "dtpPrimary": "Primovaccination diphtérie/tétanos complète (au moins 3 doses)"
   },
   "history": {
     "title": "Historique vaccinal",
@@ -99,7 +100,9 @@
     "notHere": "Médecin requis",
     "cantonUnknown": "Canton non choisi",
     "questions": "Questions qui changent le résultat",
-    "questionsHint": "Posez la question, le résultat se met à jour immédiatement."
+    "questionsHint": "Posez la question, le résultat se met à jour immédiatement.",
+    "engineDown": "Le moteur de règles ne répond pas. Démarrez l’app avec Docker ou « dotnet run » puis rechargez.",
+    "nextWindow": "Prochaine dose : du {{d}} au {{d2}}"
   },
   "group": {
     "today": "Possible aujourd’hui",
@@ -155,7 +158,14 @@
     "pPrev": "Déjà vacciné : la nécessité d’une autre dose dépend du vaccin utilisé (p. ex. PCV13). Vérifier le carnet.",
     "pRisk": "Moins de 65 ans avec maladie chronique : vérifier les recommandations pour les groupes à risque (plan de vaccination, chapitre 3.1 h).",
     "zRisk": "Moins de 65 ans avec maladie chronique : vérifier les recommandations pour les groupes à risque (plan de vaccination, chapitre 3.1 d).",
-    "ask": "Question ouverte : {{q}}"
+    "ask": "Question ouverte : {{q}}",
+    "rsv0": "Recommandé dès 75 ans : une dose unique, idéalement avant ou au début de la saison du VRS.",
+    "rsvDone": "Déjà vacciné : une dose protège au moins 3 ans ; la nécessité d’un rappel n’est pas encore connue.",
+    "rsvRisk": "Avec une maladie chronique : recommandé seulement pour certaines affections à haut risque (bulletin VRS, tableau 3). Vérifier la liste.",
+    "dtpPrimary": "Primovaccination incomplète (moins de 3 doses) : le rattrapage nécessite une évaluation médicale.",
+    "fdose2": "Primovaccination : deuxième dose dès le {{d}} (1 mois après la première).",
+    "fdose3": "Primovaccination : troisième dose entre le {{d1}} et le {{d2}} (6–12 mois après la première).",
+    "seasonAssumption": "Hypothèse : la saison de grippe compte à partir du 1er septembre (les documents disent seulement « chaque année »)."
   },
   "c": {
     "ok": "Le canton autorise la vaccination en pharmacie dès {{m}} ans (sans ordonnance).",
@@ -184,7 +194,13 @@
     "covid": "Dernière dose {{l}} + 6 mois = {{d}}",
     "q_pregnant": "enceinte ?",
     "q_immunodeficient": "immunodéficience ?",
-    "q_chronic": "maladie chronique ?"
+    "q_chronic": "maladie chronique ?",
+    "tbeDose2": "Dose 1 {{l}} + 1 mois = {{d}}",
+    "tbeDose3": "Dose 1 {{f}} + 6 à 12 mois = du {{d1}} au {{d2}}",
+    "seasonStart": "Saison actuelle à partir du {{d}} (hypothèse)",
+    "fluThisSeason": "Dernière dose {{l}} : cette saison",
+    "fluEarlier": "Dernière dose {{l}} : avant cette saison",
+    "q_dtpPrimary": "primovaccination diphtérie/tétanos complète ?"
   },
   "vaccine": {
     "influenza": "Grippe (influenza)",

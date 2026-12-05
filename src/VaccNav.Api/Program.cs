@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Http.Features;
 using VaccNav.Api;
 using VaccNav.Booklet;
+using VaccNav.Engine.History;
+using VaccNav.Engine.Rules;
 
 // Content root = app folder, so wwwroot/ and data/ resolve next to the binary (also inside the single-file bundle).
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
@@ -11,6 +13,14 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
+
+// Rules engine: loads the cantonal table, source register and quoted passages once; fails at startup if invalid.
+var rules = builder.Configuration.GetSection("Rules").Get<RulesOptions>() ?? new RulesOptions();
+builder.Services.AddSingleton(rules);
+builder.Services.AddSingleton(RuleData.Load(Path.Combine(builder.Environment.ContentRootPath, rules.DataPath)));
+builder.Services.AddSingleton<RulesEngine>();
+// The booklet reader asks the real rules whether an uncertain entry changes the answer (registered before the reader).
+builder.Services.AddSingleton<IHistoryEvaluator, RulesHistoryEvaluator>();
 
 // Booklet reader: local Ollama only (the base URL is checked to be on this device).
 builder.Services.AddBookletReader(builder.Configuration, builder.Environment.ContentRootPath);
@@ -32,6 +42,7 @@ app.UseStaticFiles();
 var api = app.MapGroup("/api");
 api.MapGet("/health", () => Results.Ok(new { status = "ok" }))
     .WithName("GetHealth");
+api.MapAssessEndpoints();
 api.MapBookletEndpoints();
 
 app.MapFallbackToFile("index.html");

@@ -1,7 +1,7 @@
 import { FileTextIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import type { CantonSource, SourceRef } from '@/demo/engine'
+import type { CantonSource, SourceRef } from '@/lib/rules'
 
 function Box({ title, children }: { title: string; children: React.ReactNode }) {
   return (

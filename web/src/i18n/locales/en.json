@@ -25,7 +25,8 @@
     "increase": "Increase age",
     "yes": "Yes",
     "no": "No",
-    "notAsked": "Not asked yet"
+    "notAsked": "Not asked yet",
+    "dtpPrimary": "Primary series diphtheria/tetanus complete (at least 3 doses)"
   },
   "history": {
     "title": "Vaccination history",
@@ -99,7 +100,9 @@
     "notHere": "Doctor needed",
     "cantonUnknown": "Canton not set",
     "questions": "Questions that change the result",
-    "questionsHint": "Ask the person; the result updates immediately."
+    "questionsHint": "Ask the person; the result updates immediately.",
+    "engineDown": "The rules engine is not answering. Start the app with Docker or “dotnet run”, then reload.",
+    "nextWindow": "Next dose: {{d}} to {{d2}}"
   },
   "group": {
     "today": "Give today",
@@ -155,7 +158,14 @@
     "pPrev": "Already vaccinated: whether another dose is needed depends on the vaccine given (e.g. PCV13). Check the booklet.",
     "pRisk": "Under 65 with a chronic condition: check the risk-group recommendations (vaccination plan, chapter 3.1 h).",
     "zRisk": "Under 65 with a chronic condition: check the risk-group recommendations (vaccination plan, chapter 3.1 d).",
-    "ask": "Open question: {{q}}"
+    "ask": "Open question: {{q}}",
+    "rsv0": "Recommended from 75: a single dose, ideally before or at the start of the RSV season.",
+    "rsvDone": "Already vaccinated: one dose protects for at least 3 years; whether a booster is needed is not yet known.",
+    "rsvRisk": "With a chronic condition: recommended only for specific high-risk conditions (RSV bulletin, Table 3). Check the list.",
+    "dtpPrimary": "Primary series not complete (fewer than 3 doses): catching it up needs a medical assessment.",
+    "fdose2": "Primary series: second dose from {{d}} (1 month after the first).",
+    "fdose3": "Primary series: third dose between {{d1}} and {{d2}} (6–12 months after the first).",
+    "seasonAssumption": "Assumption: the flu season is counted from 1 September (the documents only say “every year”)."
   },
   "c": {
     "ok": "Canton allows pharmacy vaccination from age {{m}} (no prescription).",
@@ -184,7 +194,13 @@
     "covid": "Last dose {{l}} + 6 months = {{d}}",
     "q_pregnant": "pregnant?",
     "q_immunodeficient": "immunodeficiency?",
-    "q_chronic": "chronic condition?"
+    "q_chronic": "chronic condition?",
+    "tbeDose2": "Dose 1 {{l}} + 1 month = {{d}}",
+    "tbeDose3": "Dose 1 {{f}} + 6 to 12 months = {{d1}} to {{d2}}",
+    "seasonStart": "Current season counted from {{d}} (assumption)",
+    "fluThisSeason": "Last dose {{l}}: in this season",
+    "fluEarlier": "Last dose {{l}}: before this season",
+    "q_dtpPrimary": "primary series diphtheria/tetanus complete?"
   },
   "vaccine": {
     "influenza": "Influenza",
