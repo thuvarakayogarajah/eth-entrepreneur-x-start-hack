@@ -13,13 +13,19 @@ public sealed record AssessRequest(
     IReadOnlyList<HistoryEntry> Entries,
     IReadOnlyList<string> None,
     /// <summary>Birth date from the confirmed booklet, if known. Must match <see cref="Age"/>.</summary>
-    DateOnly? Birthdate = null);
+    DateOnly? Birthdate = null,
+    /// <summary>Autoimmune disease? Null until asked; only asked in cantons that exclude it (R6.3).</summary>
+    bool? Autoimmune = null,
+    /// <summary>Special situations ticked by the pharmacist (<see cref="Situation"/>), e.g. tetanus after an injury.</summary>
+    IReadOnlyList<string>? Situations = null);
 
 public sealed record AssessResponse(
     DateOnly ReferenceDate,
     IReadOnlyList<Assessment> Results,
     IReadOnlyList<string> Questions,
-    IReadOnlyList<Msg> Stops);
+    IReadOnlyList<Msg> Stops,
+    /// <summary>Pharmacy or doctor for each special situation of the request (R6.1), in the order of <see cref="Situation.All"/>.</summary>
+    IReadOnlyList<SituationResult> Situations);
 
 /// <summary>
 /// The counter assessment of one person, from request to response. Shared by the in-browser engine (WebAssembly,
@@ -37,6 +43,8 @@ public static class Counter
         var unknown = (req.Entries ?? []).Select(e => e.Vaccine).Concat(req.None ?? [])
             .Where(v => !RulesEngine.Vaccines.Contains(v)).Distinct().ToArray();
         if (unknown.Length > 0) errors["vaccine"] = [$"Unknown vaccine: {string.Join(", ", unknown)}"];
+        var situations = (req.Situations ?? []).Where(s => !Situation.All.Contains(s)).Distinct().ToArray();
+        if (situations.Length > 0) errors["situations"] = [$"Unknown situation: {string.Join(", ", situations)}"];
         return errors;
     }
 
@@ -44,15 +52,19 @@ public static class Counter
     public static AssessResponse Assess(RulesEngine engine, AssessRequest req, DateOnly today)
     {
         var person = new Person(req.Age, req.Canton ?? "", req.Pregnant == true, req.Immunodeficient == true, req.Chronic == true,
-            req.DtpPrimary == true, req.Birthdate);
+            req.DtpPrimary == true, req.Birthdate, req.Autoimmune == true);
         string?[] open =
         [
             req.Pregnant is null ? RiskFlags.Pregnant : null,
             req.Immunodeficient is null ? RiskFlags.Immunodeficient : null,
             req.Chronic is null ? RiskFlags.Chronic : null,
             req.DtpPrimary is null ? RiskFlags.DtpPrimary : null,
+            // Only where it can change anything: the cantons whose conditions exclude autoimmune disease.
+            req.Autoimmune is null && engine.CantonExclusions(person.Canton).Contains(RuleData.Exclusion.Autoimmune)
+                ? RiskFlags.Autoimmune : null,
         ];
-        var result = engine.Assess(person, open.OfType<string>().ToList(), req.Entries ?? [], req.None ?? [], req.NoRecord, today);
-        return new AssessResponse(today, result.Results, result.Questions, result.Stops);
+        var situations = Situation.All.Where((req.Situations ?? []).Contains).ToList();
+        var result = engine.Assess(person, open.OfType<string>().ToList(), req.Entries ?? [], req.None ?? [], req.NoRecord, today, situations);
+        return new AssessResponse(today, result.Results, result.Questions, result.Stops, result.Situations);
     }
 }

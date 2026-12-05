@@ -29,7 +29,10 @@
     "dtpPrimary": "Primovaccination diphtérie/tétanos complète (au moins 3 doses)",
     "birthdate": "Né·e le {{d}} (selon le carnet)",
     "birthdateMismatch": "La date de naissance {{d}} du carnet ne correspond pas à l’âge et n’est pas utilisée. Selon le carnet :",
-    "useAge": "Reprendre l’âge {{a}}"
+    "useAge": "Reprendre l’âge {{a}}",
+    "autoimmune": "Maladie auto-immune",
+    "situations": "Situation particulière",
+    "situationsHint": "Cocher seulement si cela s'applique. Le résultat indique si la pharmacie peut agir."
   },
   "history": {
     "title": "Historique vaccinal",
@@ -205,6 +208,14 @@
       "COPIED": "Recopié, pas l’inscription originale.",
       "PATIENT_REPORTED": "Seulement selon la personne, sans preuve.",
       "other": "Veuillez comparer avec le carnet."
+    },
+    "progress": {
+      "label": "Progression de la lecture",
+      "preparing": "Préparation des photos …",
+      "pages": "Page {{done}} sur {{total}} lue …",
+      "rows": "Relecture des lignes incertaines : {{done}} sur {{total}} …",
+      "checking": "Vérification des entrées …",
+      "seconds": "{{s}} s"
     }
   },
   "results": {
@@ -223,7 +234,11 @@
     "questions": "Questions qui changent le résultat",
     "questionsHint": "Posez la question, le résultat se met à jour immédiatement.",
     "engineDown": "Le moteur de règles n’a pas pu démarrer dans ce navigateur. Rechargez la page ; si cela échoue encore, utilisez un navigateur à jour.",
-    "nextWindow": "Prochaine dose : du {{d}} au {{d2}}"
+    "nextWindow": "Prochaine dose : du {{d}} au {{d2}}",
+    "situations": "Situation particulière",
+    "situationPharmacy": "Possible ici",
+    "situationDoctor": "Médecin nécessaire",
+    "situationAsk": "Question ouverte"
   },
   "group": {
     "today": "Possible aujourd’hui",
@@ -296,7 +311,9 @@
     "notList": "Pas sur la liste cantonale : médecin requis.",
     "followUpOk": "Le canton n’autorise que les doses de suivi : autorisé, car une première dose a déjà été administrée.",
     "followUpFirst": "Le canton n’autorise que les doses de suivi : la première dose doit être administrée par un médecin.",
-    "differs": "Les sources diffèrent : le texte cantonal prévaut sur pharmaSuisse."
+    "differs": "Les sources diffèrent : le texte cantonal prévaut sur pharmaSuisse.",
+    "autoimmune": "Maladie auto-immune : exclue de la vaccination en pharmacie dans ce canton (conditions cantonales). Un médecin est nécessaire.",
+    "live": "Les conditions cantonales excluent aussi les vaccins vivants en pharmacie."
   },
   "k": {
     "age": "Âge aujourd’hui : {{a}} ans",
@@ -323,7 +340,8 @@
     "seasonStart": "Saison actuelle à partir du {{d}} (hypothèse)",
     "fluThisSeason": "Dernière dose {{l}} : cette saison",
     "fluEarlier": "Dernière dose {{l}} : avant cette saison",
-    "q_dtpPrimary": "primovaccination diphtérie/tétanos complète ?"
+    "q_dtpPrimary": "primovaccination diphtérie/tétanos complète ?",
+    "q_autoimmune": "maladie auto-immune ?"
   },
   "vaccine": {
     "influenza": "Grippe (influenza)",
@@ -421,5 +439,18 @@
     "check": "Non enregistrée : consulter le document de référence sur les vaccinations prises en charge.",
     "rsvNotCovered": "Non remboursé par l’assurance de base pour les personnes non enceintes (état 2026).",
     "rsvNotCoveredShort": "Non remboursé par l’assurance de base"
+  },
+  "situation": {
+    "tetanusInjury": "Blessure : protection contre le tétanos",
+    "postExposure": "Après un contact avec une personne contagieuse",
+    "live": "Vaccin vivant (p. ex. ROR, varicelle, fièvre jaune)",
+    "mpox": "Vaccination contre le mpox"
+  },
+  "s": {
+    "live": "Vaccin vivant : nécessite un examen médical attentif. Un médecin est nécessaire.",
+    "postExposure": "Vaccination après un contact avec une personne contagieuse : une évaluation médicale du risque est d'abord nécessaire. Un médecin est nécessaire.",
+    "mpox": "Vaccination contre le mpox : l'indication comprend un conseil par un médecin spécialisé. Un médecin est nécessaire.",
+    "tetanusInjury": "Prophylaxie antitétanique après une blessure : primovaccination complète ({{n}} doses saisies ou confirmées), la pharmacie peut vacciner sans prescription médicale.",
+    "tetanusNoPrimary": "Prophylaxie antitétanique après une blessure : primovaccination incomplète. Un médecin est nécessaire."
   }
 }

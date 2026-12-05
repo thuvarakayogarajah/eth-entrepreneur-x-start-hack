@@ -1,11 +1,11 @@
-import { BookOpenIcon, CircleAlertIcon, FileXIcon, MinusIcon, PlusIcon } from 'lucide-react'
+import { BookOpenIcon, CircleAlertIcon, FileXIcon, MinusIcon, PlusIcon, TriangleAlertIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { RiskQuestion } from '@/components/RiskQuestion'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { PERSON_CHECKS, type RiskFlag } from '@/lib/rules'
+import { PERSON_CHECKS, SITUATIONS, type RiskFlag } from '@/lib/rules'
 import { ageError, ageOn, birthdateFits, type PatientState } from '@/lib/patient'
 import { cn } from '@/lib/utils'
 
@@ -116,6 +116,32 @@ export function PatientCard({ value, onChange, extraChecks = [] }: {
               <FileXIcon aria-hidden className="size-5 shrink-0" />
               {t('patient.noRecord')}
             </button>
+          </div>
+        </fieldset>
+
+        {/* R6.1: situations outside the vaccination plan; the engine says pharmacy or doctor, with the passage. */}
+        <fieldset className="mt-5">
+          <legend className="text-sm font-bold">{t('patient.situations')}</legend>
+          <p className="text-xs text-muted-foreground">{t('patient.situationsHint')}</p>
+          <div className="mt-2 grid gap-2">
+            {SITUATIONS.map(s => {
+              const on = value.situations.includes(s)
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => onChange({ situations: on ? value.situations.filter(x => x !== s) : [...value.situations, s] })}
+                  className={cn(
+                    'flex min-h-11 w-full items-center gap-3 rounded-lg border-2 px-3 py-1.5 text-left text-sm font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                    on ? 'border-primary bg-primary/10' : 'border-border bg-background hover:bg-muted',
+                  )}
+                >
+                  <TriangleAlertIcon aria-hidden className={cn('size-4 shrink-0', !on && 'text-muted-foreground')} />
+                  {t(`situation.${s}`)}
+                </button>
+              )
+            })}
           </div>
         </fieldset>
       </CardContent>

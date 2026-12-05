@@ -78,7 +78,36 @@ public sealed class RuleData
     public sealed record CantonRule(
         string Permission, int? MinAge, string PrescriptionNeeded, string? Note, string PharmaSuisse,
         bool PermissionDiffersFromPharmaSuisse, bool SourcesDiffer, string Status, CantonSourceRow Source);
-    public sealed record CantonRow(string Code, string Name, string GeneralConditions, Dictionary<string, CantonRule> Vaccines);
+    public sealed record CantonRow(string Code, string Name, string GeneralConditions, Dictionary<string, CantonRule> Vaccines)
+    {
+        /// <summary>
+        /// What the canton's general conditions exclude beyond the national rules (R6.3), read with fixed phrases from
+        /// the cantonal table: "Excluded/Not allowed: … autoimmune disease", "Not allowed: live vaccines …",
+        /// "non-live vaccines only". Checked per canton by CantonExclusionTests.
+        /// </summary>
+        public IReadOnlySet<string> Excludes { get; } = ParseExclusions(GeneralConditions);
+    }
+
+    /// <summary>Exclusion ids, see <see cref="CantonRow.Excludes"/>.</summary>
+    public static class Exclusion
+    {
+        public const string Autoimmune = "autoimmune";
+        public const string Live = "live";
+    }
+
+    private static IReadOnlySet<string> ParseExclusions(string? conditions)
+    {
+        var set = new HashSet<string>(StringComparer.Ordinal);
+        if (string.IsNullOrEmpty(conditions)) return set;
+        var excluded = System.Text.RegularExpressions.Regex.Match(conditions, @"(?:Excluded|Not allowed):([^.]*)",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        if (excluded.Success && excluded.Groups[1].Value.Contains("autoimmune disease", StringComparison.OrdinalIgnoreCase))
+            set.Add(Exclusion.Autoimmune);
+        if ((excluded.Success && excluded.Groups[1].Value.Contains("live vaccines", StringComparison.OrdinalIgnoreCase))
+            || conditions.Contains("non-live vaccines only", StringComparison.OrdinalIgnoreCase))
+            set.Add(Exclusion.Live);
+        return set;
+    }
 
     internal sealed record CantonFile(List<CantonRow> Cantons);
     internal sealed record SourceFile(List<SourceMeta> Sources);

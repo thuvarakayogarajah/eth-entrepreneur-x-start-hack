@@ -71,6 +71,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/booklet/read/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Same as /read, streamed as newline-delimited JSON: progress lines, then the result (R7.4). */
+        post: operations["ReadBookletStream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/booklet/confirm": {
         parameters: {
             query?: never;
@@ -141,6 +158,8 @@ export interface components {
             none: string[];
             /** Format: date */
             birthdate?: null | string;
+            autoimmune?: null | boolean;
+            situations?: null | string[];
         };
         AssessResponse: {
             /** Format: date */
@@ -148,6 +167,7 @@ export interface components {
             results: components["schemas"]["Assessment"][];
             questions: string[];
             stops: components["schemas"]["Msg"][];
+            situations: components["schemas"]["SituationResult"][];
         };
         BirthdateReading: {
             /** Format: date */
@@ -191,6 +211,12 @@ export interface components {
             /** Format: int32 */
             rows: number | string;
             status?: components["schemas"]["PageStatus"];
+        };
+        BookletReadEvent: {
+            type: string;
+            progress?: null | components["schemas"]["ReadProgress"];
+            result?: null | components["schemas"]["BookletResult"];
+            error?: null | string;
         };
         BookletResult: {
             birthdate: components["schemas"]["BirthdateReading"];
@@ -341,12 +367,37 @@ export interface components {
             msgs: components["schemas"]["Msg"][];
             sources: components["schemas"]["CantonSource"][];
         };
+        ProblemDetails: {
+            type?: null | string;
+            title?: null | string;
+            /** Format: int32 */
+            status?: null | number | string;
+            detail?: null | string;
+            instance?: null | string;
+        };
         ProductSuggestion: {
             product: string;
             antigens: string[];
         };
         /** @enum {unknown} */
         Provenance: "Original" | "Copied" | "PatientReported";
+        ReadProgress: {
+            /** Format: int32 */
+            pages: number | string;
+            /** Format: int32 */
+            pagesRead: number | string;
+            /** Format: int32 */
+            rows: number | string;
+            /** Format: int32 */
+            rowsRead: number | string;
+        };
+        SituationResult: {
+            id: string;
+            ok: null | boolean;
+            reasons: components["schemas"]["Msg"][];
+            sources: components["schemas"]["SourceRef"][];
+            canton: components["schemas"]["CantonSource"][];
+        };
         SourceRef: {
             doc: string;
             title: string;
@@ -463,6 +514,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BookletResult"];
+                };
+            };
+        };
+    };
+    ReadBookletStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    photos: components["schemas"]["IFormFileCollection"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/x-ndjson": components["schemas"]["BookletReadEvent"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

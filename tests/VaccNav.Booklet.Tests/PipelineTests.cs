@@ -89,6 +89,25 @@ public class PipelineTests
         Assert.Equal(PageStatus.Read, Assert.Single(r.Pages).Status);
     }
 
+    private sealed class Collect : IProgress<ReadProgress>
+    {
+        public readonly List<ReadProgress> Reports = [];
+        public void Report(ReadProgress value) { lock (Reports) Reports.Add(value); }
+    }
+
+    [Fact]
+    public async Task Progress_counts_pages_then_rows_read_again()
+    {
+        var reader = new ScriptedReader((_, _) => Ok("Diphtherie / Tetanus"), _ => Task.FromResult(Handwritten));
+        var progress = new Collect();
+        await Pipeline(reader, secondPass: true).ReadAsync(BlankPhotos(3), CancellationToken.None, progress);
+
+        Assert.Equal(new ReadProgress(3, 0, 0, 0), progress.Reports[0]);
+        // Every page read once, and its handwritten row read a second time.
+        Assert.Contains(new ReadProgress(3, 3, 3, 3), progress.Reports);
+        Assert.All(progress.Reports, p => Assert.True(p.PagesRead <= p.Pages && p.RowsRead <= p.Rows));
+    }
+
     [Fact]
     public async Task Unreachable_model_server_fails_the_whole_booklet()
     {
