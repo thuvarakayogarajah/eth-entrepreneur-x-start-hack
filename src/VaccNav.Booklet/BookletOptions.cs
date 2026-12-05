@@ -27,8 +27,9 @@ public sealed class BookletOptions
     public int TargetWidth { get; set; } = 2000;
     /// <summary>Longer side of a page image sent to the model.</summary>
     public int PageMaxSide { get; set; } = 1400;
-    public int MaxPhotos { get; set; } = 8;
-    public long MaxPhotoBytes { get; set; } = 20 * 1024 * 1024;
+    /// <summary>Upload limits (requirement R1.6). The frontend uses the same numbers (web/src/lib/bookletFiles.ts).</summary>
+    public int MaxPhotos { get; set; } = 10;
+    public long MaxPhotoBytes { get; set; } = 15 * 1024 * 1024;
     /// <summary>Fixed "today" (the data pack uses 2026-12-05). Null: the real date.</summary>
     public DateOnly? Today { get; set; }
     /// <summary>Path of the product table, relative to the content root.</summary>

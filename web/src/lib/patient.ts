@@ -1,3 +1,5 @@
+import type { BookletResult } from '@/lib/bookletApi'
+import type { BookletPhoto } from '@/lib/bookletFiles'
 import { REFERENCE_DATE, RISK_FLAGS, type AssessRequest, type HistoryEntry, type RiskFlag, type Vaccine } from '@/lib/rules'
 
 /** Everything about the current patient. Lives in memory only and is cleared with "New patient". */
@@ -13,7 +15,10 @@ export type PatientState = {
   entries: HistoryEntry[]
   /** Vaccines the pharmacist confirmed were never given. */
   none: Vaccine[]
-  photo: { url: string; name: string } | null
+  /** Booklet pages in page order (memory only). */
+  photos: BookletPhoto[]
+  /** What the reader found on them; cleared when the pages change. */
+  booklet: BookletResult | null
 }
 
 export const EMPTY_PATIENT: PatientState = {
@@ -25,7 +30,8 @@ export const EMPTY_PATIENT: PatientState = {
   noRecord: false,
   entries: [],
   none: [],
-  photo: null,
+  photos: [],
+  booklet: null,
 }
 
 export function ageError(age: string): 'err.age' | null {
