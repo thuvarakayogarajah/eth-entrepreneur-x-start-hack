@@ -94,7 +94,8 @@ export default function PathogenStage({ ids, lang, onClose }: { ids: PathogenId[
             {t('pathogen3d.replay')}
           </Button>
         )}
-        <Button size="lg" onClick={onClose}>
+        {/* Focus moves into the 3D view when it opens (it covers the page); Escape or Close returns it. */}
+        <Button size="lg" autoFocus onClick={onClose}>
           <XIcon aria-hidden />
           {t('pathogen3d.close')}
         </Button>

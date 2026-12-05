@@ -19,3 +19,10 @@ test('reduced motion or no WebGL means posters', () => {
   expect(shouldAnimate({ reducedMotion: false, webgl: false })).toBe(false)
   expect(shouldAnimate({ reducedMotion: false, webgl: true })).toBe(true)
 })
+
+test('the WebGL probe releases its context right away', () => {
+  let lost = 0
+  const ctx = { getExtension: (n: string) => (n === 'WEBGL_lose_context' ? { loseContext: () => lost++ } : null) }
+  expect(hasWebGL(() => ({ getContext: (k: string) => (k === 'webgl2' ? ctx : null) }))).toBe(true)
+  expect(lost).toBe(1)
+})

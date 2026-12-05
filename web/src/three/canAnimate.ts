@@ -2,11 +2,18 @@
 
 type CanvasLike = { getContext(kind: string): unknown }
 
-/** True if this browser can create a WebGL context. The probe canvas is thrown away. */
+type ProbeContext = { getExtension?(name: string): { loseContext(): void } | null }
+
+/**
+ * True if this browser can create a WebGL context. The probe's context is released at once: browsers allow
+ * only a few live contexts, and the stage needs its own.
+ */
 export function hasWebGL(make: () => CanvasLike = () => document.createElement('canvas')): boolean {
   try {
     const c = make()
-    return !!(c.getContext('webgl2') ?? c.getContext('webgl'))
+    const ctx = (c.getContext('webgl2') ?? c.getContext('webgl')) as ProbeContext | null
+    ctx?.getExtension?.('WEBGL_lose_context')?.loseContext()
+    return !!ctx
   } catch {
     return false
   }
