@@ -10,7 +10,7 @@ import { applyTheme, currentTheme, nextTheme, writeThemePref, type Theme } from 
 import { useSound } from '@/lib/useSound'
 import { cn } from '@/lib/utils'
 
-/** Language names in their own language, so a person can find theirs whatever is shown now. */
+/** Spoken names for screen readers (the menu itself only shows the codes). */
 const LANGUAGE_NAMES: Record<string, string> = { de: 'Deutsch', fr: 'Français', en: 'English', it: 'Italiano' }
 
 export function LanguageSwitch({ value, onChange, label }: { value: string; onChange: (l: string) => void; label: string }) {
@@ -20,11 +20,16 @@ export function LanguageSwitch({ value, onChange, label }: { value: string; onCh
         <GlobeIcon aria-hidden className="size-4 opacity-70" />
         <SelectValue>{value.toUpperCase()}</SelectValue>
       </SelectTrigger>
-      <SelectContent align="end">
+      <SelectContent position="popper" align="end" sideOffset={6} className="min-w-(--radix-select-trigger-width) rounded-xl p-1.5 shadow-lg">
         {languages.map(l => (
-          <SelectItem key={l} value={l} lang={l}>
-            <span className="w-7 font-bold">{l.toUpperCase()}</span>
-            {LANGUAGE_NAMES[l]}
+          <SelectItem
+            key={l}
+            value={l}
+            lang={l}
+            aria-label={LANGUAGE_NAMES[l]}
+            className="justify-center rounded-lg px-3 py-2 text-base font-bold tracking-wide data-[state=checked]:bg-primary data-[state=checked]:focus:bg-primary/90 data-[state=checked]:text-primary-foreground! data-[state=checked]:**:text-primary-foreground! [&>span:first-child]:hidden"
+          >
+            {l.toUpperCase()}
           </SelectItem>
         ))}
       </SelectContent>

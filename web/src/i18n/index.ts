@@ -6,7 +6,8 @@ import en from './locales/en.json'
 import fr from './locales/fr.json'
 import it from './locales/it.json'
 
-export const languages = ['de', 'fr', 'en', 'it'] as const
+// Order shown in the language menu.
+export const languages = ['de', 'fr', 'it', 'en'] as const
 export type Language = (typeof languages)[number]
 
 // All strings are bundled; no runtime fetching or machine translation.
