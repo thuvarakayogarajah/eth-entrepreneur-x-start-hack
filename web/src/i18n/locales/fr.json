@@ -237,5 +237,25 @@
     "check": "Non enregistrée : consulter le document de référence sur les vaccinations prises en charge.",
     "rsvNotCovered": "Non remboursé par l’assurance de base pour les personnes non enceintes (état 2026).",
     "rsvNotCoveredShort": "Non remboursé par l’assurance de base"
+  },
+  "pathogen": {
+    "influenza": "Virus de la grippe",
+    "sars-cov-2": "SARS-CoV-2",
+    "tbe-virus": "Virus de la méningo-encéphalite à tiques",
+    "varicella-zoster": "Virus varicelle-zona",
+    "poliovirus": "Poliovirus",
+    "rsv": "Virus respiratoire syncytial (VRS)",
+    "pneumococcus": "Pneumocoques",
+    "meningococcus": "Méningocoques",
+    "bordetella-pertussis": "Bactéries de la coqueluche",
+    "clostridium-tetani": "Bactéries du tétanos",
+    "corynebacterium-diphtheriae": "Bactéries de la diphtérie",
+    "antibody": "Anticorps"
+  },
+  "pathogen3d": {
+    "show": "Voir en 3D",
+    "caption": "Illustration, pas à l'échelle.",
+    "replay": "Rejouer",
+    "close": "Fermer"
   }
 }

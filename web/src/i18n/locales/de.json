@@ -237,5 +237,25 @@
     "check": "Nicht hinterlegt: Referenzdokument zu versicherten Impfungen prüfen.",
     "rsvNotCovered": "Für nicht schwangere Personen nicht von der Grundversicherung vergütet (Stand 2026).",
     "rsvNotCoveredShort": "Nicht von der Grundversicherung vergütet"
+  },
+  "pathogen": {
+    "influenza": "Influenzavirus",
+    "sars-cov-2": "SARS-CoV-2",
+    "tbe-virus": "FSME-Virus",
+    "varicella-zoster": "Varizella-Zoster-Virus",
+    "poliovirus": "Poliovirus",
+    "rsv": "RS-Virus (RSV)",
+    "pneumococcus": "Pneumokokken",
+    "meningococcus": "Meningokokken",
+    "bordetella-pertussis": "Keuchhusten-Bakterien",
+    "clostridium-tetani": "Tetanus-Bakterien",
+    "corynebacterium-diphtheriae": "Diphtherie-Bakterien",
+    "antibody": "Antikörper"
+  },
+  "pathogen3d": {
+    "show": "In 3D ansehen",
+    "caption": "Illustration, nicht massstabsgetreu.",
+    "replay": "Nochmals abspielen",
+    "close": "Schliessen"
   }
 }

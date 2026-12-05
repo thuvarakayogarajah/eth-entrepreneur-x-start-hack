@@ -237,5 +237,25 @@
     "check": "Not stored: check the reference document on insured vaccinations.",
     "rsvNotCovered": "Not covered by basic insurance for non-pregnant persons (as of 2026).",
     "rsvNotCoveredShort": "Not covered by basic insurance"
+  },
+  "pathogen": {
+    "influenza": "Influenza virus",
+    "sars-cov-2": "SARS-CoV-2",
+    "tbe-virus": "TBE virus",
+    "varicella-zoster": "Varicella-zoster virus",
+    "poliovirus": "Poliovirus",
+    "rsv": "Respiratory syncytial virus (RSV)",
+    "pneumococcus": "Pneumococci",
+    "meningococcus": "Meningococci",
+    "bordetella-pertussis": "Whooping cough bacteria",
+    "clostridium-tetani": "Tetanus bacteria",
+    "corynebacterium-diphtheriae": "Diphtheria bacteria",
+    "antibody": "Antibody"
+  },
+  "pathogen3d": {
+    "show": "See in 3D",
+    "caption": "Illustration, not to scale.",
+    "replay": "Play again",
+    "close": "Close"
   }
 }
