@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 const INTRO_URL = `${import.meta.env.BASE_URL}brand/helvaxtia-intro.svg`
 const MARK_URL = `${import.meta.env.BASE_URL}brand/helvaxtia-mark.svg`
 
-/** Full logo with the intro animation. It plays every time it mounts (start screen). */
+/** Emblem with the intro animation (the brand name is HTML text next to it). It plays every time it mounts (start screen). */
 export function BrandIntro({ className }: { className?: string }) {
   return (
     <span aria-hidden className={cn('block overflow-hidden bg-white', className)}>

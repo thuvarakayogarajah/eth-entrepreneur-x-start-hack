@@ -15,8 +15,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Vaccination Navigator',
-        short_name: 'VaccNav',
+        name: 'Helvaxtia',
+        short_name: 'Helvaxtia',
         start_url: '/',
         display: 'standalone',
         icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml' }],

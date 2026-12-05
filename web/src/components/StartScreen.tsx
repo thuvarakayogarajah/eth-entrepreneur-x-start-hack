@@ -16,7 +16,7 @@ export function StartScreen({ canton, onPickCanton, onStart, onExample }: {
   return (
     <section aria-labelledby="start-title" className="mx-auto flex max-w-xl flex-col items-center px-4 py-12 text-center sm:py-20">
       <BrandIntro className="size-64 rounded-3xl border shadow-lg sm:size-72" />
-      <h1 id="start-title" tabIndex={-1} className="mt-6 text-4xl font-bold outline-none sm:text-5xl">
+      <h1 id="start-title" tabIndex={-1} className="brand-reveal mt-6 font-brand text-4xl font-bold tracking-wide uppercase outline-none sm:text-5xl">
         {t('app.title')}
       </h1>
       <p className="mt-2 text-lg font-bold text-muted-foreground">{t('app.sub')}</p>

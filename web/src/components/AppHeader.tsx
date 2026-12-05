@@ -78,7 +78,7 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo,
         >
           <BrandMark playing={logoActive} className="size-12 rounded-xl border" />
           <span className="text-xl leading-tight font-bold">
-            {t('app.title')}
+            <span className="font-brand tracking-wide uppercase">{t('app.title')}</span>
             <small className="block text-sm font-normal text-muted-foreground">{t('app.sub')}</small>
           </span>
         </button>

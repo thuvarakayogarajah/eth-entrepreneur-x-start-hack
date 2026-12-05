@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Navigatore vaccinale",
+    "title": "Helvaxtia",
     "sub": "Assistente di banco per farmacie",
     "demo": "DEMO: regole redatte dai documenti ufficiali, con una fonte per ogni risposta, ma non ancora verificate da un professionista.",
     "footer": "Nessun dato del paziente viene salvato o inviato. Data di riferimento: {{d}}. Regole: {{v}}.",
