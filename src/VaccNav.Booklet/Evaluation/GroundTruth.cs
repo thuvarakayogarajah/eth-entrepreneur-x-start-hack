@@ -38,7 +38,7 @@ public sealed record GroundTruthBooklet(
         Photos.SelectMany((photo, i) => photo.Pages.Select(p =>
         {
             var rows = p.Rows.Select(r => new RowTranscript(r.Row, [0.05, 0.1, 0.95, 0.2], r.DateRaw, r.ProductRaw, r.Label, r.NotesRaw,
-                true, true, r.Legibility)).ToList();
+                r.Legibility)).ToList();
             return new PageRead(p.Page, i + 1, p.Side, new PageTranscript(p.PageHeader, p.BirthdateRaw, rows),
                 rows.Select(r => new RowRead(r, r, null)).ToList());
         })).ToList();

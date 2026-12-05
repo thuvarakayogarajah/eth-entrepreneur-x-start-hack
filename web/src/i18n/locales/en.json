@@ -448,7 +448,7 @@
     },
     "flag": {
       "READINGS_DIFFER": "Two readings differ: please compare with the booklet.",
-      "SINGLE_PASS": "Handwriting read only once: please compare with the booklet.",
+      "SINGLE_PASS": "Read only once: please compare with the booklet.",
       "ILLEGIBLE": "Not readable.",
       "PARTLY_ILLEGIBLE": "Partly illegible.",
       "DATE_MISSING": "No date found.",

@@ -3,11 +3,12 @@
 // share of entries that go to the review queue, time. B4 and B5 are held out: tune prompts on B1-B3 only.
 //
 // Run from the repo root (Ollama must be running, models pulled):
-//   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b
-//   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:8b --second-model glm-ocr --only B1,B2
-//   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b --no-second-pass
-//   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b --second-pass-all   (read every row twice, for comparison)
-//   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b --deadline 600   (no cutoff: the real reading time)
+//   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b-instruct
+//   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:8b-instruct --second-model glm-ocr --only B1,B2
+//   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b-instruct --second-pass   (read uncertain rows twice; off by default, as in the app)
+//   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b-instruct --second-pass-all   (read every row twice, for comparison)
+//   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b-instruct --deadline 600   (no cutoff: the real reading time)
+//   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b-instruct --page-size 1400  (page image size sent to the model; default 1200)
 // Writes artifacts/benchmark/<model>-<time>.json (git-ignored). All data is fictional.
 #:project ../src/VaccNav.Booklet/VaccNav.Booklet.csproj
 #:property PublishAot=false
@@ -28,10 +29,9 @@ string Arg(string name, string? fallback = null)
     return i >= 0 && i + 1 < args.Length ? args[i + 1] : fallback ?? "";
 }
 
-var model = Arg("--model", "qwen3-vl:4b");
+var model = Arg("--model", "qwen3-vl:4b-instruct");
 var secondModel = Arg("--second-model");
-var secondPass = !args.Contains("--no-second-pass");
-var secondPassAll = args.Contains("--second-pass-all");
+var secondPass = args.Contains("--second-pass") || secondModel.Length > 0;
 var only = Arg("--only").Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
 var baseUrl = Arg("--url", "http://localhost:11434");
 
@@ -42,7 +42,8 @@ if (!Directory.Exists(photosDir) || !Directory.Exists(truthDir)) { Console.Error
 
 var ollama = new OllamaOptions { BaseUrl = baseUrl, Model = model, FallbackModel = null, SecondPassModel = secondModel.Length > 0 ? secondModel : null };
 var deadline = int.TryParse(Arg("--deadline"), out var d) && d > 0 ? d : new BookletOptions().DeadlineSeconds;
-var options = new BookletOptions { SecondPass = secondPass, SecondPassOnlyUncertain = !secondPassAll, DeadlineSeconds = deadline, Today = new DateOnly(2026, 12, 5) };
+var pageSize = int.TryParse(Arg("--page-size"), out var ps) && ps > 0 ? ps : new BookletOptions().PageMaxSide;
+var options = new BookletOptions { SecondPass = secondPass, DeadlineSeconds = deadline, PageMaxSide = pageSize, Today = new DateOnly(2026, 12, 5) };
 var client = new OllamaApiClient(new HttpClient { BaseAddress = new Uri(baseUrl), Timeout = TimeSpan.FromMinutes(10) });
 
 var (running, installed) = await OllamaVisionReader.ProbeAsync(client, CancellationToken.None);
@@ -56,9 +57,9 @@ IVisionReader? secondary = ollama.SecondPassModel is { } sm ? new OllamaVisionRe
 var catalog = ProductCatalog.Load(Path.Combine(root, "data", "booklet", "products.csv"));
 var loader = new OllamaModelLoader(client, ollama, NullLogger<OllamaModelLoader>.Instance);
 var pipeline = new BookletPipeline(new BookletReaders(primary, secondary),
-    new BookletAnalyzer(catalog, new CoreVaccineFingerprint(), options), catalog, options, TimeProvider.System, loader);
+    new BookletAnalyzer(catalog, new CoreVaccineFingerprint(), options), options, TimeProvider.System, loader);
 
-Console.WriteLine($"Model {model}{(secondary is null ? "" : " + " + secondModel)}, second pass {(!secondPass ? "off" : secondPassAll ? "all rows" : "uncertain rows")}, deadline {deadline} s");
+Console.WriteLine($"Model {model}{(secondary is null ? "" : " + " + secondModel)}, second pass {(secondPass ? "on" : "off")}, deadline {deadline} s, page size {pageSize} px");
 // Load the model before timing, so the first booklet measures reading only (as in the app after warm-up).
 var loadWatch = Stopwatch.StartNew();
 if (!await loader.EnsureLoadedAsync(CancellationToken.None)) { Console.Error.WriteLine($"Could not load {model}."); return 1; }

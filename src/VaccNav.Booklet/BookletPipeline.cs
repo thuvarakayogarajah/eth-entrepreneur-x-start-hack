@@ -12,7 +12,7 @@ namespace VaccNav.Booklet;
 /// 4) fixed-logic analysis (normalise, consensus, plausibility, impact).
 /// </summary>
 public sealed class BookletPipeline(
-    BookletReaders readers, BookletAnalyzer analyzer, ProductCatalog catalog, BookletOptions options, TimeProvider time,
+    BookletReaders readers, BookletAnalyzer analyzer, BookletOptions options, TimeProvider time,
     IModelLoader loader)
 {
     public DateOnly Today => options.Today ?? DateOnly.FromDateTime(time.GetLocalNow().Date);
@@ -97,14 +97,18 @@ public sealed class BookletPipeline(
     private async Task<RowRead> ReadRowAsync(PageImage page, RowTranscript first, ProgressCounter counter, CancellationToken deadline,
         CancellationToken ct)
     {
-        using var crop = ImagePrep.CropRow(page.Image, first.Bbox);
-        if (crop is null) return new RowRead(first, null, null);
-
-        string dataUrl;
-        using (var small = ImagePrep.Fit(crop, 900)) dataUrl = ImagePrep.ToDataUrl(small);
+        // The review image: the model's row box widened by ReviewCropRows box heights above and below. Its y positions can
+        // be off by up to two rows (qwen3-vl:4b-instruct, B1), and a crop showing the neighbouring entry would mislead
+        // the pharmacist: better a larger area that surely holds the row.
+        var box = ImagePrep.NormalizeBbox(first.Bbox);
+        string? dataUrl = null;
+        using (var review = ImagePrep.CropRow(page.Image, box is null ? null : ImagePrep.Widen(box, options.ReviewCropRows)))
+            if (review is not null)
+                using (var small = ImagePrep.Fit(review, 1000)) dataUrl = ImagePrep.ToDataUrl(small);
         if (!options.SecondPass) return new RowRead(first, null, dataUrl);
-        if (options.SecondPassOnlyUncertain && RowInterpreter.TrustedAfterOneReading(first, catalog, Today))
-            return new RowRead(first, null, dataUrl);
+
+        using var crop = ImagePrep.CropRow(page.Image, box);
+        if (crop is null) return new RowRead(first, null, dataUrl);
 
         var reader = readers.Secondary ?? readers.Primary;
         counter.RowQueued();

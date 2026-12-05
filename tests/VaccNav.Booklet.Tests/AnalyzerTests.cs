@@ -10,7 +10,7 @@ public class AnalyzerTests
 
     private static RowTranscript Row(int n, string? date, string? product, LabelTranscript? label = null, string? notes = null,
         Legibility legibility = Legibility.Clear) =>
-        new(n, [0.05, 0.1 * n, 0.95, 0.1 * n + 0.08], date, product, label, notes, true, true, legibility);
+        new(n, [0.05, 0.1 * n, 0.95, 0.1 * n + 0.08], date, product, label, notes, legibility);
 
     private static PageRead Page(int page, string? header, params (RowTranscript First, RowTranscript? Second)[] rows) =>
         new(page, 1, "right", new PageTranscript(header, null, rows.Select(r => r.First).ToList()),
@@ -51,14 +51,18 @@ public class AnalyzerTests
     }
 
     [Fact]
-    public void Handwriting_read_once_is_not_trusted_but_a_label_is()
+    public void Read_once_is_never_trusted_not_even_next_to_a_label()
     {
+        // B3: the date beside an Encepur N label is handwritten; "12.4.99" was read as "12.9.99" and accepted.
         var hand = Row(1, "3.4.15", "FSME Immun");
         var label = Row(2, "08.05.2015", null, new LabelTranscript("FSME-Immun 0,5 ml", "Erwachsene", "VR2Q41", "08.2016"));
         var r = Analyze(null, false, Personal("14.03.1992"), Page(4, "FSME", (hand, null), (label, null)));
-        Assert.Contains(Flags.SinglePass, r.Entries[0].Flags);
-        Assert.Equal(EntryConfidence.NeedsReview, r.Entries[0].Confidence);
-        Assert.Equal(EntryConfidence.High, r.Entries[1].Confidence);
+        Assert.All(r.Entries, e =>
+        {
+            Assert.Contains(Flags.SinglePass, e.Flags);
+            Assert.Equal(EntryConfidence.NeedsReview, e.Confidence);
+            Assert.Equal(Impact.ImpactsResult, e.Impact); // TBE is a core vaccine: the pharmacist must confirm
+        });
     }
 
     [Fact]
@@ -88,6 +92,18 @@ public class AnalyzerTests
         Assert.Contains(Flags.DateAmbiguous, e.Flags);
         Assert.Equal(Impact.NoImpact, e.Impact);
         Assert.Empty(r.ReviewQueue);
+    }
+
+    [Fact]
+    public void A_stamp_read_as_a_label_does_not_hide_the_handwritten_vaccine()
+    {
+        // Seen with qwen3-vl:4b-instruct on B1: the doctor's stamp reported as a label, next to handwritten "MMR".
+        var stamp = new LabelTranscript("Dr. med. R. Hohlweg", "Kinder- und Jugendmedizin FMH", "?", "?");
+        var row = Row(2, "12.9.97", "MMR", stamp);
+        var e = Assert.Single(Analyze(null, true, Personal("14.03.1992"), Page(3, "Masern · Mumps · Röteln", (row, row))).Entries);
+        Assert.Equal(["measles", "mumps", "rubella"], e.Antigens.Order());
+        Assert.Equal(EntrySource.Handwriting, e.Source);
+        Assert.DoesNotContain(Flags.ProductUnknown, e.Flags);
     }
 
     [Fact]
@@ -153,39 +169,5 @@ public class AnalyzerTests
     {
         var empty = Row(8, null, null);
         Assert.Empty(Analyze(null, true, Personal("02.08.1959"), Page(3, "Grippe", (empty, empty))).Entries);
-    }
-
-    // ------------------------------------------------------------------ selective second pass
-
-    private static readonly LabelTranscript FsmeLabel = new("FSME-Immun 0,5 ml", "Erwachsene", "VR2Q41", "08.2016");
-
-    [Fact]
-    public void Clear_label_row_is_trusted_after_one_reading()
-    {
-        var row = Row(2, "08.05.2015", null, FsmeLabel);
-        Assert.True(RowInterpreter.TrustedAfterOneReading(row, ProductCatalogTests.Catalog, Today));
-
-        // And the analyzer accepts it without a second reading, so skipping the call changes nothing.
-        var e = Assert.Single(Analyze(null, true, Personal("14.03.1992"), Page(4, "FSME", (row, null))).Entries);
-        Assert.Equal(EntryConfidence.High, e.Confidence);
-    }
-
-    [Theory]
-    [InlineData("3.4.15", "FSME Immun", Legibility.Clear)]     // handwriting: always read twice
-    [InlineData("08.05.2015", null, Legibility.Partial)]       // label, but partly illegible
-    [InlineData("?.05.2015", null, Legibility.Clear)]          // label, but date has a question mark
-    [InlineData(null, null, Legibility.Clear)]                 // label, but no date
-    [InlineData("05.2015", null, Legibility.Clear)]            // label, but only month precision
-    public void Uncertain_rows_are_read_twice(string? date, string? product, Legibility legibility)
-    {
-        var row = Row(1, date, product, product is null ? FsmeLabel : null, legibility: legibility);
-        Assert.False(RowInterpreter.TrustedAfterOneReading(row, ProductCatalogTests.Catalog, Today));
-    }
-
-    [Fact]
-    public void Patient_reported_label_row_is_read_twice()
-    {
-        var row = Row(1, "08.05.2015", null, FsmeLabel, notes: "lt. Pat");
-        Assert.False(RowInterpreter.TrustedAfterOneReading(row, ProductCatalogTests.Catalog, Today));
     }
 }

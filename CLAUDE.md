@@ -47,7 +47,7 @@ Accuracy & sourcing 40%, safety & feasibility 30%, pharmacist usability 20%, cre
 ## Tech stack (decided)
 - **Backend:** ASP.NET Core Web API (.NET 10, minimal APIs) on `http://localhost:5163`. Custom rules engine (YAML rules via YamlDotNet, yes/no/unknown logic, calculation trace). The data pack is converted once with ClosedXML (`scripts/convert-data.cs`) into JSON + per-page document text; the engine loads the JSON into memory at startup. xUnit tests with golden patient cases.
 - **Frontend:** React + TypeScript + Vite, Tailwind CSS v4, shadcn/ui, react-i18next (de/fr/en/it), vite-plugin-pwa. API types generated with openapi-typescript from the OpenAPI document the backend writes at build time.
-- **Booklet reader:** local Ollama server via OllamaSharp. Benchmark GLM-OCR vs `qwen3-vl:8b`, fallback `qwen3-vl:4b`. Strict JSON output with confidence per field.
+- **Booklet reader:** local Ollama server via OllamaSharp. Model `qwen3-vl:4b-instruct` (8b-instruct optional on faster hardware; GLM-OCR tested, cannot give the structured JSON). Strict JSON output with confidence per field.
 - **Distribution:** self-contained single executable (`scripts/publish.sh`), serving the built frontend from the bundled `wwwroot`. Also a Docker image (`Dockerfile`, `compose.yaml`): framework-dependent publish on a chiseled, non-root, read-only ASP.NET runtime image.
 - Everything runs on localhost: no database, no cloud APIs, no analytics, no external CDNs/fonts (fonts come from npm `@fontsource`).
 - Avoid: LangChain/agent frameworks, vector DBs/RAG, any database.
@@ -70,7 +70,7 @@ Accuracy & sourcing 40%, safety & feasibility 30%, pharmacist usability 20%, cre
 - Regenerate data after changing `data/pack/`: `dotnet run scripts/convert-data.cs` (needs `brew install poppler`)
 - Force a rebuild of the in-browser engine: `cd web && npm run build:engine`
 - After changing API contracts: `dotnet build && (cd web && npm run gen:api)`
-- Booklet model benchmark (needs Ollama): `dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b`
+- Booklet model benchmark (needs Ollama): `dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b-instruct`
 - Release: `scripts/publish.sh win-x64` (or `osx-arm64`) -> `artifacts/<rid>/`
 - Docker: `docker compose up -d --build` (http://localhost and :5163, bound to 127.0.0.1, restart unless-stopped; uses host Ollama via `host.docker.internal`; `--profile ollama` runs Ollama in a container)
 - TypeScript is pinned to 5.9 because openapi-typescript does not support TS 7 yet.

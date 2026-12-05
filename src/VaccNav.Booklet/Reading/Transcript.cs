@@ -20,7 +20,7 @@ public sealed record LabelTranscript(
     [property: JsonPropertyName("lot")] string? Lot,
     [property: JsonPropertyName("exp")] string? Exp);
 
-/// <summary>One table row as written. bbox = [x0, y0, x1, y1], fractions of the page image.</summary>
+/// <summary>One table row as written. bbox = [x0, y0, x1, y1] of the page image, 0–1000 scale or fractions (see ImagePrep.NormalizeBbox).</summary>
 public sealed record RowTranscript(
     [property: JsonPropertyName("row")] int Row,
     [property: JsonPropertyName("bbox")] double[]? Bbox,
@@ -28,8 +28,6 @@ public sealed record RowTranscript(
     [property: JsonPropertyName("product_raw")] string? ProductRaw,
     [property: JsonPropertyName("label")] LabelTranscript? Label,
     [property: JsonPropertyName("notes_raw")] string? NotesRaw,
-    [property: JsonPropertyName("stamp")] bool Stamp,
-    [property: JsonPropertyName("signature")] bool Signature,
     [property: JsonPropertyName("legibility")] Legibility Legibility)
 {
     public bool IsEmpty =>

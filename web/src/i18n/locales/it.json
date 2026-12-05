@@ -448,7 +448,7 @@
     },
     "flag": {
       "READINGS_DIFFER": "Due letture danno risultati diversi: confrontare con il libretto.",
-      "SINGLE_PASS": "Scrittura a mano letta una sola volta: confrontare con il libretto.",
+      "SINGLE_PASS": "Letto una sola volta: confrontare con il libretto.",
       "ILLEGIBLE": "Illeggibile.",
       "PARTLY_ILLEGIBLE": "Parzialmente illeggibile.",
       "DATE_MISSING": "Nessuna data trovata.",

@@ -448,7 +448,7 @@
     },
     "flag": {
       "READINGS_DIFFER": "Deux lectures diffèrent : veuillez comparer avec le carnet.",
-      "SINGLE_PASS": "Écriture manuscrite lue une seule fois : veuillez comparer avec le carnet.",
+      "SINGLE_PASS": "Lu une seule fois : veuillez comparer avec le carnet.",
       "ILLEGIBLE": "Illisible.",
       "PARTLY_ILLEGIBLE": "Partiellement illisible.",
       "DATE_MISSING": "Aucune date trouvée.",

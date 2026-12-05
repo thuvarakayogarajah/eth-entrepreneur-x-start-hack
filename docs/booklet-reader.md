@@ -11,7 +11,7 @@ at startup if it is not a local address).
 |---|---|---|
 | 1. Prepare | `Imaging/ImagePrep.cs` (SkiaSharp) | EXIF rotation, scale to ~2000 px wide, contrast ×1.15, split the double page at the fold (darkest column between 35 and 65 % of the width) |
 | 2. Read pages | `Reading/OllamaVisionReader.cs`, `Reading/Prompts.cs` | One call per page, JSON schema output (`PageTranscript`): page header, birthdate (only date of birth, never name/address), one row per filled table line with bbox, `date_raw`, `product_raw`, `label` {brand, subtitle, lot, exp}, `notes_raw`, `legibility`. Verbatim, `?` for unreadable characters, label EXP never in `date_raw` |
-| 3. Read rows again | `BookletPipeline.cs` | Each uncertain row cut out by its bbox, enlarged, read a second time (optionally with `Ollama:SecondPassModel`). Rows from a printed label with a day-precise date and no problem flag are read once (`Booklet:SecondPassOnlyUncertain`, `RowInterpreter.TrustedAfterOneReading`): the analyzer accepts those after one reading anyway. Pages and rows run in parallel (`Booklet:MaxParallel`). A second reading that fails or is not done in time is dropped: the first counts, flagged `SINGLE_PASS` |
+| 3. Read rows again (off) | `BookletPipeline.cs` | **Off by default (`Booklet:SecondPass` false):** with `qwen3-vl:4b-instruct` the row boxes are off by up to two rows, so the crop often showed the neighbouring entry and its date came back as an "alternative"; on B1 it took 2.5× as long and sent as many entries to review. Without it every entry is flagged `SINGLE_PASS` (also label rows: the date beside a label is usually handwritten; B3 had "12.4.99" read as "12.9.99" next to an Encepur label) and goes to review when it could change the result; the review image is the row box widened by `Booklet:ReviewCropRows` (2) box heights above and below. When on: each row cut out by its bbox, enlarged, read a second time (optionally with `Ollama:SecondPassModel`). Pages and rows run in parallel (`Booklet:MaxParallel`). A second reading that fails or is not done in time is dropped: the first counts, flagged `SINGLE_PASS` |
 | 3a. Partial result | same | Each page on its own (R9.5): a page the model cannot read is `Unreadable`, the others go on. After `Booklet:DeadlineSeconds` (30) of reading, counted from when the model is loaded, reading stops (R7.5): pages not done are `TimedOut`. Both are listed in `pages[].status` with the warnings `PAGE_UNREADABLE` / `READ_TIMEOUT`; `missingVaccines` is then empty (a page not read may hold any vaccine). The review blocks until the pharmacist reads the page again or continues without it. Only an unreachable Ollama fails the whole booklet (503). The duration and page/entry counts are logged, never content (R7.6) |
 | 4. Normalise | `Normalize/DateParser.cs`, `ProductCatalog.cs`, `NoteParser.cs` | Date → value + precision (day/month/year) + candidates; product → antigens via `data/booklet/products.csv`; "1re dose", "1/2", "Booster", "recopié", "lt. Pat" |
 | 5. Consensus | `Analysis/BookletAnalyzer.cs` | Both readings agree → `High`. They differ → `NeedsReview`, flag `READINGS_DIFFER`, both readings offered. Printed labels win over handwriting |
@@ -47,7 +47,7 @@ warm-up (`Ollama:WarmUp`, `src/VaccNav.Api/BookletWarmUp.cs`) and every booklet 
 request never cancels it (Ollama throws away a load whose request is gone, so the next one would start from zero). The
 time limit starts only once the model is loaded; meanwhile the stream reports `modelLoading: true` and the UI says
 "Loading the reading model". Loading may take up to `Ollama:LoadTimeoutSeconds` (360, longer than Ollama's own 5 min).
-On a device short of memory (e.g. 8 GB with swap in use) loading `qwen3-vl:4b` can take minutes: close other apps or
+On a device short of memory (e.g. 8 GB with swap in use) loading `qwen3-vl:4b-instruct` can take minutes: close other apps or
 VMs, and use 4b, not 8b.
 
 ## For the engine team
@@ -64,10 +64,9 @@ without the engine (tests).
   on all 12 photos, and `GroundTruth/B1–B5.json` (a perfect transcription must give exactly the expected entries).
 - Model benchmark against the ground truth (needs Ollama and the model):
   ```bash
-  ollama pull qwen3-vl:4b
-  dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b
-  dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:8b --second-model <other-model>
-  dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b --second-pass-all   # every row twice, to compare
+  ollama pull qwen3-vl:4b-instruct
+  dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b-instruct
+  dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:8b-instruct --second-model <other-model>
   ```
   Prints accuracy per field, precision of auto-accepted entries (target 100 %), review share and time. B4 and B5 are
   held out: tune prompts on B1–B3 only and report B4–B5 separately.
