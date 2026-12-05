@@ -55,7 +55,20 @@
   "booklet": {
     "chooseFiles": "Scegli file",
     "formats": "JPG, PNG, HEIC o PDF, più pagine alla volta (fino a {{n}}). Puoi anche trascinare i file qui.",
-    "pages": "Pagine del libretto",
+    "pages": {
+      "Unreadable": "Non è stato possibile leggere la pagina {{page}} (foto {{photo}}{{side}}).",
+      "TimedOut": "La pagina {{page}} (foto {{photo}}{{side}}) non è stata letta in tempo.",
+      "side": {
+        "left": ", sinistra",
+        "right": ", destra"
+      },
+      "hint": "Il contenuto di questa pagina è sconosciuto: se lì manca una vaccinazione, il risultato sarebbe diverso. Fotografare e rileggere la pagina, oppure inserire le sue voci a mano qui sotto.",
+      "accept_one": "Continuare senza questa pagina",
+      "accept_other": "Continuare senza queste {{count}} pagine",
+      "accepted_one": "Confermato: si continua senza questa pagina. Le sue voci mancano nel risultato.",
+      "accepted_other": "Confermato: si continua senza queste {{count}} pagine. Le loro voci mancano nel risultato.",
+      "open": "Non tutte le pagine sono state lette: rileggerle prima, oppure continuare consapevolmente senza di esse."
+    },
     "photoN": "pagina {{n}}",
     "removePage": "Rimuovi pagina",
     "addPhoto": "Foto",
@@ -64,7 +77,7 @@
     "read_other": "Leggi libretto ({{count}} pagine)",
     "reading_one": "Lettura di 1 pagina …",
     "reading_other": "Lettura di {{count}} pagine …",
-    "readingHint": "Di solito richiede 10–20 secondi.",
+    "readingHint": "Di solito richiede 10–20 secondi, al massimo 45. Quanto letto fino ad allora viene mostrato.",
     "converting": "Preparazione delle pagine …",
     "unavailable": "La lettura automatica non è disponibile su questo dispositivo. Inserisci le dosi a mano.",
     "summary_one": "1 voce trovata su {{pages}} pagine.",
@@ -164,7 +177,34 @@
         "other": "Non utilizzata."
       },
       "birthUnknown": "Sconosciuta",
-      "birthHint": "Con la data di nascita l’età a ogni dose è esatta (p. es. intervallo antitetanico). Verificare nel libretto."
+      "birthHint": "Con la data di nascita l’età a ogni dose è esatta (p. es. intervallo antitetanico). Verificare nel libretto.",
+      "otherReading": "Altra lettura",
+      "takeThis": "Usare questa",
+      "whereToCheck": "Non è chiaro? Verificare nel libretto e chiedere alla persona. Altrimenti chiedere allo studio medico o al precedente luogo di vaccinazione (timbro nel libretto)."
+    },
+    "flag": {
+      "READINGS_DIFFER": "Due letture danno risultati diversi: confrontare con il libretto.",
+      "SINGLE_PASS": "Scrittura a mano letta una sola volta: confrontare con il libretto.",
+      "ILLEGIBLE": "Illeggibile.",
+      "PARTLY_ILLEGIBLE": "Parzialmente illeggibile.",
+      "DATE_MISSING": "Nessuna data trovata.",
+      "DATE_AMBIGUOUS": "La data si può leggere in più modi; nessuno viene scelto.",
+      "DATE_PARTIAL": "Leggibili solo mese o anno, non il giorno esatto.",
+      "DATE_IN_FUTURE": "La data è successiva a oggi: probabilmente letta male.",
+      "DATE_BEFORE_BIRTH": "La data è precedente alla nascita: probabilmente letta male.",
+      "DATE_EQUALS_LABEL_EXP": "La data è uguale alla scadenza dell’etichetta (EXP {{exp}}): probabilmente confusa.",
+      "DATE_AFTER_LABEL_EXP": "Vaccinazione dopo la scadenza dell’etichetta (EXP {{exp}}).",
+      "PRODUCT_UNKNOWN": "Il nome non è nella tabella dei prodotti e non viene indovinato.",
+      "PRODUCT_FUZZY": "Il nome è solo simile a «{{product}}» (errore di scrittura o di lettura?).",
+      "PRODUCT_PARTIAL": "Accanto al vaccino riconosciuto c’è una parola sconosciuta che potrebbe essere un altro vaccino.",
+      "LABEL_SUBTITLE_MISMATCH": "Nome commerciale e sottotitolo dell’etichetta non corrispondono.",
+      "LABEL_HANDWRITING_MISMATCH": "Etichetta e scrittura a mano indicano vaccini diversi.",
+      "PAGE_HEADER_MISMATCH": "La pagina si intitola «{{header}}», il vaccino non corrisponde. Conta il vaccino.",
+      "SHORT_INTERVAL": "La stessa vaccinazione a meno di 14 giorni da un’altra voce: inserita due volte o letta male?",
+      "SAME_LOT_DIFFERENT_DATES": "Stesso lotto in giorni diversi (possibile con una confezione multidose).",
+      "COPIED": "Ricopiata, non la voce originale.",
+      "PATIENT_REPORTED": "Solo dichiarazione della persona, senza prova.",
+      "other": "Confrontare con il libretto."
     }
   },
   "results": {
@@ -246,7 +286,8 @@
     "dtpPrimary": "Ciclo di base incompleto (meno di 3 dosi): il recupero richiede una valutazione medica.",
     "fdose2": "Ciclo di base: seconda dose dal {{d}} (1 mese dopo la prima).",
     "fdose3": "Ciclo di base: terza dose tra il {{d1}} e il {{d2}} (6–12 mesi dopo la prima).",
-    "seasonAssumption": "Ipotesi: la stagione influenzale conta dal 1° settembre (i documenti dicono solo «ogni anno»)."
+    "seasonAssumption": "Ipotesi: la stagione influenzale conta dal 1° settembre (i documenti dicono solo «ogni anno»).",
+    "whereToCheck": "Non è chiaro: chiedere allo studio medico o al precedente luogo di vaccinazione (timbro nel libretto). Informazioni specialistiche: Infovac."
   },
   "c": {
     "ok": "Il cantone consente la vaccinazione in farmacia dai {{m}} anni (senza ricetta).",

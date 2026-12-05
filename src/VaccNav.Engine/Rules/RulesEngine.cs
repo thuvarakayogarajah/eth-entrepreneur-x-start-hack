@@ -337,6 +337,15 @@ public sealed class RulesEngine(RuleData data)
                 }
             }
 
+            // "I don't know" always says where to check (R4.5): GP practice or previous vaccination site for the
+            // history, Infovac for expert information. A pending question (r.ask) is answered by the person instead.
+            IReadOnlyList<SourceRef> sources = result.Sources;
+            if (label is Label.Missing or Label.NoRule && reasons[0].Key != "r.ask")
+            {
+                reasons = [.. reasons, new Msg("r.whereToCheck")];
+                sources = [.. sources, data.Pointer("L01", 0)];
+            }
+
             // Something to do today only if it is due now (a second shingles dose in two months is not).
             var actionable = label is Label.Booster or Label.Seasonal or Label.CatchUp && result.Status == Status.Due;
             // Missing information wins: without the history a "doctor" result would be a guess.
@@ -345,7 +354,7 @@ public sealed class RulesEngine(RuleData data)
                 : label == Label.Doctor || result.Status == Status.Doctor || (actionable && pharmacy.Ok == false) ? Group.Doctor
                 : actionable ? Group.Today
                 : Group.Done;
-            return new Assessment(v, CoverageFor(v, p), label, group, reasons, result.Calc, result.Sources, result.Next,
+            return new Assessment(v, CoverageFor(v, p), label, group, reasons, result.Calc, sources, result.Next,
                 result.Latest, pharmacy, actionable, doses, last);
         }).ToList();
 

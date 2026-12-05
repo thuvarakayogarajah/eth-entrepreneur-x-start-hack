@@ -61,7 +61,8 @@ export function PassageSourceBox({ title, source }: { title: string; source: Sou
         ({source.doc})
       </div>
       <div>
-        {t('card.version')}: {source.version} · {t('card.page', { p: source.page })}
+        {t('card.version')}: {source.version}
+        {source.page > 0 && <> · {t('card.page', { p: source.page })}</>}
       </div>
       {source.passage && (
         <blockquote lang="de" className="mt-1 border-l-2 pl-3 italic">

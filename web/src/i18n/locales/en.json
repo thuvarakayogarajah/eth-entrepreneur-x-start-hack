@@ -55,7 +55,20 @@
   "booklet": {
     "chooseFiles": "Choose files",
     "formats": "JPG, PNG, HEIC or PDF, several pages at once (up to {{n}}). You can also drag files here.",
-    "pages": "Booklet pages",
+    "pages": {
+      "Unreadable": "Page {{page}} (photo {{photo}}{{side}}) could not be read.",
+      "TimedOut": "Page {{page}} (photo {{photo}}{{side}}) was not finished in time.",
+      "side": {
+        "left": ", left",
+        "right": ", right"
+      },
+      "hint": "What is on this page is unknown: if a vaccination is missing there, the result would differ. Photograph and read the page again, or enter its entries by hand below.",
+      "accept_one": "Continue without this page",
+      "accept_other": "Continue without these {{count}} pages",
+      "accepted_one": "Confirmed: continuing without this page. Its entries are missing from the result.",
+      "accepted_other": "Confirmed: continuing without these {{count}} pages. Their entries are missing from the result.",
+      "open": "Not all pages were read: read them again first, or deliberately continue without them."
+    },
     "photoN": "page {{n}}",
     "removePage": "Remove page",
     "addPhoto": "Photo",
@@ -64,7 +77,7 @@
     "read_other": "Read booklet ({{count}} pages)",
     "reading_one": "Reading 1 page …",
     "reading_other": "Reading {{count}} pages …",
-    "readingHint": "This usually takes 10–20 seconds.",
+    "readingHint": "This usually takes 10–20 seconds, at most 45. Whatever has been read by then is shown.",
     "converting": "Preparing pages …",
     "unavailable": "Automatic reading is not available on this device. Please type the doses you see.",
     "summary_one": "1 entry found on {{pages}} pages.",
@@ -164,7 +177,34 @@
         "other": "Not used."
       },
       "birthUnknown": "Unknown",
-      "birthHint": "With the birth date the age at every dose is exact (e.g. tetanus interval). Please check in the booklet."
+      "birthHint": "With the birth date the age at every dose is exact (e.g. tetanus interval). Please check in the booklet.",
+      "otherReading": "Other reading",
+      "takeThis": "Use this",
+      "whereToCheck": "Unclear? Check the booklet and ask the person. Otherwise ask the GP practice or the previous vaccination site (stamp in the booklet)."
+    },
+    "flag": {
+      "READINGS_DIFFER": "Two readings differ: please compare with the booklet.",
+      "SINGLE_PASS": "Handwriting read only once: please compare with the booklet.",
+      "ILLEGIBLE": "Not readable.",
+      "PARTLY_ILLEGIBLE": "Partly illegible.",
+      "DATE_MISSING": "No date found.",
+      "DATE_AMBIGUOUS": "The date can be read in several ways; none is chosen.",
+      "DATE_PARTIAL": "Only month or year readable, no exact day.",
+      "DATE_IN_FUTURE": "The date is after today: probably misread.",
+      "DATE_BEFORE_BIRTH": "The date is before birth: probably misread.",
+      "DATE_EQUALS_LABEL_EXP": "The date equals the label's expiry date (EXP {{exp}}): probably confused.",
+      "DATE_AFTER_LABEL_EXP": "Given after the label's expiry date (EXP {{exp}}).",
+      "PRODUCT_UNKNOWN": "The name is not in the product table and is not guessed.",
+      "PRODUCT_FUZZY": "The name is only similar to “{{product}}” (spelling or reading slip?).",
+      "PRODUCT_PARTIAL": "Next to the recognised vaccine there is an unknown word that could be another vaccine.",
+      "LABEL_SUBTITLE_MISMATCH": "Brand name and subtitle on the label do not match.",
+      "LABEL_HANDWRITING_MISMATCH": "Label and handwriting name different vaccines.",
+      "PAGE_HEADER_MISMATCH": "The page is headed “{{header}}”, the vaccine does not belong there. The vaccine is what counts.",
+      "SHORT_INTERVAL": "The same vaccination less than 14 days from another entry: entered twice or misread?",
+      "SAME_LOT_DIFFERENT_DATES": "Same lot on different days (possible with a multi-dose pack).",
+      "COPIED": "Copied, not the original entry.",
+      "PATIENT_REPORTED": "The person's statement only, without proof.",
+      "other": "Please compare with the booklet."
     }
   },
   "results": {
@@ -246,7 +286,8 @@
     "dtpPrimary": "Primary series not complete (fewer than 3 doses): catching it up needs a medical assessment.",
     "fdose2": "Primary series: second dose from {{d}} (1 month after the first).",
     "fdose3": "Primary series: third dose between {{d1}} and {{d2}} (6–12 months after the first).",
-    "seasonAssumption": "Assumption: the flu season is counted from 1 September (the documents only say “every year”)."
+    "seasonAssumption": "Assumption: the flu season is counted from 1 September (the documents only say “every year”).",
+    "whereToCheck": "Unclear: ask the GP practice or the previous vaccination site (stamp in the booklet). Expert information: Infovac."
   },
   "c": {
     "ok": "Canton allows pharmacy vaccination from age {{m}} (no prescription).",

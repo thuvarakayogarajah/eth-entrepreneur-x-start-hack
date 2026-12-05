@@ -55,7 +55,20 @@
   "booklet": {
     "chooseFiles": "Choisir des fichiers",
     "formats": "JPG, PNG, HEIC ou PDF, plusieurs pages à la fois (jusqu’à {{n}}). Vous pouvez aussi glisser les fichiers ici.",
-    "pages": "Pages du carnet",
+    "pages": {
+      "Unreadable": "La page {{page}} (photo {{photo}}{{side}}) n’a pas pu être lue.",
+      "TimedOut": "La page {{page}} (photo {{photo}}{{side}}) n’a pas été lue à temps.",
+      "side": {
+        "left": ", gauche",
+        "right": ", droite"
+      },
+      "hint": "Le contenu de cette page est inconnu : s’il y manque une vaccination, le résultat serait différent. Photographier et relire la page, ou saisir ses entrées à la main ci-dessous.",
+      "accept_one": "Continuer sans cette page",
+      "accept_other": "Continuer sans ces {{count}} pages",
+      "accepted_one": "Confirmé : on continue sans cette page. Ses entrées manquent dans le résultat.",
+      "accepted_other": "Confirmé : on continue sans ces {{count}} pages. Leurs entrées manquent dans le résultat.",
+      "open": "Toutes les pages n’ont pas été lues : les relire d’abord, ou continuer sciemment sans elles."
+    },
     "photoN": "page {{n}}",
     "removePage": "Retirer la page",
     "addPhoto": "Photo",
@@ -64,7 +77,7 @@
     "read_other": "Lire le carnet ({{count}} pages)",
     "reading_one": "Lecture de 1 page …",
     "reading_other": "Lecture de {{count}} pages …",
-    "readingHint": "Cela prend en général 10 à 20 secondes.",
+    "readingHint": "Cela prend en général 10 à 20 secondes, au plus 45. Ce qui a été lu d’ici là est affiché.",
     "converting": "Préparation des pages …",
     "unavailable": "La lecture automatique n’est pas disponible sur cet appareil. Veuillez saisir les doses à la main.",
     "summary_one": "1 entrée trouvée sur {{pages}} pages.",
@@ -164,7 +177,34 @@
         "other": "Non utilisée."
       },
       "birthUnknown": "Inconnue",
-      "birthHint": "Avec la date de naissance, l’âge à chaque dose est exact (p. ex. intervalle tétanos). Veuillez vérifier dans le carnet."
+      "birthHint": "Avec la date de naissance, l’âge à chaque dose est exact (p. ex. intervalle tétanos). Veuillez vérifier dans le carnet.",
+      "otherReading": "Autre lecture",
+      "takeThis": "Reprendre celle-ci",
+      "whereToCheck": "Pas clair ? Vérifier dans le carnet et demander à la personne. Sinon, se renseigner auprès du cabinet médical ou du lieu de vaccination précédent (tampon dans le carnet)."
+    },
+    "flag": {
+      "READINGS_DIFFER": "Deux lectures diffèrent : veuillez comparer avec le carnet.",
+      "SINGLE_PASS": "Écriture manuscrite lue une seule fois : veuillez comparer avec le carnet.",
+      "ILLEGIBLE": "Illisible.",
+      "PARTLY_ILLEGIBLE": "Partiellement illisible.",
+      "DATE_MISSING": "Aucune date trouvée.",
+      "DATE_AMBIGUOUS": "La date peut se lire de plusieurs façons ; aucune n’est choisie.",
+      "DATE_PARTIAL": "Seuls le mois ou l’année sont lisibles, pas le jour exact.",
+      "DATE_IN_FUTURE": "La date est postérieure à aujourd’hui : probablement mal lue.",
+      "DATE_BEFORE_BIRTH": "La date est antérieure à la naissance : probablement mal lue.",
+      "DATE_EQUALS_LABEL_EXP": "La date est égale à la date de péremption de l’étiquette (EXP {{exp}}) : probablement confondue.",
+      "DATE_AFTER_LABEL_EXP": "Vaccin administré après la date de péremption de l’étiquette (EXP {{exp}}).",
+      "PRODUCT_UNKNOWN": "Le nom ne figure pas dans la table des produits et n’est pas deviné.",
+      "PRODUCT_FUZZY": "Le nom ressemble seulement à « {{product}} » (faute d’écriture ou de lecture ?).",
+      "PRODUCT_PARTIAL": "À côté du vaccin reconnu figure un mot inconnu qui pourrait être un autre vaccin.",
+      "LABEL_SUBTITLE_MISMATCH": "Le nom de marque et le sous-titre de l’étiquette ne concordent pas.",
+      "LABEL_HANDWRITING_MISMATCH": "L’étiquette et l’écriture manuscrite indiquent des vaccins différents.",
+      "PAGE_HEADER_MISMATCH": "La page s’intitule « {{header}} », le vaccin n’y correspond pas. C’est le vaccin qui compte.",
+      "SHORT_INTERVAL": "Le même vaccin à moins de 14 jours d’une autre entrée : inscrit deux fois ou mal lu ?",
+      "SAME_LOT_DIFFERENT_DATES": "Même lot à des jours différents (possible avec un emballage multidose).",
+      "COPIED": "Recopié, pas l’inscription originale.",
+      "PATIENT_REPORTED": "Seulement selon la personne, sans preuve.",
+      "other": "Veuillez comparer avec le carnet."
     }
   },
   "results": {
@@ -246,7 +286,8 @@
     "dtpPrimary": "Primovaccination incomplète (moins de 3 doses) : le rattrapage nécessite une évaluation médicale.",
     "fdose2": "Primovaccination : deuxième dose dès le {{d}} (1 mois après la première).",
     "fdose3": "Primovaccination : troisième dose entre le {{d1}} et le {{d2}} (6–12 mois après la première).",
-    "seasonAssumption": "Hypothèse : la saison de grippe compte à partir du 1er septembre (les documents disent seulement « chaque année »)."
+    "seasonAssumption": "Hypothèse : la saison de grippe compte à partir du 1er septembre (les documents disent seulement « chaque année »).",
+    "whereToCheck": "Pas clair : se renseigner auprès du cabinet médical ou du lieu de vaccination précédent (tampon dans le carnet). Informations spécialisées : Infovac."
   },
   "c": {
     "ok": "Le canton autorise la vaccination en pharmacie dès {{m}} ans (sans ordonnance).",

@@ -10,7 +10,13 @@ namespace VaccNav.Booklet.Analysis;
 public sealed record RowRead(RowTranscript First, RowTranscript? Second, string? Crop);
 
 /// <summary>A page as read.</summary>
-public sealed record PageRead(int Page, int Photo, string Side, PageTranscript Transcript, IReadOnlyList<RowRead> Rows);
+public sealed record PageRead(int Page, int Photo, string Side, PageTranscript Transcript, IReadOnlyList<RowRead> Rows,
+    PageStatus Status = PageStatus.Read)
+{
+    /// <summary>A page that could not be read: no transcript, no rows.</summary>
+    public static PageRead NotRead(int page, int photo, string side, PageStatus status) =>
+        new(page, photo, side, new PageTranscript(null, null, []), [], status);
+}
 
 /// <summary>
 /// Everything after the model: normalise, compare the two readings, check plausibility, run the impact analysis.
@@ -54,14 +60,20 @@ public sealed partial class BookletAnalyzer(ProductCatalog catalog, IHistoryEval
         var queue = entries.Where(e => e.Impact == Impact.ImpactsResult).Select(e => e.Id).ToList();
         if (birth.Confidence != "high") warnings.Add("BIRTHDATE_UNCERTAIN");
 
+        if (pages.Any(p => p.Status == PageStatus.Unreadable)) warnings.Add("PAGE_UNREADABLE");
+        if (pages.Any(p => p.Status == PageStatus.TimedOut)) warnings.Add("READ_TIMEOUT");
+
         var covered = entries
             .SelectMany(e => e.Antigens.Concat(e.Alternatives.SelectMany(a => a.Antigens)))
             .ToHashSet(StringComparer.Ordinal);
-        var missing = CoreVaccines.All.Where(v => !CoreVaccines.AntigensByVaccine[v].Overlaps(covered)).ToList();
+        // With a page not read, "no entry for X" cannot be said: X may be on that page.
+        var missing = pages.All(p => p.Status == PageStatus.Read)
+            ? CoreVaccines.All.Where(v => !CoreVaccines.AntigensByVaccine[v].Overlaps(covered)).ToList()
+            : [];
 
         return new BookletResult(
             birth,
-            pages.Select(p => new BookletPage(p.Page, p.Photo, p.Side, p.Transcript.PageHeader, p.Rows.Count)).ToList(),
+            pages.Select(p => new BookletPage(p.Page, p.Photo, p.Side, p.Transcript.PageHeader, p.Rows.Count, p.Status)).ToList(),
             entries, queue, missing, model, secondPassEnabled, warnings, elapsedMs);
     }
 

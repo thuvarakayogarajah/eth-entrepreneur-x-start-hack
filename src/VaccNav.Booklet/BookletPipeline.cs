@@ -28,7 +28,12 @@ public sealed class BookletPipeline(
                 pages.AddRange(ImagePrep.SplitSpread(prepared, i + 1));
             }
 
-            var reads = await Task.WhenAll(pages.Select((p, i) => ReadPageAsync(i + 1, p, ct)));
+            // One time limit for the whole booklet (R7.5); `ct` is the caller (request aborted: stop everything).
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            deadline.CancelAfter(TimeSpan.FromSeconds(options.DeadlineSeconds));
+            var reads = await Task.WhenAll(pages.Select((p, i) => ReadPageAsync(i + 1, p, deadline.Token, ct)));
+            ct.ThrowIfCancellationRequested();
+
             var secondPass = options.SecondPass;
             var model = readers.Secondary is { } s && secondPass && s.Model != readers.Primary.Model
                 ? $"{readers.Primary.Model} + {s.Model}"
@@ -41,19 +46,35 @@ public sealed class BookletPipeline(
         }
     }
 
-    private async Task<PageRead> ReadPageAsync(int number, PageImage page, CancellationToken ct)
+    /// <summary>
+    /// Reads one page. A page the model cannot read, or does not finish in time, is reported as such and does not stop
+    /// the other pages (R9.5). Only an unreachable model server fails the whole booklet (nothing could be read).
+    /// </summary>
+    private async Task<PageRead> ReadPageAsync(int number, PageImage page, CancellationToken deadline, CancellationToken ct)
     {
         byte[] jpeg;
         using (var fitted = ImagePrep.Fit(page.Image, options.PageMaxSide)) jpeg = ImagePrep.ToJpeg(fitted);
-        var transcript = await readers.Primary.ReadPageAsync(jpeg, ct);
+        PageTranscript transcript;
+        try
+        {
+            transcript = await readers.Primary.ReadPageAsync(jpeg, deadline);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return PageRead.NotRead(number, page.Photo, page.Side, PageStatus.TimedOut);
+        }
+        catch (Exception e) when (!ct.IsCancellationRequested && !Unreachable(e))
+        {
+            return PageRead.NotRead(number, page.Photo, page.Side, PageStatus.Unreadable);
+        }
 
         var rows = await Task.WhenAll(transcript.Rows
             .Where(r => !r.IsEmpty)
-            .Select(r => ReadRowAsync(page, r, ct)));
+            .Select(r => ReadRowAsync(page, r, deadline, ct)));
         return new PageRead(number, page.Photo, page.Side, transcript, rows);
     }
 
-    private async Task<RowRead> ReadRowAsync(PageImage page, RowTranscript first, CancellationToken ct)
+    private async Task<RowRead> ReadRowAsync(PageImage page, RowTranscript first, CancellationToken deadline, CancellationToken ct)
     {
         using var crop = ImagePrep.CropRow(page.Image, first.Bbox);
         if (crop is null) return new RowRead(first, null, null);
@@ -65,7 +86,20 @@ public sealed class BookletPipeline(
             return new RowRead(first, null, dataUrl);
 
         var reader = readers.Secondary ?? readers.Primary;
-        var second = await reader.ReadRowAsync(ImagePrep.ToJpeg(crop), ct);
-        return new RowRead(first, second, dataUrl);
+        try
+        {
+            var second = await reader.ReadRowAsync(ImagePrep.ToJpeg(crop), deadline);
+            return new RowRead(first, second, dataUrl);
+        }
+        catch (Exception e) when (!ct.IsCancellationRequested && !Unreachable(e))
+        {
+            // Time is up or the second reading failed: keep the first; the analyzer flags it as read once.
+            return new RowRead(first, null, dataUrl);
+        }
     }
+
+    /// <summary>The model server itself is down: no page can be read, the UI offers manual entry.</summary>
+    private static bool Unreachable(Exception e) =>
+        e is HttpRequestException { StatusCode: null }
+        || e is BookletReaderUnavailableException { InnerException: HttpRequestException { StatusCode: null } };
 }

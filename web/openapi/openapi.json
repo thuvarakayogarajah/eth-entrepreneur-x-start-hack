@@ -573,6 +573,9 @@
               "string"
             ],
             "format": "int32"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PageStatus"
           }
         }
       },
@@ -1198,6 +1201,14 @@
             ]
           }
         }
+      },
+      "PageStatus": {
+        "enum": [
+          "Read",
+          "Unreadable",
+          "TimedOut"
+        ],
+        "default": "Read"
       },
       "PharmacyDecision": {
         "required": [

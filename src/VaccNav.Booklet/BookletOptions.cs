@@ -41,6 +41,11 @@ public sealed class BookletOptions
     public DateOnly? Today { get; set; }
     /// <summary>Path of the product table, relative to the content root.</summary>
     public string ProductsPath { get; set; } = "data/booklet/products.csv";
+    /// <summary>
+    /// Reading stops after this many seconds (R7.5): pages read by then are returned, the rest are marked "timed out",
+    /// second readings still running are dropped (the first reading is kept and flagged as read once).
+    /// </summary>
+    public int DeadlineSeconds { get; set; } = 45;
     /// <summary>Same antigen again within this many days is flagged for review.</summary>
     public int ShortIntervalDays { get; set; } = 14;
 }

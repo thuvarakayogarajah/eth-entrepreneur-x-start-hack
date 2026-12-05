@@ -28,6 +28,8 @@ export type BookletReview = {
   decisions: Record<string, EntryDecision>
   /** The birth date as the pharmacist confirmed or corrected it; undefined while not checked (null: not known). */
   birthdate?: string | null
+  /** The pharmacist chose to go on without the pages that were not read (R9.5, R7.5). */
+  pagesAccepted?: boolean
   applied: { doses: number; problems: ConfirmProblem[] } | null
 }
 
