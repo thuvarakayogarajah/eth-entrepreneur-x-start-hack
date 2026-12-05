@@ -14,7 +14,7 @@ import { Stage } from '@/three/stage'
  */
 export default function PathogenStage({ ids, lang, onClose }: { ids: PathogenId[]; lang: string; onClose: () => void }) {
   const { t } = useMessages(lang)
-  const canvas = useRef<HTMLCanvasElement>(null)
+  const host = useRef<HTMLDivElement>(null)
   const stage = useRef<Stage | null>(null)
   // Decided once, before any WebGL context exists.
   const [live, setLive] = useState(() => shouldAnimate({ reducedMotion: prefersReducedMotion(), webgl: hasWebGL() }))
@@ -22,13 +22,27 @@ export default function PathogenStage({ ids, lang, onClose }: { ids: PathogenId[
   const key = ids.join(',')
 
   useEffect(() => {
-    if (!live || !canvas.current) return
-    const s = new Stage(canvas.current)
+    if (!live || !host.current) return
+    // A fresh canvas per mount: dispose() releases the WebGL context, so a canvas is never reused
+    // (React's development double-mount would otherwise start on a lost context).
+    const canvas = document.createElement('canvas')
+    canvas.setAttribute('aria-hidden', 'true')
+    canvas.className = 'block size-full touch-none'
+    host.current.append(canvas)
+    let s: Stage
+    try {
+      s = new Stage(canvas)
+    } catch {
+      canvas.remove()
+      setLive(false)
+      return
+    }
     stage.current = s
     s.onContextLost = () => setLive(false)
     s.show(key.split(',') as PathogenId[], story).catch(() => setLive(false))
     return () => {
       s.dispose()
+      canvas.remove()
       stage.current = null
     }
   }, [live, key, story])
@@ -38,7 +52,7 @@ export default function PathogenStage({ ids, lang, onClose }: { ids: PathogenId[
   return (
     <figure className="flex h-full flex-col">
       {live ? (
-        <canvas ref={canvas} aria-hidden className="min-h-0 w-full flex-1 touch-none" />
+        <div ref={host} className="min-h-0 w-full flex-1" />
       ) : (
         <div className="flex min-h-0 flex-1 items-center justify-center gap-4">
           {ids.map(id => (

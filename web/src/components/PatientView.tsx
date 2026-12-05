@@ -1,12 +1,17 @@
-import { useEffect, useRef } from 'react'
-import { ArrowLeftIcon, CalendarCheckIcon, CircleCheckIcon, CircleHelpIcon, LockIcon, PrinterIcon, StethoscopeIcon, type LucideIcon } from 'lucide-react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { ArrowLeftIcon, BoxIcon, CalendarCheckIcon, CircleCheckIcon, CircleHelpIcon, LockIcon, PrinterIcon, StethoscopeIcon, type LucideIcon } from 'lucide-react'
 
 import { LanguageSwitch } from '@/components/AppHeader'
+import { PathogenPoster } from '@/components/PathogenPoster'
 import { Button } from '@/components/ui/button'
-import { REFERENCE_DATE, type Assessment, type Group } from '@/lib/rules'
+import { REFERENCE_DATE, type Assessment, type Group, type Vaccine } from '@/lib/rules'
 import { useMessages } from '@/lib/messages'
 import { useScrollLock } from '@/lib/useScrollLock'
 import { cn } from '@/lib/utils'
+import { PATHOGENS_BY_VACCINE } from '@/three/pathogens'
+
+// three.js is only downloaded when the 3D view is opened.
+const PathogenStage = lazy(() => import('@/components/PathogenStage'))
 
 const SECTION: Record<Group, { title: string; text?: string; Icon: LucideIcon; tone: string }> = {
   today: { title: 'pv.today', text: 'pv.todayText', Icon: CalendarCheckIcon, tone: 'border-primary bg-accent text-accent-foreground' },
@@ -34,9 +39,22 @@ export function PatientView({ results, lang, onLang, onClose }: {
   useEffect(() => {
     onCloseRef.current = onClose
   })
+  // 3D view of the germs behind one vaccine; Escape closes it first, then the patient view.
+  const [stageFor, setStageFor] = useState<Vaccine | null>(null)
+  const opener = useRef<HTMLButtonElement | null>(null)
+  const stageOpen = useRef(false)
+  stageOpen.current = stageFor !== null
+  const closeStage = () => {
+    setStageFor(null)
+    requestAnimationFrame(() => opener.current?.focus())
+  }
+  const closeStageRef = useRef(closeStage)
+  useEffect(() => {
+    closeStageRef.current = closeStage
+  })
   useEffect(() => {
     back.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCloseRef.current()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && (stageOpen.current ? closeStageRef.current() : onCloseRef.current())
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
@@ -85,10 +103,29 @@ export function PatientView({ results, lang, onLang, onClose }: {
                 </h2>
                 <ul className="mt-3 space-y-3">
                   {items.map(a => (
-                    <li key={a.v} className={cn('rounded-xl border-l-8 p-5', s.tone)}>
-                      <h3 className="text-2xl font-bold">{t(`vaccine.${a.v}`)}</h3>
-                      <p className="mt-2 text-xl leading-relaxed text-foreground">{t(`explainer.${a.v}`)}</p>
-                      <p className="mt-2 text-xl leading-relaxed font-bold text-foreground">{t(s.text!)}</p>
+                    <li key={a.v} className={cn('flex flex-col-reverse gap-4 rounded-xl border-l-8 p-5 sm:flex-row sm:items-center', s.tone)}>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-2xl font-bold">{t(`vaccine.${a.v}`)}</h3>
+                        <p className="mt-2 text-xl leading-relaxed text-foreground">{t(`explainer.${a.v}`)}</p>
+                        <p className="mt-2 text-xl leading-relaxed font-bold text-foreground">{t(s.text!)}</p>
+                        <Button
+                          variant="outline"
+                          size="lg"
+                          className="mt-4"
+                          onClick={e => {
+                            opener.current = e.currentTarget
+                            setStageFor(a.v)
+                          }}
+                        >
+                          <BoxIcon aria-hidden />
+                          {t('pathogen3d.show')}
+                        </Button>
+                      </div>
+                      <div className="flex shrink-0 gap-1">
+                        {PATHOGENS_BY_VACCINE[a.v].map(id => (
+                          <PathogenPoster key={id} id={id} className="size-24" />
+                        ))}
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -130,6 +167,27 @@ export function PatientView({ results, lang, onLang, onClose }: {
           {t('pv.privacy')}
         </p>
       </div>
+
+      {stageFor && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t(`vaccine.${stageFor}`)}
+          className="fixed inset-0 z-[60] flex flex-col bg-background p-4 sm:p-8 print:hidden"
+        >
+          <Suspense
+            fallback={
+              <div className="flex flex-1 items-center justify-center gap-4">
+                {PATHOGENS_BY_VACCINE[stageFor].map(id => (
+                  <PathogenPoster key={id} id={id} className="max-h-[min(60vh,28rem)] min-w-0 flex-1" />
+                ))}
+              </div>
+            }
+          >
+            <PathogenStage ids={PATHOGENS_BY_VACCINE[stageFor]} lang={lang} onClose={closeStage} />
+          </Suspense>
+        </div>
+      )}
     </div>
   )
 }
