@@ -1,4 +1,5 @@
-import { REFERENCE_DATE, RISK_FLAGS, type AssessRequest, type HistoryEntry, type RiskFlag, type Vaccine } from '@/lib/rules'
+import { noneOf, toEntries, type History } from '@/lib/history'
+import { RISK_FLAGS, type AssessRequest, type RiskFlag } from '@/lib/rules'
 
 /** Everything about the current patient. Lives in memory only and is cleared with "New patient". */
 export type PatientState = {
@@ -10,9 +11,8 @@ export type PatientState = {
   /** Primary diphtheria/tetanus series complete? Asked by the engine only when fewer than 3 doses are documented. */
   dtpPrimary: boolean | null
   noRecord: boolean
-  entries: HistoryEntry[]
-  /** Vaccines the pharmacist confirmed were never given. */
-  none: Vaccine[]
+  /** Per vaccine: last dose date and number of doses (0 = confirmed never vaccinated). */
+  history: History
   photo: { url: string; name: string } | null
 }
 
@@ -23,8 +23,7 @@ export const EMPTY_PATIENT: PatientState = {
   chronic: null,
   dtpPrimary: null,
   noRecord: false,
-  entries: [],
-  none: [],
+  history: {},
   photo: null,
 }
 
@@ -43,19 +42,11 @@ export function toRequest(s: PatientState, canton: string): AssessRequest {
     chronic: s.chronic,
     dtpPrimary: s.dtpPrimary,
     noRecord: s.noRecord,
-    entries: validEntries(s.entries).map(e => ({ vaccine: e.v, date: e.d, dose: e.n })),
-    none: s.none,
+    entries: toEntries(s.history),
+    none: noneOf(s.history),
   }
 }
 
 export function openQuestions(s: PatientState): RiskFlag[] {
   return RISK_FLAGS.filter(f => s[f] === null)
 }
-
-/** Entries the engine may use: dated and not after the reference date. */
-export function validEntries(entries: HistoryEntry[]) {
-  return entries.filter(e => e.d && e.d <= REFERENCE_DATE)
-}
-
-let nextId = 1
-export const newEntryId = () => nextId++

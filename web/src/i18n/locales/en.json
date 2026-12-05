@@ -31,8 +31,8 @@
   },
   "history": {
     "title": "Vaccination history",
-    "hint": "For each vaccine, enter every documented dose with its date, by hand or from a photo of the booklet. Highlighted vaccines are still needed for the recommendation.",
-    "add": "Add dose",
+    "hint": "For each vaccine, enter only the last dose and the number of doses, by hand or from a photo of the booklet. Highlighted vaccines are still needed for the recommendation.",
+    "add": "Enter last dose",
     "vaccine": "Vaccine",
     "date": "Date",
     "dose": "Dose no.",
@@ -52,10 +52,12 @@
     "retake": "Retake",
     "capture": "Capture",
     "cameraFailed": "Camera not available or not allowed. Please choose a photo instead.",
-    "noEntry": "Nothing recorded",
     "optional": "optional",
-    "addMore": "Another dose",
-    "addShort": "Dose"
+    "lastDose": "Last dose",
+    "count": "Number of doses",
+    "firstDose": "Date of the 1st dose",
+    "firstDoseHint": "Needed for the 3rd dose (6–12 months after the first).",
+    "needDate": "Enter the date of the last dose."
   },
   "results": {
     "title": "Results for all vaccines",

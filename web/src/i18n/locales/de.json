@@ -31,8 +31,8 @@
   },
   "history": {
     "title": "Impfgeschichte",
-    "hint": "Pro Impfung jede dokumentierte Dosis mit Datum eintragen, von Hand oder vom Foto des Impfausweises. Markierte Impfungen braucht die Empfehlung noch.",
-    "add": "Dosis hinzufügen",
+    "hint": "Pro Impfung nur die letzte Dosis und die Anzahl Dosen eintragen, von Hand oder vom Foto des Impfausweises. Markierte Impfungen braucht die Empfehlung noch.",
+    "add": "Letzte Dosis eintragen",
     "vaccine": "Impfung",
     "date": "Datum",
     "dose": "Dosis Nr.",
@@ -52,10 +52,12 @@
     "retake": "Neu aufnehmen",
     "capture": "Auslösen",
     "cameraFailed": "Kamera nicht verfügbar oder nicht erlaubt. Bitte ein Foto wählen.",
-    "noEntry": "Keine Angabe",
     "optional": "freiwillig",
-    "addMore": "Weitere Dosis",
-    "addShort": "Dosis"
+    "lastDose": "Letzte Dosis",
+    "count": "Anzahl Dosen",
+    "firstDose": "Datum der 1. Dosis",
+    "firstDoseHint": "Nötig für die 3. Dosis (6–12 Monate nach der ersten).",
+    "needDate": "Datum der letzten Dosis eintragen."
   },
   "results": {
     "title": "Ergebnis für alle Impfungen",

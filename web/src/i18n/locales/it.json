@@ -31,8 +31,8 @@
   },
   "history": {
     "title": "Storia vaccinale",
-    "hint": "Per ogni vaccino, inserire ogni dose documentata con la data, a mano o dalla foto del libretto. I vaccini evidenziati servono ancora per la raccomandazione.",
-    "add": "Aggiungi dose",
+    "hint": "Per ogni vaccino, inserire solo l’ultima dose e il numero di dosi, a mano o dalla foto del libretto. I vaccini evidenziati servono ancora per la raccomandazione.",
+    "add": "Inserire l’ultima dose",
     "vaccine": "Vaccino",
     "date": "Data",
     "dose": "Dose n.",
@@ -52,10 +52,12 @@
     "retake": "Riscatta",
     "capture": "Scatta",
     "cameraFailed": "Fotocamera non disponibile o non consentita. Scegli una foto.",
-    "noEntry": "Nessun dato",
     "optional": "facoltativo",
-    "addMore": "Altra dose",
-    "addShort": "Dose"
+    "lastDose": "Ultima dose",
+    "count": "Numero di dosi",
+    "firstDose": "Data della 1a dose",
+    "firstDoseHint": "Necessaria per la 3a dose (6–12 mesi dopo la prima).",
+    "needDate": "Inserire la data dell’ultima dose."
   },
   "results": {
     "title": "Risultato per tutti i vaccini",

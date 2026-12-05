@@ -11,7 +11,8 @@ import { ResultsPanel } from '@/components/ResultsPanel'
 import { Button } from '@/components/ui/button'
 import { PERSON_CHECKS, REFERENCE_DATE, RISK_FLAGS, type Vaccine } from '@/lib/rules'
 import { formatDate } from '@/lib/messages'
-import { EMPTY_PATIENT, ageError, newEntryId, toRequest, type PatientState } from '@/lib/patient'
+import { EMPTY_RECORD, noneOf } from '@/lib/history'
+import { EMPTY_PATIENT, ageError, toRequest, type PatientState } from '@/lib/patient'
 import { rose } from '@/lib/soundEvents'
 import { useAssessment } from '@/lib/useAssessment'
 import { useSound } from '@/lib/useSound'
@@ -34,7 +35,8 @@ function App() {
   const [canton, setCanton] = useState(loadCanton)
   // Patient data lives in memory only and is never persisted or sent.
   const [patient, setPatient] = useState<PatientState>(EMPTY_PATIENT)
-  const [focusId, setFocusId] = useState<number | null>(null)
+  // Vaccine whose last-dose date to focus in the history (k changes on every request, so it refocuses).
+  const [focus, setFocus] = useState<{ v: Vaccine; k: number } | null>(null)
   const [patientView, setPatientView] = useState(false)
   // First visit on this device: ask for the pharmacy's canton straight away.
   const [pickerOpen, setPickerOpen] = useState(() => !canton)
@@ -78,13 +80,13 @@ function App() {
   useEffect(() => () => window.clearTimeout(undoTimer.current), [])
 
   function addDose(v: Vaccine) {
-    const id = newEntryId()
-    update({ entries: [...patient.entries, { id, v, d: '', n: null }], none: patient.none.filter(x => x !== v) })
-    setFocusId(id)
+    const rec = patient.history[v]
+    if (!rec || rec.count === 0) update({ history: { ...patient.history, [v]: { ...EMPTY_RECORD } } })
+    setFocus(f => ({ v, k: (f?.k ?? 0) + 1 }))
   }
 
   function setNone(v: Vaccine, none: boolean) {
-    update({ none: none ? [...patient.none, v] : patient.none.filter(x => x !== v) })
+    update({ history: { ...patient.history, [v]: { ...EMPTY_RECORD, count: none ? 0 : null } } })
   }
 
   function loadExample() {
@@ -96,12 +98,11 @@ function App() {
       chronic: false,
       dtpPrimary: true,
       noRecord: false,
-      none: [],
-      entries: [
-        { id: newEntryId(), v: 'dtp_booster', d: '2014-05-10', n: null },
-        { id: newEntryId(), v: 'tbe', d: '2019-03-02', n: 3 },
-        { id: newEntryId(), v: 'influenza', d: '2025-10-20', n: null },
-      ],
+      history: {
+        dtp_booster: { last: '2014-05-10', count: null, first: '' },
+        tbe: { last: '2019-03-02', count: 3, first: '' },
+        influenza: { last: '2025-10-20', count: null, first: '' },
+      },
     })
     if (!canton) chooseCanton('ZH')
   }
@@ -141,7 +142,7 @@ function App() {
       <main className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
         <div className="space-y-5">
           <PatientCard value={patient} onChange={update} extraChecks={extraChecks} />
-          <HistoryCard value={patient} onChange={update} focusId={focusId} missing={results.filter(r => r.label === 'missing').map(r => r.v)} />
+          <HistoryCard value={patient} onChange={update} focus={focus} missing={results.filter(r => r.label === 'missing').map(r => r.v)} />
         </div>
         <ResultsPanel
           error={assessment.error}
@@ -152,7 +153,7 @@ function App() {
           stops={stops}
           canton={canton}
           ready={ready}
-          none={patient.none}
+          none={noneOf(patient.history)}
           onAddDose={addDose}
           onNone={setNone}
           onPickCanton={() => setPickerOpen(true)}

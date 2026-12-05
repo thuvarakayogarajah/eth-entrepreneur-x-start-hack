@@ -1,21 +1,19 @@
 // The vaccination history shown per vaccine: what is recorded, what the results still need.
-import { VACCINES, type HistoryEntry, type Vaccine } from '@/lib/rules'
+import { EMPTY_RECORD, type History, type VaccineHistory } from '@/lib/history'
+import { VACCINES, type Vaccine } from '@/lib/rules'
 
 export type HistoryRow = {
   v: Vaccine
-  /** Newest first; a dose still being typed (no date yet) stays on top. */
-  doses: HistoryEntry[]
-  /** Confirmed as never given. */
+  rec: VaccineHistory
+  /** Confirmed as never given (0 doses). */
   none: boolean
-  /** The recommendation for this vaccine says "information missing": a dose (or "never given") is needed. */
+  /** The recommendation for this vaccine says "information missing": something must be entered. */
   needed: boolean
 }
 
-export function historyRows(entries: HistoryEntry[], none: readonly Vaccine[], missing: readonly Vaccine[]): HistoryRow[] {
-  return VACCINES.map(v => ({
-    v,
-    doses: entries.filter(e => e.v === v).sort((a, b) => (!a.d ? -1 : !b.d ? 1 : b.d.localeCompare(a.d))),
-    none: none.includes(v),
-    needed: missing.includes(v),
-  }))
+export function historyRows(h: History, missing: readonly Vaccine[]): HistoryRow[] {
+  return VACCINES.map(v => {
+    const rec = h[v] ?? EMPTY_RECORD
+    return { v, rec, none: rec.count === 0, needed: missing.includes(v) }
+  })
 }
