@@ -209,6 +209,7 @@
     "progress": {
       "label": "Reading progress",
       "preparing": "Preparing photos …",
+      "loadingModel": "Loading the reading model (only after a start or a long pause) …",
       "pages": "Page {{done}} of {{total}} read …",
       "rows": "Reading uncertain rows again: {{done}} of {{total}} …",
       "checking": "Checking entries …",

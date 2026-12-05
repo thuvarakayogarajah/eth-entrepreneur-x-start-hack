@@ -209,6 +209,7 @@
     "progress": {
       "label": "Avanzamento della lettura",
       "preparing": "Preparazione delle foto …",
+      "loadingModel": "Caricamento del modello di lettura (solo dopo l’avvio o una lunga pausa) …",
       "pages": "Pagina {{done}} di {{total}} letta …",
       "rows": "Rilettura delle righe incerte: {{done}} di {{total}} …",
       "checking": "Verifica delle voci …",

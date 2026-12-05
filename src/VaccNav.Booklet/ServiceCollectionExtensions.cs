@@ -32,7 +32,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton(_ => new OllamaApiClient(new HttpClient
         {
             BaseAddress = new Uri(ollama.BaseUrl),
-            Timeout = TimeSpan.FromSeconds(ollama.TimeoutSeconds + 30),
+            // Safety net only: each call has its own limit (TimeoutSeconds for reading, LoadTimeoutSeconds for loading).
+            Timeout = TimeSpan.FromSeconds(Math.Max(ollama.TimeoutSeconds, ollama.LoadTimeoutSeconds) + 30),
         }));
         services.AddSingleton(sp =>
         {
@@ -45,6 +46,7 @@ public static class ServiceCollectionExtensions
                 : new OllamaVisionReader(client, ollama, ollama.SecondPassModel, ollama.FallbackModel, gate, log);
             return new BookletReaders(primary, secondary);
         });
+        services.AddSingleton<IModelLoader, OllamaModelLoader>();
         services.AddSingleton<BookletPipeline>();
         return services;
     }

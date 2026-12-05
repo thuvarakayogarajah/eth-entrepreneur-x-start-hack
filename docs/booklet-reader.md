@@ -12,7 +12,7 @@ at startup if it is not a local address).
 | 1. Prepare | `Imaging/ImagePrep.cs` (SkiaSharp) | EXIF rotation, scale to ~2000 px wide, contrast ×1.15, split the double page at the fold (darkest column between 35 and 65 % of the width) |
 | 2. Read pages | `Reading/OllamaVisionReader.cs`, `Reading/Prompts.cs` | One call per page, JSON schema output (`PageTranscript`): page header, birthdate (only date of birth, never name/address), one row per filled table line with bbox, `date_raw`, `product_raw`, `label` {brand, subtitle, lot, exp}, `notes_raw`, `legibility`. Verbatim, `?` for unreadable characters, label EXP never in `date_raw` |
 | 3. Read rows again | `BookletPipeline.cs` | Each uncertain row cut out by its bbox, enlarged, read a second time (optionally with `Ollama:SecondPassModel`). Rows from a printed label with a day-precise date and no problem flag are read once (`Booklet:SecondPassOnlyUncertain`, `RowInterpreter.TrustedAfterOneReading`): the analyzer accepts those after one reading anyway. Pages and rows run in parallel (`Booklet:MaxParallel`). A second reading that fails or is not done in time is dropped: the first counts, flagged `SINGLE_PASS` |
-| 3a. Partial result | same | Each page on its own (R9.5): a page the model cannot read is `Unreadable`, the others go on. After `Booklet:DeadlineSeconds` (30) reading stops (R7.5): pages not done are `TimedOut`. Both are listed in `pages[].status` with the warnings `PAGE_UNREADABLE` / `READ_TIMEOUT`; `missingVaccines` is then empty (a page not read may hold any vaccine). The review blocks until the pharmacist reads the page again or continues without it. Only an unreachable Ollama fails the whole booklet (503). The duration and page/entry counts are logged, never content (R7.6) |
+| 3a. Partial result | same | Each page on its own (R9.5): a page the model cannot read is `Unreadable`, the others go on. After `Booklet:DeadlineSeconds` (30) of reading, counted from when the model is loaded, reading stops (R7.5): pages not done are `TimedOut`. Both are listed in `pages[].status` with the warnings `PAGE_UNREADABLE` / `READ_TIMEOUT`; `missingVaccines` is then empty (a page not read may hold any vaccine). The review blocks until the pharmacist reads the page again or continues without it. Only an unreachable Ollama fails the whole booklet (503). The duration and page/entry counts are logged, never content (R7.6) |
 | 4. Normalise | `Normalize/DateParser.cs`, `ProductCatalog.cs`, `NoteParser.cs` | Date → value + precision (day/month/year) + candidates; product → antigens via `data/booklet/products.csv`; "1re dose", "1/2", "Booster", "recopié", "lt. Pat" |
 | 5. Consensus | `Analysis/BookletAnalyzer.cs` | Both readings agree → `High`. They differ → `NeedsReview`, flag `READINGS_DIFFER`, both readings offered. Printed labels win over handwriting |
 | 6. Plausibility | same | Future date, before birth, date = label EXP, same antigen within 14 days, product vs. page header (hint only), same lot on different dates (info) |
@@ -41,8 +41,14 @@ stays unmapped and blocking until the pharmacist picks one, changes it or leaves
 
 The frontend holds the state between the two calls; the backend stores nothing.
 
-At startup the API loads the model(s) into Ollama with an empty prompt (`Ollama:WarmUp`, `src/VaccNav.Api/BookletWarmUp.cs`),
-with the same `NumCtx` as the reader, so the first booklet does not wait for the model to load.
+Model loading (`Reading/ModelLoader.cs`): before reading, the model is loaded with an empty prompt (no image) and the same
+`NumCtx` as the reader (a different context size would make Ollama load it again). The load is shared: the startup
+warm-up (`Ollama:WarmUp`, `src/VaccNav.Api/BookletWarmUp.cs`) and every booklet wait for the same one, and a cancelled
+request never cancels it (Ollama throws away a load whose request is gone, so the next one would start from zero). The
+time limit starts only once the model is loaded; meanwhile the stream reports `modelLoading: true` and the UI says
+"Loading the reading model". Loading may take up to `Ollama:LoadTimeoutSeconds` (360, longer than Ollama's own 5 min).
+On a device short of memory (e.g. 8 GB with swap in use) loading `qwen3-vl:4b` can take minutes: close other apps or
+VMs, and use 4b, not 8b.
 
 ## For the engine team
 

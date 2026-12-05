@@ -11,6 +11,11 @@ public sealed class OllamaOptions
     /// <summary>Optional different model for the second pass (row by row). Null: same model.</summary>
     public string? SecondPassModel { get; set; }
     public int TimeoutSeconds { get; set; } = 180;
+    /// <summary>
+    /// How long loading the model may take (outside the reading time limit). Longer than Ollama's own load timeout
+    /// (OLLAMA_LOAD_TIMEOUT, 5 min by default), so Ollama reports a failed load rather than this app giving up early.
+    /// </summary>
+    public int LoadTimeoutSeconds { get; set; } = 360;
     /// <summary>How long Ollama keeps the model loaded after a request.</summary>
     public string KeepAlive { get; set; } = "30m";
     /// <summary>Load the model(s) into Ollama at startup, so the first booklet does not wait for it.</summary>

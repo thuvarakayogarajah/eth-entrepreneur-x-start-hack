@@ -1437,6 +1437,10 @@
               "string"
             ],
             "format": "int32"
+          },
+          "modelLoading": {
+            "type": "boolean",
+            "default": false
           }
         }
       },

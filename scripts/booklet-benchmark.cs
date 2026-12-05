@@ -54,10 +54,15 @@ var gate = new SemaphoreSlim(options.MaxParallel);
 var primary = new OllamaVisionReader(client, ollama, model, null, gate, NullLogger.Instance);
 IVisionReader? secondary = ollama.SecondPassModel is { } sm ? new OllamaVisionReader(client, ollama, sm, null, gate, NullLogger.Instance) : null;
 var catalog = ProductCatalog.Load(Path.Combine(root, "data", "booklet", "products.csv"));
+var loader = new OllamaModelLoader(client, ollama, NullLogger<OllamaModelLoader>.Instance);
 var pipeline = new BookletPipeline(new BookletReaders(primary, secondary),
-    new BookletAnalyzer(catalog, new CoreVaccineFingerprint(), options), catalog, options, TimeProvider.System);
+    new BookletAnalyzer(catalog, new CoreVaccineFingerprint(), options), catalog, options, TimeProvider.System, loader);
 
 Console.WriteLine($"Model {model}{(secondary is null ? "" : " + " + secondModel)}, second pass {(!secondPass ? "off" : secondPassAll ? "all rows" : "uncertain rows")}, deadline {deadline} s");
+// Load the model before timing, so the first booklet measures reading only (as in the app after warm-up).
+var loadWatch = Stopwatch.StartNew();
+if (!await loader.EnsureLoadedAsync(CancellationToken.None)) { Console.Error.WriteLine($"Could not load {model}."); return 1; }
+Console.WriteLine($"Model loaded in {loadWatch.Elapsed.TotalSeconds:F1} s (not counted below)");
 Console.WriteLine();
 Console.WriteLine("Booklet  Rows  Found  Date  Antigens  Dose  Auto  AutoOK  Review  Extra   Time");
 
