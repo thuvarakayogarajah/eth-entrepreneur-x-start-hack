@@ -205,6 +205,14 @@
       "COPIED": "Copied, not the original entry.",
       "PATIENT_REPORTED": "The person's statement only, without proof.",
       "other": "Please compare with the booklet."
+    },
+    "progress": {
+      "label": "Reading progress",
+      "preparing": "Preparing photos …",
+      "pages": "Page {{done}} of {{total}} read …",
+      "rows": "Reading uncertain rows again: {{done}} of {{total}} …",
+      "checking": "Checking entries …",
+      "seconds": "{{s}} s"
     }
   },
   "results": {

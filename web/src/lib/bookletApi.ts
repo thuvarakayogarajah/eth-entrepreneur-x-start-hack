@@ -3,6 +3,8 @@ import type { BookletPhoto } from '@/lib/bookletFiles'
 
 export type BookletResult = components['schemas']['BookletResult']
 export type BookletStatus = components['schemas']['BookletStatus']
+export type ReadProgress = components['schemas']['ReadProgress']
+type ReadEvent = components['schemas']['BookletReadEvent']
 export type BookletEntry = BookletResult['entries'][number]
 export type DatePrecision = components['schemas']['DatePrecision']
 export type ProductChoice = components['schemas']['ProductSuggestion']
@@ -64,24 +66,50 @@ export async function bookletStatus(signal?: AbortSignal): Promise<BookletStatus
   }
 }
 
-/** Sends the pages, in order, to the local backend. Nothing is stored there. */
-export async function readBooklet(photos: BookletPhoto[], signal?: AbortSignal): Promise<BookletResult> {
+const readError = (code: string | null | undefined): ReadError => READ_ERRORS.find(c => c === code) ?? 'unknown'
+
+/**
+ * Sends the pages, in order, to the local backend (nothing is stored there) and reads the streamed answer: progress
+ * lines while pages and rows are read (R7.4), then the result.
+ */
+export async function readBooklet(
+  photos: BookletPhoto[],
+  signal?: AbortSignal,
+  onProgress?: (p: ReadProgress) => void,
+): Promise<BookletResult> {
   const form = new FormData()
   photos.forEach(p => form.append('photos', p.blob, p.name))
-  let res: Response
   try {
-    res = await fetch('/api/booklet/read', { method: 'POST', body: form, signal })
+    const res = await fetch('/api/booklet/read/stream', { method: 'POST', body: form, signal })
+    if (!res.ok || !res.body) return await failed(res)
+    const lines = res.body.pipeThrough(new TextDecoderStream()).getReader()
+    let buffer = ''
+    for (;;) {
+      const { value, done } = await lines.read()
+      buffer += value ?? ''
+      const parts = buffer.split('\n')
+      buffer = parts.pop() ?? ''
+      for (const line of parts.filter(l => l.trim())) {
+        const event = JSON.parse(line) as ReadEvent
+        if (event.type === 'progress' && event.progress) onProgress?.(event.progress)
+        else if (event.type === 'result' && event.result) return event.result
+        else if (event.type === 'error') throw new BookletReadError(readError(event.error))
+      }
+      if (done) throw new BookletReadError('network') // the stream ended without a result
+    }
   } catch (e) {
-    if (e instanceof DOMException && e.name === 'AbortError') throw e
+    if ((e instanceof DOMException && e.name === 'AbortError') || e instanceof BookletReadError) throw e
     throw new BookletReadError('network')
   }
-  if (res.ok) return (await res.json()) as BookletResult
+}
+
+async function failed(res: Response): Promise<never> {
   if (res.status === 413) throw new BookletReadError('photo_size')
   const title = await res
     .json()
     .then((p: { title?: string }) => p.title)
     .catch(() => undefined)
-  throw new BookletReadError(READ_ERRORS.find(c => c === title) ?? 'unknown')
+  throw new BookletReadError(readError(title))
 }
 
 /** Confirmed entries in, clean history and doses per core vaccine out. Fixed checks on the local backend, nothing stored. */

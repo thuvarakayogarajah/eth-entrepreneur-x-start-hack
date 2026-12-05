@@ -205,6 +205,14 @@
       "COPIED": "Abgeschrieben, nicht der Originaleintrag.",
       "PATIENT_REPORTED": "Nur Angabe der Person, ohne Nachweis.",
       "other": "Bitte mit dem Büchlein vergleichen."
+    },
+    "progress": {
+      "label": "Fortschritt beim Lesen",
+      "preparing": "Fotos werden vorbereitet …",
+      "pages": "Seite {{done}} von {{total}} gelesen …",
+      "rows": "Unsichere Zeilen nochmals lesen: {{done}} von {{total}} …",
+      "checking": "Einträge werden geprüft …",
+      "seconds": "{{s}} s"
     }
   },
   "results": {
