@@ -1,0 +1,399 @@
+{
+  "generated": "npm run build",
+  "models": [
+    {
+      "id": "influenza",
+      "kind": "virus",
+      "file": "influenza.glb",
+      "bytes": 230108,
+      "triangles": 163748,
+      "materials": [
+        "influenza.envelope",
+        "influenza.ha",
+        "influenza.na"
+      ],
+      "parts": [
+        {
+          "name": "envelope"
+        },
+        {
+          "name": "spikes_HA",
+          "instances": 282
+        },
+        {
+          "name": "spikes_NA",
+          "instances": 78
+        }
+      ],
+      "label": "Influenza virus",
+      "vaccines": [
+        "influenza"
+      ],
+      "size": "~100 nm",
+      "motion": "tumble + spike shimmer"
+    },
+    {
+      "id": "sars-cov-2",
+      "kind": "virus",
+      "file": "sars-cov-2.glb",
+      "bytes": 226660,
+      "triangles": 53548,
+      "materials": [
+        "sarscov2.envelope",
+        "sarscov2.spike",
+        "sarscov2.m",
+        "sarscov2.e"
+      ],
+      "parts": [
+        {
+          "name": "envelope"
+        },
+        {
+          "name": "spikes_S",
+          "instances": 38
+        },
+        {
+          "name": "knobs_M",
+          "instances": 240
+        },
+        {
+          "name": "knobs_E",
+          "instances": 18
+        }
+      ],
+      "label": "SARS-CoV-2",
+      "vaccines": [
+        "covid19"
+      ],
+      "size": "~100 nm",
+      "motion": "tumble + spike shimmer"
+    },
+    {
+      "id": "tbe-virus",
+      "kind": "virus",
+      "file": "tbe-virus.glb",
+      "bytes": 76188,
+      "triangles": 33620,
+      "materials": [
+        "tbe.membrane",
+        "tbe.e_centre",
+        "tbe.e_outer"
+      ],
+      "parts": [
+        {
+          "name": "membrane"
+        },
+        {
+          "name": "protein_E_centre",
+          "instances": 60
+        },
+        {
+          "name": "protein_E_outer",
+          "instances": 120
+        }
+      ],
+      "label": "Tick-borne encephalitis virus",
+      "vaccines": [
+        "tbe"
+      ],
+      "size": "~50 nm",
+      "motion": "slow spin around a 5-fold axis"
+    },
+    {
+      "id": "varicella-zoster",
+      "kind": "virus",
+      "file": "varicella-zoster.glb",
+      "bytes": 218108,
+      "triangles": 30040,
+      "materials": [
+        "vzv.capsid",
+        "vzv.hexon",
+        "vzv.penton",
+        "vzv.envelope",
+        "vzv.glycoprotein"
+      ],
+      "parts": [
+        {
+          "name": "capsid_shell"
+        },
+        {
+          "name": "capsomers_hexon",
+          "instances": 150
+        },
+        {
+          "name": "capsomers_penton",
+          "instances": 12
+        },
+        {
+          "name": "envelope"
+        },
+        {
+          "name": "spikes_glycoprotein",
+          "instances": 150
+        }
+      ],
+      "label": "Varicella-zoster virus",
+      "vaccines": [
+        "herpes_zoster"
+      ],
+      "size": "~180 nm",
+      "motion": "tumble; envelope breathes, capsid counter-rotates"
+    },
+    {
+      "id": "poliovirus",
+      "kind": "virus",
+      "file": "poliovirus.glb",
+      "bytes": 405452,
+      "triangles": 16820,
+      "materials": [
+        "polio.capsid"
+      ],
+      "parts": [
+        {
+          "name": "capsid"
+        }
+      ],
+      "label": "Poliovirus",
+      "vaccines": [
+        "dtp_booster"
+      ],
+      "note": "Only when the booster includes polio (dTpa-IPV).",
+      "size": "~30 nm",
+      "motion": "slow spin around a 5-fold axis"
+    },
+    {
+      "id": "rsv",
+      "kind": "virus",
+      "file": "rsv.glb",
+      "bytes": 181316,
+      "triangles": 135556,
+      "materials": [
+        "rsv.envelope",
+        "rsv.f",
+        "rsv.g"
+      ],
+      "parts": [
+        {
+          "name": "envelope"
+        },
+        {
+          "name": "spikes_F",
+          "instances": 849
+        },
+        {
+          "name": "spikes_G",
+          "instances": 350
+        }
+      ],
+      "label": "Respiratory syncytial virus (filamentous form)",
+      "vaccines": [
+        "rsv"
+      ],
+      "size": "~0.1 µm wide, up to several µm long",
+      "motion": "drift + gentle bend"
+    },
+    {
+      "id": "pneumococcus",
+      "kind": "bacterium",
+      "file": "pneumococcus.glb",
+      "bytes": 275820,
+      "triangles": 14964,
+      "materials": [
+        "pneumococcus.cell",
+        "pneumococcus.capsule"
+      ],
+      "parts": [
+        {
+          "name": "cells"
+        },
+        {
+          "name": "capsule"
+        }
+      ],
+      "label": "Streptococcus pneumoniae (pneumococcus)",
+      "vaccines": [
+        "pneumococcal"
+      ],
+      "size": "~1 µm",
+      "motion": "tumble; capsule breathes"
+    },
+    {
+      "id": "meningococcus",
+      "kind": "bacterium",
+      "file": "meningococcus.glb",
+      "bytes": 521804,
+      "triangles": 25020,
+      "materials": [
+        "meningococcus.cell",
+        "meningococcus.pili",
+        "meningococcus.capsule"
+      ],
+      "parts": [
+        {
+          "name": "cells"
+        },
+        {
+          "name": "pili"
+        },
+        {
+          "name": "capsule"
+        }
+      ],
+      "label": "Neisseria meningitidis (meningococcus)",
+      "vaccines": [
+        "meningococcal"
+      ],
+      "size": "~1 µm",
+      "motion": "tumble; pili sway (shader, uv.x)"
+    },
+    {
+      "id": "bordetella-pertussis",
+      "kind": "bacterium",
+      "file": "bordetella-pertussis.glb",
+      "bytes": 346780,
+      "triangles": 13120,
+      "materials": [
+        "pertussis.cell",
+        "pertussis.fimbriae"
+      ],
+      "parts": [
+        {
+          "name": "cell"
+        },
+        {
+          "name": "fimbriae"
+        }
+      ],
+      "label": "Bordetella pertussis",
+      "vaccines": [
+        "dtp_booster"
+      ],
+      "size": "~0.5 × 1 µm",
+      "motion": "tumble; fimbriae sway (shader, uv.x)"
+    },
+    {
+      "id": "clostridium-tetani",
+      "kind": "bacterium",
+      "file": "clostridium-tetani.glb",
+      "bytes": 407584,
+      "triangles": 16196,
+      "materials": [
+        "tetanus.cell",
+        "tetanus.spore",
+        "tetanus.flagellum"
+      ],
+      "parts": [
+        {
+          "name": "cell"
+        },
+        {
+          "name": "spore"
+        },
+        {
+          "name": "flagella",
+          "node": true
+        },
+        {
+          "name": "flagellum_0_mesh"
+        },
+        {
+          "name": "flagellum_1_mesh"
+        },
+        {
+          "name": "flagellum_2_mesh"
+        },
+        {
+          "name": "flagellum_3_mesh"
+        },
+        {
+          "name": "flagellum_4_mesh"
+        },
+        {
+          "name": "flagellum_5_mesh"
+        },
+        {
+          "name": "flagellum_6_mesh"
+        },
+        {
+          "name": "flagellum_7_mesh"
+        },
+        {
+          "name": "flagellum_8_mesh"
+        },
+        {
+          "name": "flagellum_9_mesh"
+        },
+        {
+          "name": "flagellum_10_mesh"
+        },
+        {
+          "name": "flagellum_11_mesh"
+        },
+        {
+          "name": "flagellum_12_mesh"
+        },
+        {
+          "name": "flagellum_13_mesh"
+        }
+      ],
+      "label": "Clostridium tetani",
+      "vaccines": [
+        "dtp_booster"
+      ],
+      "size": "~0.5 × 2–5 µm",
+      "motion": "swim: spin each flagellum_i node around its local +Y"
+    },
+    {
+      "id": "corynebacterium-diphtheriae",
+      "kind": "bacterium",
+      "file": "corynebacterium-diphtheriae.glb",
+      "bytes": 224252,
+      "triangles": 8800,
+      "materials": [
+        "diphtheria.cell"
+      ],
+      "parts": [
+        {
+          "name": "cells"
+        }
+      ],
+      "label": "Corynebacterium diphtheriae",
+      "vaccines": [
+        "dtp_booster"
+      ],
+      "size": "~0.5 × 1–8 µm",
+      "motion": "slow drift"
+    },
+    {
+      "id": "antibody",
+      "kind": "antibody",
+      "file": "antibody.glb",
+      "bytes": 69732,
+      "triangles": 3056,
+      "materials": [
+        "antibody.heavy",
+        "antibody.light"
+      ],
+      "parts": [
+        {
+          "name": "heavy_chains"
+        },
+        {
+          "name": "light_chains"
+        },
+        {
+          "name": "binding_site_left",
+          "node": true
+        },
+        {
+          "name": "binding_site_right",
+          "node": true
+        }
+      ],
+      "label": "Antibody (IgG, generic)",
+      "vaccines": [],
+      "size": "~10–15 nm",
+      "motion": "fly in and dock binding_site_* onto spikes"
+    }
+  ]
+}
