@@ -85,6 +85,66 @@ body::before {
     }
 }
 
+/* ---- Accents as gradients, in the palette of the backdrop -------------------------------------------------
+   Selected states, status pills and the age slider use soft gradients instead of flat teal / yellow / blue.
+   The caution colour (doctor needed, "yes" to a risk) moves from yellow to a peach-to-coral that sits with the
+   lavender page; every state keeps its text label and icon, so colour is never the only signal. */
+:root {
+    --grad-primary: linear-gradient(135deg, var(--primary), var(--primary-2));
+    --status-doc: oklch(0.53 0.13 38);
+    --status-doc-bg: oklch(0.95 0.04 55);
+    --status-unk: oklch(0.47 0.05 275);
+    --status-unk-bg: oklch(0.94 0.02 280);
+    --grad-caution: linear-gradient(135deg, oklch(0.68 0.14 55), oklch(0.6 0.16 15));
+    --grad-caution-soft: linear-gradient(135deg, oklch(0.96 0.04 65 / 0.9), oklch(0.93 0.05 15 / 0.75));
+    --grad-due-soft: linear-gradient(135deg, oklch(0.95 0.035 255 / 0.95), oklch(0.93 0.05 295 / 0.85));
+    --grad-ok-soft: linear-gradient(135deg, oklch(0.95 0.05 160 / 0.95), oklch(0.94 0.04 200 / 0.85));
+    --grad-unk-soft: linear-gradient(135deg, oklch(0.95 0.015 260 / 0.85), oklch(0.93 0.025 295 / 0.75));
+    --grad-primary-soft: linear-gradient(135deg, color-mix(in oklch, var(--primary) 14%, transparent), color-mix(in oklch, var(--primary-2) 16%, transparent));
+}
+.dark {
+    --status-doc: oklch(0.82 0.11 50);
+    --status-doc-bg: oklch(0.3 0.06 15);
+    --status-unk: oklch(0.8 0.04 280);
+    --status-unk-bg: oklch(0.3 0.03 280);
+    --grad-caution: linear-gradient(135deg, oklch(0.8 0.12 60), oklch(0.72 0.14 15));
+    --grad-caution-soft: linear-gradient(135deg, oklch(0.31 0.06 25 / 0.85), oklch(0.28 0.07 345 / 0.75));
+    --grad-due-soft: linear-gradient(135deg, oklch(0.32 0.07 260 / 0.9), oklch(0.3 0.08 295 / 0.8));
+    --grad-ok-soft: linear-gradient(135deg, oklch(0.3 0.05 175 / 0.8), oklch(0.27 0.045 235 / 0.7));
+    --grad-unk-soft: linear-gradient(135deg, oklch(0.3 0.025 260 / 0.85), oklch(0.28 0.035 295 / 0.75));
+}
+@layer components {
+    .bg-primary, [role="option"][data-state="checked"] { background-image: var(--grad-primary); }
+    .bg-primary\/10, .bg-primary\/5 { background-image: var(--grad-primary-soft); }
+    .bg-status-doc { background-image: var(--grad-caution); color: #fff; }
+    .dark .bg-status-doc { color: oklch(0.2 0.03 30); }
+    .bg-status-doc-bg, .bg-status-doc-bg\/40 { background-image: var(--grad-caution-soft); }
+    .bg-status-due-bg { background-image: var(--grad-due-soft); }
+    .bg-status-ok-bg { background-image: var(--grad-ok-soft); }
+    .bg-status-unk-bg, .bg-status-unk-bg\/40, .bg-status-unk-bg\/50 { background-image: var(--grad-unk-soft); }
+}
+
+/* Age slider: gradient fill up to the value (--fill, set inline), soft lavender track, glass thumb. */
+input[type="range"].accent-primary { -webkit-appearance: none; appearance: none; background: transparent; }
+input[type="range"].accent-primary::-webkit-slider-runnable-track {
+    height: 8px; border-radius: 999px;
+    background: var(--grad-primary) 0 0 / var(--fill, 0%) 100% no-repeat, oklch(0.55 0.06 275 / 0.2);
+}
+input[type="range"].accent-primary::-moz-range-track { height: 8px; border-radius: 999px; background: oklch(0.55 0.06 275 / 0.2); }
+input[type="range"].accent-primary::-moz-range-progress { height: 8px; border-radius: 999px; background: var(--grad-primary); }
+input[type="range"].accent-primary::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%;
+    background: var(--grad-primary); border: 3px solid oklch(1 0 0 / 0.9);
+    box-shadow: 0 4px 12px -2px color-mix(in oklch, var(--primary-2) 55%, transparent);
+}
+input[type="range"].accent-primary::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--grad-primary); border: 3px solid oklch(1 0 0 / 0.9);
+    box-shadow: 0 4px 12px -2px color-mix(in oklch, var(--primary-2) 55%, transparent);
+}
+input[type="range"].accent-primary:focus-visible { outline: none; }
+input[type="range"].accent-primary:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px color-mix(in oklch, var(--ring) 45%, transparent); }
+input[type="range"].accent-primary:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 5px color-mix(in oklch, var(--ring) 45%, transparent); }
+
 @media (prefers-reduced-transparency: reduce) {
     :root { --glass-bg: oklch(1 0 0); --popover: oklch(1 0 0); --muted: oklch(0.965 0.008 230); }
     .dark { --glass-bg: oklch(0.21 0.018 240); --popover: oklch(0.21 0.018 240); --muted: oklch(0.25 0.018 240); }
@@ -100,6 +160,14 @@ body::before {
         --muted: oklch(0.965 0.008 230);
         --primary-2: oklch(0.5 0.13 262);
         --glass-highlight: transparent;
+        --status-doc: oklch(0.53 0.13 38);
+        --status-doc-bg: oklch(0.95 0.04 55);
+        --status-unk: oklch(0.47 0.05 275);
+        --status-unk-bg: oklch(0.94 0.02 280);
+        --grad-caution-soft: linear-gradient(135deg, oklch(0.96 0.04 65), oklch(0.93 0.05 15));
+        --grad-due-soft: linear-gradient(135deg, oklch(0.95 0.035 255), oklch(0.93 0.05 295));
+        --grad-ok-soft: linear-gradient(135deg, oklch(0.95 0.05 160), oklch(0.94 0.04 200));
+        --grad-unk-soft: linear-gradient(135deg, oklch(0.95 0.015 260), oklch(0.93 0.025 295));
     }
     html { background: #fff; }
     body::before, .backdrop-germs { display: none; }

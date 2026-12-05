@@ -1,3 +1,4 @@
+import type React from 'react'
 import { BookOpenIcon, CircleAlertIcon, MinusIcon, PlusIcon, TriangleAlertIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -71,6 +72,8 @@ export function PatientCard({ value, onChange, extraChecks = [] }: {
             min={MIN_AGE}
             max={SLIDER_MAX}
             value={sliderValue}
+            // Filled part of the gradient track.
+            style={{ '--fill': `${((sliderValue - MIN_AGE) / (SLIDER_MAX - MIN_AGE)) * 100}%` } as React.CSSProperties}
             aria-label={t('patient.age')}
             aria-valuetext={value.age ? `${value.age} ${t('patient.years')}` : undefined}
             onChange={e => onChange({ age: e.target.value })}
