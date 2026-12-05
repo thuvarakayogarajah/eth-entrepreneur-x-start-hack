@@ -31,7 +31,7 @@
   },
   "history": {
     "title": "Vaccination history",
-    "hint": "One line per documented dose, by hand or from a photo of the booklet.",
+    "hint": "For each vaccine, enter every documented dose with its date, by hand or from a photo of the booklet. Highlighted vaccines are still needed for the recommendation.",
     "add": "Add dose",
     "vaccine": "Vaccine",
     "date": "Date",
@@ -51,7 +51,11 @@
     "choosePhoto": "Choose photo",
     "retake": "Retake",
     "capture": "Capture",
-    "cameraFailed": "Camera not available or not allowed. Please choose a photo instead."
+    "cameraFailed": "Camera not available or not allowed. Please choose a photo instead.",
+    "noEntry": "Nothing recorded",
+    "optional": "optional",
+    "addMore": "Another dose",
+    "addShort": "Dose"
   },
   "results": {
     "title": "Results for all vaccines",

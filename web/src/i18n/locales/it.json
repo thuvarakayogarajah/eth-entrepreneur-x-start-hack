@@ -31,7 +31,7 @@
   },
   "history": {
     "title": "Storia vaccinale",
-    "hint": "Una riga per dose documentata, a mano o dalla foto del libretto.",
+    "hint": "Per ogni vaccino, inserire ogni dose documentata con la data, a mano o dalla foto del libretto. I vaccini evidenziati servono ancora per la raccomandazione.",
     "add": "Aggiungi dose",
     "vaccine": "Vaccino",
     "date": "Data",
@@ -51,7 +51,11 @@
     "choosePhoto": "Scegli una foto",
     "retake": "Riscatta",
     "capture": "Scatta",
-    "cameraFailed": "Fotocamera non disponibile o non consentita. Scegli una foto."
+    "cameraFailed": "Fotocamera non disponibile o non consentita. Scegli una foto.",
+    "noEntry": "Nessun dato",
+    "optional": "facoltativo",
+    "addMore": "Altra dose",
+    "addShort": "Dose"
   },
   "results": {
     "title": "Risultato per tutti i vaccini",

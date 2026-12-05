@@ -31,7 +31,7 @@
   },
   "history": {
     "title": "Impfgeschichte",
-    "hint": "Eine Zeile pro dokumentierte Dosis, von Hand oder vom Foto des Impfausweises.",
+    "hint": "Pro Impfung jede dokumentierte Dosis mit Datum eintragen, von Hand oder vom Foto des Impfausweises. Markierte Impfungen braucht die Empfehlung noch.",
     "add": "Dosis hinzufügen",
     "vaccine": "Impfung",
     "date": "Datum",
@@ -51,7 +51,11 @@
     "choosePhoto": "Foto wählen",
     "retake": "Neu aufnehmen",
     "capture": "Auslösen",
-    "cameraFailed": "Kamera nicht verfügbar oder nicht erlaubt. Bitte ein Foto wählen."
+    "cameraFailed": "Kamera nicht verfügbar oder nicht erlaubt. Bitte ein Foto wählen.",
+    "noEntry": "Keine Angabe",
+    "optional": "freiwillig",
+    "addMore": "Weitere Dosis",
+    "addShort": "Dosis"
   },
   "results": {
     "title": "Ergebnis für alle Impfungen",

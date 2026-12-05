@@ -141,7 +141,7 @@ function App() {
       <main className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
         <div className="space-y-5">
           <PatientCard value={patient} onChange={update} extraChecks={extraChecks} />
-          <HistoryCard value={patient} onChange={update} focusId={focusId} />
+          <HistoryCard value={patient} onChange={update} focusId={focusId} missing={results.filter(r => r.label === 'missing').map(r => r.v)} />
         </div>
         <ResultsPanel
           error={assessment.error}

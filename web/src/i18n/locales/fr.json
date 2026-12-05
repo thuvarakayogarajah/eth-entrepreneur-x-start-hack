@@ -31,7 +31,7 @@
   },
   "history": {
     "title": "Historique vaccinal",
-    "hint": "Une ligne par dose documentée, à la main ou depuis la photo du carnet.",
+    "hint": "Pour chaque vaccin, saisir chaque dose documentée avec sa date, à la main ou depuis la photo du carnet. Les vaccins marqués manquent encore pour la recommandation.",
     "add": "Ajouter une dose",
     "vaccine": "Vaccin",
     "date": "Date",
@@ -51,7 +51,11 @@
     "choosePhoto": "Choisir une photo",
     "retake": "Reprendre",
     "capture": "Déclencher",
-    "cameraFailed": "Caméra indisponible ou non autorisée. Veuillez choisir une photo."
+    "cameraFailed": "Caméra indisponible ou non autorisée. Veuillez choisir une photo.",
+    "noEntry": "Aucune donnée",
+    "optional": "facultatif",
+    "addMore": "Autre dose",
+    "addShort": "Dose"
   },
   "results": {
     "title": "Résultat pour tous les vaccins",

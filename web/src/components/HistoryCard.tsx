@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { CameraIcon, CircleAlertIcon, ImageUpIcon, PlusIcon, Trash2Icon, XIcon, ZoomInIcon } from 'lucide-react'
+import { BanIcon, CameraIcon, CircleAlertIcon, CircleHelpIcon, ImageUpIcon, PlusIcon, Trash2Icon, Undo2Icon, XIcon, ZoomInIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { CameraCapture } from '@/components/CameraCapture'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { REFERENCE_DATE, VACCINES, type HistoryEntry, type Vaccine } from '@/lib/rules'
+import { historyRows, type HistoryRow } from '@/lib/historyRows'
+import { REFERENCE_DATE, type HistoryEntry, type Vaccine } from '@/lib/rules'
 import { newEntryId, type PatientState } from '@/lib/patient'
 import { useSound } from '@/lib/useSound'
 import { useScrollLock } from '@/lib/useScrollLock'
@@ -41,9 +41,11 @@ function PhotoViewer({ url, alt, onClose }: { url: string; alt: string; onClose:
   )
 }
 
-export function HistoryCard({ value, onChange, focusId }: {
+export function HistoryCard({ value, onChange, focusId, missing }: {
   value: PatientState
   onChange: (patch: Partial<PatientState>) => void
+  /** Vaccines whose recommendation says "information missing": the rows to fill in. */
+  missing: readonly Vaccine[]
   /** Entry to focus after it was added (from here or from a result row). */
   focusId: number | null
 }) {
@@ -56,7 +58,7 @@ export function HistoryCard({ value, onChange, focusId }: {
     if (navigator.mediaDevices?.getUserMedia) setCamera(true)
     else nativeCamera.current?.click()
   }
-  const { entries, photo } = value
+  const { entries, photo, none } = value
   const { play } = useSound()
 
   useEffect(() => {
@@ -69,11 +71,28 @@ export function HistoryCard({ value, onChange, focusId }: {
   const setEntry = (id: number, patch: Partial<HistoryEntry>) =>
     onChange({ entries: entries.map(e => (e.id === id ? { ...e, ...patch } : e)) })
 
-  function addEntry(v: Vaccine = 'dtp_booster') {
+  function addEntry(v: Vaccine) {
     const id = newEntryId()
-    onChange({ entries: [...entries, { id, v, d: '', n: null }] })
+    onChange({ entries: [...entries, { id, v, d: '', n: null }], none: none.filter(x => x !== v) })
     return id
   }
+
+  const addDoseButton = (row: HistoryRow, more = false) => (
+    <Button
+      variant={row.needed ? 'default' : more ? 'ghost' : 'outline'}
+      size="sm"
+      aria-label={`${t(more ? 'history.addMore' : 'history.add')}: ${t(`vaccine.${row.v}`)}`}
+      onClick={() => {
+        const id = addEntry(row.v)
+        requestAnimationFrame(() => document.getElementById(`entry-date-${id}`)?.focus())
+      }}
+    >
+      <PlusIcon aria-hidden />
+      {t(more ? 'history.addMore' : 'history.addShort')}
+    </Button>
+  )
+
+  const setNone = (v: Vaccine, on: boolean) => onChange({ none: on ? [...none, v] : none.filter(x => x !== v) })
 
   function setPhoto(file: File | undefined) {
     if (photo) URL.revokeObjectURL(photo.url)
@@ -138,78 +157,111 @@ export function HistoryCard({ value, onChange, focusId }: {
           )}
         </div>
 
-        <div className="mt-4">
-          {entries.length === 0 ? (
-            <p className="rounded-lg bg-muted px-3 py-3 text-sm text-muted-foreground">{t('history.empty')}</p>
-          ) : (
-            <>
-              <ul className="space-y-2">
-                {entries.map(e => {
-                  const future = !!e.d && e.d > REFERENCE_DATE
-                  return (
-                    <li key={e.id}>
-                      <div className="grid grid-cols-[minmax(0,1fr)_4.5rem_2.5rem] gap-2 rounded-lg border p-2">
-                        <Select value={e.v} onValueChange={v => setEntry(e.id, { v: v as Vaccine })}>
-                          <SelectTrigger aria-label={t('history.vaccine')} className="col-span-2 w-full">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {VACCINES.map(v => (
-                              <SelectItem key={v} value={v}>
-                                {t(`vaccine.${v}`)}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`${t('history.remove')}: ${t(`vaccine.${e.v}`)}`}
-                          onClick={() => onChange({ entries: entries.filter(x => x.id !== e.id) })}
-                        >
-                          <XIcon aria-hidden />
-                        </Button>
-                        <Input
-                          id={`entry-date-${e.id}`}
-                          type="date"
-                          max={REFERENCE_DATE}
-                          aria-label={t('history.date')}
-                          aria-invalid={future}
-                          aria-describedby={future ? `entry-error-${e.id}` : undefined}
-                          value={e.d}
-                          onChange={ev => setEntry(e.id, { d: ev.target.value })}
-                        />
-                        <Input
-                          type="number"
-                          inputMode="numeric"
-                          min={1}
-                          max={10}
-                          aria-label={t('history.dose')}
-                          placeholder={t('history.doseShort')}
-                          value={e.n ?? ''}
-                          onChange={ev => setEntry(e.id, { n: ev.target.value === '' ? null : Number(ev.target.value) })}
-                        />
-                      </div>
-                      {future && (
-                        <p id={`entry-error-${e.id}`} className="mt-1 flex items-center gap-1.5 text-sm font-bold text-destructive">
-                          <CircleAlertIcon aria-hidden className="size-4 shrink-0" />
-                          {t('err.date')}
-                        </p>
-                      )}
-                    </li>
+        {/* One block per vaccine: it is clear where a dose goes, and which vaccines the results still need. */}
+        <ul className="mt-5 space-y-2">
+          {historyRows(entries, none, missing).map(row => {
+            const name = t(`vaccine.${row.v}`)
+            return (
+              <li
+                key={row.v}
+                className={cn('rounded-lg border p-3', row.needed && 'border-l-4 border-l-status-unk bg-status-unk-bg/40')}
+              >
+                <div className="flex items-start gap-2">
+                  <span className="min-w-0 flex-1">
+                    <span className="font-bold">{name}</span>
+                    {row.needed ? (
+                      <span className="flex items-center gap-1 text-sm font-bold text-status-unk">
+                        <CircleHelpIcon aria-hidden className="size-4" />
+                        {t('label.missing')}
+                      </span>
+                    ) : (
+                      row.doses.length === 0 &&
+                      !row.none && <span className="block text-sm text-muted-foreground">{t('history.noEntry')}</span>
+                    )}
+                  </span>
+                  {row.doses.length === 0 && !row.none && (
+                    <span className="flex shrink-0 items-center gap-1">
+                      <Button variant="ghost" size="sm" onClick={() => setNone(row.v, true)}>
+                        <BanIcon aria-hidden />
+                        {t('history.none')}
+                      </Button>
+                      {addDoseButton(row)}
+                    </span>
+                  )}
+                </div>
+
+                {row.doses.length > 0 && (
+                  <div className="mt-2 space-y-2">
+                    <div aria-hidden className="grid grid-cols-[minmax(0,1fr)_6.5rem_2.5rem] gap-2 text-xs font-bold text-muted-foreground">
+                      <span>{t('history.date')}</span>
+                      <span>{t('history.dose')}</span>
+                    </div>
+                    {row.doses.map(e => {
+                      const future = !!e.d && e.d > REFERENCE_DATE
+                      return (
+                        <div key={e.id}>
+                          <div className="grid grid-cols-[minmax(0,1fr)_6.5rem_2.5rem] gap-2">
+                            <Input
+                              id={`entry-date-${e.id}`}
+                              type="date"
+                              max={REFERENCE_DATE}
+                              aria-label={`${name}: ${t('history.date')}`}
+                              aria-invalid={future}
+                              aria-describedby={future ? `entry-error-${e.id}` : undefined}
+                              value={e.d}
+                              onChange={ev => setEntry(e.id, { d: ev.target.value })}
+                            />
+                            <Input
+                              type="number"
+                              inputMode="numeric"
+                              min={1}
+                              max={10}
+                              aria-label={`${name}: ${t('history.dose')}`}
+                              placeholder={t('history.optional')}
+                              value={e.n ?? ''}
+                              onChange={ev => setEntry(e.id, { n: ev.target.value === '' ? null : Number(ev.target.value) })}
+                            />
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`${t('history.remove')}: ${name} ${e.d}`}
+                              onClick={() => onChange({ entries: entries.filter(x => x.id !== e.id) })}
+                            >
+                              <XIcon aria-hidden />
+                            </Button>
+                          </div>
+                          {future && (
+                            <p id={`entry-error-${e.id}`} className="mt-1 flex items-center gap-1.5 text-sm font-bold text-destructive">
+                              <CircleAlertIcon aria-hidden className="size-4 shrink-0" />
+                              {t('err.date')}
+                            </p>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+
+                {row.none ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                    <BanIcon aria-hidden className="size-4 text-muted-foreground" />
+                    <span className="font-bold">{t('history.noneConfirmed')}</span>
+                    <Button variant="ghost" size="sm" onClick={() => setNone(row.v, false)}>
+                      <Undo2Icon aria-hidden />
+                      {t('app.undo')}
+                    </Button>
+                  </div>
+                ) : (
+                  row.doses.length > 0 && (
+                    <div className="mt-2">
+                      {addDoseButton(row, true)}
+                    </div>
                   )
-                })}
-              </ul>
-            </>
-          )}
-          <Button variant="outline" className="mt-3 w-full" onClick={() => {
-            const id = addEntry()
-            requestAnimationFrame(() => document.getElementById(`entry-date-${id}`)?.focus())
-          }}>
-            <PlusIcon aria-hidden />
-            {t('history.add')}
-          </Button>
-        </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
       </CardContent>
       <input
         ref={nativeCamera}
