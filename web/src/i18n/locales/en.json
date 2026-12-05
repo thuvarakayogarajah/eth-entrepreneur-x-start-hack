@@ -133,7 +133,7 @@
     "cantonUnknown": "Canton not set",
     "questions": "Questions that change the result",
     "questionsHint": "Ask the person; the result updates immediately.",
-    "engineDown": "The rules engine is not answering. Start the app with Docker or “dotnet run”, then reload.",
+    "engineDown": "The rules engine could not start in this browser. Reload the page; if it still fails, use an up-to-date browser.",
     "nextWindow": "Next dose: {{d}} to {{d2}}"
   },
   "group": {

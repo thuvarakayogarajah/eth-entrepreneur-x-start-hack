@@ -1,0 +1,54 @@
+namespace VaccNav.Engine.Rules;
+
+/// <summary>Risk checks are true / false, or null while not asked yet (never assumed).</summary>
+public sealed record AssessRequest(
+    int Age,
+    string Canton,
+    bool? Pregnant,
+    bool? Immunodeficient,
+    bool? Chronic,
+    /// <summary>Primary diphtheria/tetanus series complete? Null until asked (only asked when it matters).</summary>
+    bool? DtpPrimary,
+    bool NoRecord,
+    IReadOnlyList<HistoryEntry> Entries,
+    IReadOnlyList<string> None);
+
+public sealed record AssessResponse(
+    DateOnly ReferenceDate,
+    IReadOnlyList<Assessment> Results,
+    IReadOnlyList<string> Questions,
+    IReadOnlyList<Msg> Stops);
+
+/// <summary>
+/// The counter assessment of one person, from request to response. Shared by the in-browser engine (WebAssembly,
+/// what the UI uses: patient data never leaves the browser) and the local API, so both give the same answer.
+/// </summary>
+public static class Counter
+{
+    /// <summary>Input errors per field; empty when the request is valid.</summary>
+    public static Dictionary<string, string[]> Validate(AssessRequest req)
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (req.Age is < 1 or > 120) errors["age"] = ["Age must be 1-120."];
+        var unknown = (req.Entries ?? []).Select(e => e.Vaccine).Concat(req.None ?? [])
+            .Where(v => !RulesEngine.Vaccines.Contains(v)).Distinct().ToArray();
+        if (unknown.Length > 0) errors["vaccine"] = [$"Unknown vaccine: {string.Join(", ", unknown)}"];
+        return errors;
+    }
+
+    /// <summary>Assess a valid request (see <see cref="Validate"/>). Unanswered risk checks are kept open, never assumed.</summary>
+    public static AssessResponse Assess(RulesEngine engine, AssessRequest req, DateOnly today)
+    {
+        var person = new Person(req.Age, req.Canton ?? "", req.Pregnant == true, req.Immunodeficient == true, req.Chronic == true,
+            req.DtpPrimary == true);
+        string?[] open =
+        [
+            req.Pregnant is null ? RiskFlags.Pregnant : null,
+            req.Immunodeficient is null ? RiskFlags.Immunodeficient : null,
+            req.Chronic is null ? RiskFlags.Chronic : null,
+            req.DtpPrimary is null ? RiskFlags.DtpPrimary : null,
+        ];
+        var result = engine.Assess(person, open.OfType<string>().ToList(), req.Entries ?? [], req.None ?? [], req.NoRecord, today);
+        return new AssessResponse(today, result.Results, result.Questions, result.Stops);
+    }
+}

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!--
+    The rules engine compiled to WebAssembly, so the counter assessment runs inside the browser and patient data never
+    leaves it (no network request at all). Built by `npm run build:engine` in web/ into web/public/engine/.
+    Plain .NET WebAssembly (no Blazor); no extra workload needed (interpreted, trimmed).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- The engine uses source-generated JSON only; nothing needs reflection. -->
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- Stable file names, so the frontend can load /engine/_framework/dotnet.js and the PWA can precache it. -->
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <WasmFingerprintDotnetJs>false</WasmFingerprintDotnetJs>
+    <!-- Published from web/ (npm run build:engine); keep it out of the API's static web assets. -->
+    <StaticWebAssetsEnabled>true</StaticWebAssetsEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VaccNav.Engine\VaccNav.Engine.csproj" />
+  </ItemGroup>
+
+  <!-- The same rule data the server uses, compiled into the module (no file system in the browser). -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\data\cantons.json" LogicalName="cantons.json" />
+    <EmbeddedResource Include="..\..\data\sources.json" LogicalName="sources.json" />
+    <EmbeddedResource Include="..\..\data\rules\passages.json" LogicalName="passages.json" />
+  </ItemGroup>
+
+</Project>

@@ -1,6 +1,7 @@
-// Types and constants for talking to the rules engine (C#, POST /api/assess). All decisions are made there;
-// the UI only displays the result codes, translated by react-i18next.
+// Types and constants for talking to the rules engine (C#, run in this browser as WebAssembly, see engine.ts).
+// All decisions are made there; the UI only displays the result codes, translated by react-i18next.
 import cantonTable from '@data/cantons.json'
+import { runEngine } from './engine'
 
 export const VACCINES = [
   'influenza',
@@ -90,13 +91,9 @@ export type AssessRequest = {
 
 export type AssessResponse = { referenceDate: string; results: Assessment[]; questions: RiskFlag[]; stops: Msg[] }
 
+/** Assess one person in the browser (no network request). Rejects with the engine's message if the input is invalid. */
 export async function assess(request: AssessRequest, signal?: AbortSignal): Promise<AssessResponse> {
-  const res = await fetch('/api/assess', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(request),
-    signal,
-  })
-  if (!res.ok) throw new Error(`assess failed: ${res.status}`)
-  return res.json()
+  const json = await runEngine(JSON.stringify(request))
+  signal?.throwIfAborted()
+  return JSON.parse(json) as AssessResponse
 }

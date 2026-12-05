@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { assess, type AssessResponse } from '@/lib/rules'
 
 /**
- * Asks the rules engine (local API) whenever the request changes. Results update live; an older answer never
+ * Asks the rules engine (WebAssembly, in this browser) whenever the request changes. Results update live; an older answer never
  * overwrites a newer one. `request` is the JSON of the request, or null when there is nothing to assess.
  */
 export function useAssessment(request: string | null) {
