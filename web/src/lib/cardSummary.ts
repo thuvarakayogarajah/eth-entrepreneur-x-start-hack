@@ -9,6 +9,11 @@ export type CardSummary = {
    * recommendation: "information missing" is about whether a dose is due, not about the canton. null: no canton.
    */
   pharmacy: boolean | null
+  /**
+   * A doctor must decide for this person (pregnancy, immunodeficiency, no record: the engine's DOCTOR result).
+   * The cantonal permission then does not apply yet, so the card must not say "can be given here".
+   */
+  doctorForPerson: boolean
   /** Show "not covered" (only when a source says so). */
   notCovered: boolean
   next: { from: string; to: string | null } | null
@@ -17,7 +22,8 @@ export type CardSummary = {
 export function cardSummary(a: Assessment): CardSummary {
   return {
     reason: a.reasons[0] ?? null,
-    pharmacy: a.pharmacy.ok,
+    pharmacy: a.label === 'DOCTOR' ? false : a.pharmacy.ok,
+    doctorForPerson: a.label === 'DOCTOR',
     notCovered: !!a.coverage.source,
     next: a.next ? { from: a.next, to: a.latest } : null,
   }

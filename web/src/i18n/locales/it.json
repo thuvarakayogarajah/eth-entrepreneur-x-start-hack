@@ -69,7 +69,8 @@
     "questions": "Domande che cambiano il risultato",
     "questionsHint": "Chieda alla persona: il risultato si aggiorna subito.",
     "engineDown": "Il motore delle regole non risponde. Avvia l’app con Docker o «dotnet run», poi ricarica.",
-    "nextWindow": "Prossima dose: dal {{d}} al {{d2}}"
+    "nextWindow": "Prossima dose: dal {{d}} al {{d2}}",
+    "notHerePerson": "Serve il medico (questa persona)"
   },
   "group": {
     "today": "Possibile oggi",
@@ -229,7 +230,8 @@
     "coverageSource": "Fonte copertura",
     "whereToCheck": "Dove verificare",
     "recommendation": "Raccomandazione",
-    "pharmacy": "In questa farmacia"
+    "pharmacy": "In questa farmacia",
+    "pharmacyPerson": "Per questa persona, non senza prescrizione medica (vedi motivazione). La regola cantonale si applica solo dopo:"
   },
   "canton": {
     "title": "In quale cantone si trova questa farmacia?",

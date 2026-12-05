@@ -69,7 +69,8 @@
     "questions": "Questions qui changent le résultat",
     "questionsHint": "Posez la question, le résultat se met à jour immédiatement.",
     "engineDown": "Le moteur de règles ne répond pas. Démarrez l’app avec Docker ou « dotnet run » puis rechargez.",
-    "nextWindow": "Prochaine dose : du {{d}} au {{d2}}"
+    "nextWindow": "Prochaine dose : du {{d}} au {{d2}}",
+    "notHerePerson": "Médecin requis (cette personne)"
   },
   "group": {
     "today": "Possible aujourd’hui",
@@ -229,7 +230,8 @@
     "coverageSource": "Source prise en charge",
     "whereToCheck": "Où vérifier",
     "recommendation": "Recommandation",
-    "pharmacy": "Dans cette pharmacie"
+    "pharmacy": "Dans cette pharmacie",
+    "pharmacyPerson": "Pour cette personne, pas sans prescription médicale (voir justification). La règle cantonale ne s’applique qu’ensuite :"
   },
   "canton": {
     "title": "Dans quel canton se trouve cette pharmacie ?",

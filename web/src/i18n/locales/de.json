@@ -69,7 +69,8 @@
     "questions": "Fragen, die das Ergebnis ändern",
     "questionsHint": "Die Person fragen, das Ergebnis passt sich sofort an.",
     "engineDown": "Die Regel-Engine antwortet nicht. App über Docker oder «dotnet run» starten und neu laden.",
-    "nextWindow": "Nächste Dosis: {{d}} bis {{d2}}"
+    "nextWindow": "Nächste Dosis: {{d}} bis {{d2}}",
+    "notHerePerson": "Arzt nötig (diese Person)"
   },
   "group": {
     "today": "Heute möglich",
@@ -229,7 +230,8 @@
     "coverageSource": "Quelle Kostenübernahme",
     "whereToCheck": "Wo nachsehen",
     "recommendation": "Empfehlung",
-    "pharmacy": "In dieser Apotheke"
+    "pharmacy": "In dieser Apotheke",
+    "pharmacyPerson": "Für diese Person nicht ohne ärztliche Anordnung (siehe Begründung). Die kantonale Regel gilt erst danach:"
   },
   "canton": {
     "title": "In welchem Kanton ist diese Apotheke?",

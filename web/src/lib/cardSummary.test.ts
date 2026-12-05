@@ -23,6 +23,7 @@ test('compact card keeps the first reason, the pharmacy answer and the next date
   expect(cardSummary({ ...base, next: '2027-01-05', latest: '2027-03-01' })).toEqual({
     reason: { key: 'r.grp' },
     pharmacy: true,
+    doctorForPerson: false,
     notCovered: false,
     next: { from: '2027-01-05', to: '2027-03-01' },
   })
@@ -40,4 +41,12 @@ test('not-covered only with a source; no reason or date when the engine gives no
   expect(s.reason).toBeNull()
   expect(s.notCovered).toBe(true)
   expect(s.next).toBeNull()
+})
+
+test('never "can be given here" when a doctor must decide for this person (pregnancy, immunodeficiency, no record)', () => {
+  // The canton allows pharmacy vaccination in general, but this person needs a doctor first.
+  const s = cardSummary({ ...base, label: 'DOCTOR', group: 'doctor', actionable: false, reasons: [{ key: 'r.preg' }], pharmacy: { ok: true, msgs: [{ key: 'c.ok' }], sources: [] } })
+  expect(s.pharmacy).toBe(false)
+  expect(s.doctorForPerson).toBe(true)
+  expect(cardSummary(base).doctorForPerson).toBe(false)
 })

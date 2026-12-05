@@ -69,7 +69,8 @@
     "questions": "Questions that change the result",
     "questionsHint": "Ask the person; the result updates immediately.",
     "engineDown": "The rules engine is not answering. Start the app with Docker or “dotnet run”, then reload.",
-    "nextWindow": "Next dose: {{d}} to {{d2}}"
+    "nextWindow": "Next dose: {{d}} to {{d2}}",
+    "notHerePerson": "Doctor needed (this person)"
   },
   "group": {
     "today": "Give today",
@@ -229,7 +230,8 @@
     "coverageSource": "Coverage source",
     "whereToCheck": "Where to check",
     "recommendation": "Recommendation",
-    "pharmacy": "In this pharmacy"
+    "pharmacy": "In this pharmacy",
+    "pharmacyPerson": "For this person, not without a medical order (see reasons). The cantonal rule only applies after that:"
   },
   "canton": {
     "title": "Which canton is this pharmacy in?",

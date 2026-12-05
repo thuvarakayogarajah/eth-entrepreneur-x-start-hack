@@ -15,7 +15,15 @@ import { PATHOGENS_BY_VACCINE } from '@/three/pathogens'
 
 function PharmacyChip({ a, canton }: { a: Assessment; canton: string }) {
   const { t } = useMessages()
-  const ok = a.pharmacy.ok
+  const { pharmacy: ok, doctorForPerson } = cardSummary(a)
+  if (doctorForPerson) {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-md border border-status-doc px-2 py-0.5 text-sm font-bold whitespace-nowrap text-status-doc">
+        <StoreIcon aria-hidden className="size-3.5" />
+        {t('results.notHerePerson')}
+      </span>
+    )
+  }
   return (
     <span
       className={cn(
@@ -151,6 +159,7 @@ export function VaccineCard({ a, canton, open, onToggle, onAddDose, noneConfirme
           {a.pharmacy.msgs.length > 0 && (
             <section>
               <h4 className="font-bold">{t('card.pharmacy')}</h4>
+              {s.doctorForPerson && <p className="mt-1 font-bold text-status-doc">{t('card.pharmacyPerson')}</p>}
               <ul className="mt-1 list-disc space-y-1 pl-5">
                 {a.pharmacy.msgs.map((m, i) => (
                   <li key={i}>{msg(m)}</li>
