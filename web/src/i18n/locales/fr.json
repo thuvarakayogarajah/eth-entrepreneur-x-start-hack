@@ -519,5 +519,26 @@
   "theme": {
     "toLight": "Affichage clair",
     "toDark": "Affichage sombre"
+  },
+  "start": {
+    "description": "Vérifie en moins de 30 secondes si une personne a besoin d’un vaccin, lequel, et si votre pharmacie peut l’administrer dans le canton. Chaque réponse avec sa source.",
+    "button": "Commencer",
+    "cantonFirst": "Choisir d’abord le canton de la pharmacie.",
+    "privacy": "Tout reste sur cet appareil. Rien n’est enregistré ni envoyé.",
+    "home": "Accueil"
+  },
+  "steps": {
+    "label": "Étapes",
+    "person": "Personne",
+    "history": "Historique vaccinal",
+    "questions": "Questions",
+    "overview": "Aperçu"
+  },
+  "nav": {
+    "back": "Retour",
+    "next": "Suivant",
+    "toOverview": "Vers l’aperçu",
+    "ageFirst": "Veuillez d’abord saisir un âge valide.",
+    "noQuestions": "Plus de questions. Passer à l’aperçu."
   }
 }

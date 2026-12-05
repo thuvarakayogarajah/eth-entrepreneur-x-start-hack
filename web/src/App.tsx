@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { FlaskConicalIcon, LockIcon, TriangleAlertIcon } from 'lucide-react'
+import { ArrowLeftIcon, ArrowRightIcon, LockIcon, MessageCircleQuestionIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { AppHeader } from '@/components/AppHeader'
@@ -8,6 +8,9 @@ import { HistoryCard } from '@/components/HistoryCard'
 import { PatientCard } from '@/components/PatientCard'
 import { PatientView } from '@/components/PatientView'
 import { ResultsPanel } from '@/components/ResultsPanel'
+import { RiskQuestion } from '@/components/RiskQuestion'
+import { StartScreen } from '@/components/StartScreen'
+import { Stepper } from '@/components/Stepper'
 import { Button } from '@/components/ui/button'
 import { PERSON_CHECKS, REFERENCE_DATE, RISK_FLAGS, type Vaccine } from '@/lib/rules'
 import { releasePhotos } from '@/lib/bookletFiles'
@@ -17,7 +20,9 @@ import { needsHistory } from '@/lib/historyRows'
 import { EMPTY_PATIENT, ageError, toRequest, type PatientState } from '@/lib/patient'
 import { rose } from '@/lib/soundEvents'
 import { useAssessment } from '@/lib/useAssessment'
+import { cn } from '@/lib/utils'
 import { useSound } from '@/lib/useSound'
+import { canContinue, nextStep, prevStep, visibleSteps, type Screen } from '@/lib/wizard'
 
 const RULES_VERSION = 'DEMO 0.3'
 const CANTON_KEY = 'vaccnav.pharmacyCanton'
@@ -43,7 +48,9 @@ function App() {
   // First visit on this device: ask for the pharmacy's canton straight away.
   const [pickerOpen, setPickerOpen] = useState(() => !canton)
   const [patientLang, setPatientLang] = useState(i18n.language)
-  const [undo, setUndo] = useState<PatientState | null>(null)
+  const [undo, setUndo] = useState<{ patient: PatientState; screen: Screen } | null>(null)
+  // Start screen, then one step at a time; results only on the overview.
+  const [screen, setScreen] = useState<Screen>('start')
   const { play } = useSound()
   // Changes with every patient switch, so per-patient UI state (booklet upload messages, a running read) starts fresh.
   const [session, setSession] = useState(0)
@@ -64,11 +71,11 @@ function App() {
     play('clear')
     window.clearTimeout(undoTimer.current)
     const previous = patient
-    setUndo(previous)
+    setUndo({ patient: previous, screen })
     setPatient(EMPTY_PATIENT)
     setSession(n => n + 1)
     setPatientView(false)
-    document.getElementById('age')?.focus()
+    setScreen('start')
     undoTimer.current = window.setTimeout(() => {
       releasePhotos(previous.photos)
       setUndo(null)
@@ -78,7 +85,10 @@ function App() {
   function undoNewPatient() {
     play('undo')
     window.clearTimeout(undoTimer.current)
-    if (undo) setPatient(undo)
+    if (undo) {
+      setPatient(undo.patient)
+      setScreen(undo.screen)
+    }
     setSession(n => n + 1)
     setUndo(null)
   }
@@ -88,6 +98,7 @@ function App() {
   function addDose(v: Vaccine) {
     const rec = patient.history[v]
     if (!rec || !rec.count) update({ history: { ...patient.history, [v]: { ...VACCINATED } } })
+    setScreen('history')
     setFocus(f => ({ v, k: (f?.k ?? 0) + 1 }))
   }
 
@@ -111,6 +122,7 @@ function App() {
       },
     })
     if (!canton) chooseCanton('ZH')
+    setScreen('overview')
   }
 
   const ready = ageError(patient.age) === null
@@ -128,51 +140,104 @@ function App() {
     if (rose(hadError.current, engineDown)) play('error')
     hadError.current = engineDown
   })
+  const steps = visibleSteps(questions.length > 0, screen)
+  const step = screen === 'start' ? null : screen
+  const go = (to: Screen) => {
+    setScreen(to)
+    window.scrollTo({ top: 0 })
+  }
+  // Move focus to the new step's heading, so keyboard and screen-reader users start at the top of it.
+  useEffect(() => {
+    document.getElementById(screen === 'start' ? 'start-title' : 'step-title')?.focus({ preventScroll: true })
+  }, [screen])
+
   // Extra questions (primary series) appear on the card once asked, so an answer can be changed later.
   const extraChecks = RISK_FLAGS.filter(f => !(PERSON_CHECKS as readonly string[]).includes(f) && (questions.includes(f) || patient[f] !== null))
 
   return (
     <div className="min-h-svh bg-background">
-      <AppHeader canton={canton} onPickCanton={() => setPickerOpen(true)} onNewPatient={newPatient} canUndo={!!undo} onUndo={undoNewPatient} />
+      <AppHeader canton={canton} onPickCanton={() => setPickerOpen(true)} onNewPatient={newPatient} canUndo={!!undo} onUndo={undoNewPatient} onHome={() => go('start')} minimal={step === null} />
 
-      <div role="note" className="border-b bg-status-doc-bg text-sm text-status-doc print:hidden">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1.5 sm:px-6">
-          <TriangleAlertIcon aria-hidden className="size-4 shrink-0" />
-          <span className="mr-auto">{t('app.demo')}</span>
-          <Button variant="ghost" size="sm" className="text-status-doc" onClick={loadExample}>
-            <FlaskConicalIcon aria-hidden />
-            {t('app.loadExample')}
-          </Button>
-        </div>
-      </div>
+      {step === null ? (
+        <main className="print:hidden">
+          <StartScreen canton={canton} onPickCanton={() => setPickerOpen(true)} onStart={() => {
+            play('confirm')
+            go('person')
+          }} onExample={loadExample} />
+        </main>
+      ) : (
+        <main className={cn('mx-auto px-4 py-6 sm:px-6 print:hidden', step === 'overview' ? 'max-w-7xl' : 'max-w-3xl')}>
+          <Stepper steps={steps} current={step} onGo={go} />
+          <h1 id="step-title" tabIndex={-1} className="sr-only">
+            {t(`steps.${step}`)}
+          </h1>
 
-      <main className="mx-auto grid max-w-7xl print:hidden grid-cols-1 items-start gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
-        <div className="space-y-5">
-          <PatientCard value={patient} onChange={update} extraChecks={extraChecks} />
-          <HistoryCard key={session} value={patient} onChange={update} focus={focus} missing={results.filter(needsHistory).map(r => r.v)} />
-        </div>
-        <ResultsPanel
-          error={assessment.error}
-          results={results}
-          questions={questions}
-          answers={patient}
-          onAnswer={(f, v) => update({ [f]: v })}
-          stops={stops}
-          situations={situations}
-          canton={canton}
-          ready={ready}
-          none={noneOf(patient.history)}
-          onAddDose={addDose}
-          onNone={setNone}
-          onPickCanton={() => setPickerOpen(true)}
-          onShowPatient={() => {
-            setPatientLang(i18n.language)
-            setPatientView(true)
-          }}
-        />
-      </main>
+          <div className="mt-6">
+            {step === 'person' && <PatientCard value={patient} onChange={update} extraChecks={extraChecks} />}
+            {step === 'history' && (
+              <HistoryCard key={session} value={patient} onChange={update} focus={focus} missing={results.filter(needsHistory).map(r => r.v)} />
+            )}
+            {step === 'questions' && (
+              <section aria-labelledby="questions-title" className="rounded-xl border bg-card p-5">
+                <h3 id="questions-title" className="flex items-center gap-2 text-lg font-bold">
+                  <MessageCircleQuestionIcon aria-hidden className="size-6 shrink-0" />
+                  {t('results.questions')}
+                </h3>
+                {questions.length > 0 ? (
+                  <>
+                    <p className="mb-3 text-sm text-muted-foreground">{t('results.questionsHint')}</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {questions.map(f => (
+                        <RiskQuestion key={f} idPrefix="wq" flag={f} value={patient[f]} onChange={v => update({ [f]: v })} />
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <p className="mt-2 text-muted-foreground">{t('nav.noQuestions')}</p>
+                )}
+              </section>
+            )}
+            {step === 'overview' && (
+              <ResultsPanel
+                error={assessment.error}
+                results={results}
+                questions={questions}
+                answers={patient}
+                onAnswer={(f, v) => update({ [f]: v })}
+                stops={stops}
+                situations={situations}
+                canton={canton}
+                ready={ready}
+                none={noneOf(patient.history)}
+                onAddDose={addDose}
+                onNone={setNone}
+                onPickCanton={() => setPickerOpen(true)}
+                onShowPatient={() => {
+                  setPatientLang(i18n.language)
+                  setPatientView(true)
+                }}
+              />
+            )}
+          </div>
 
-      <footer className="mx-auto flex max-w-7xl print:hidden items-center gap-2 px-4 pb-7 text-sm text-muted-foreground sm:px-6">
+          {step !== 'overview' && (
+            <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-3 border-t bg-background/95 py-4 backdrop-blur">
+              <Button variant="outline" size="lg" onClick={() => go(prevStep(step, steps))}>
+                <ArrowLeftIcon aria-hidden />
+                {t('nav.back')}
+              </Button>
+              {!canContinue(step, { ageOk: ready }) && <span className="text-sm text-muted-foreground">{t('nav.ageFirst')}</span>}
+              <Button size="lg" className="ml-auto" disabled={!canContinue(step, { ageOk: ready })} onClick={() => go(nextStep(step, steps))}>
+                {t(nextStep(step, steps) === 'overview' ? 'nav.toOverview' : 'nav.next')}
+                <ArrowRightIcon aria-hidden />
+              </Button>
+            </div>
+          )}
+        </main>
+      )}
+
+      {/* The start screen has its own privacy line. */}
+      <footer className={cn('mx-auto max-w-7xl items-center gap-2 px-4 pb-7 text-sm text-muted-foreground sm:px-6 print:hidden', step === null ? 'hidden' : 'flex')}>
         <LockIcon aria-hidden className="size-4 shrink-0" />
         {t('app.footer', { d: formatDate(REFERENCE_DATE, i18n.language), v: RULES_VERSION })}
       </footer>

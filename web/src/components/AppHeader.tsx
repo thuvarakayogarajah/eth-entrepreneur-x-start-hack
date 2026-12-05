@@ -37,8 +37,12 @@ export function LanguageSwitch({ value, onChange, label }: { value: string; onCh
   )
 }
 
-export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo }: {
+export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo, onHome, minimal = false }: {
   canton: string
+  /** Start screen: it shows the canton itself and there is no person yet, so only the essentials here. */
+  minimal?: boolean
+  /** Back to the start screen (the patient's data stays). */
+  onHome: () => void
   onPickCanton: () => void
   onNewPatient: () => void
   canUndo: boolean
@@ -59,16 +63,22 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo 
   return (
     <header className="border-b bg-card print:hidden">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
-        <div className="mr-auto flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onHome}
+          aria-label={`${t('app.title')}: ${t('start.home')}`}
+          className="mr-auto flex items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
           <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground">
             <SyringeIcon aria-hidden className="size-6" />
           </span>
-          <h1 className="text-xl leading-tight font-bold">
+          <span className="text-xl leading-tight font-bold">
             {t('app.title')}
             <small className="block text-sm font-normal text-muted-foreground">{t('app.sub')}</small>
-          </h1>
-        </div>
+          </span>
+        </button>
 
+        {!minimal && (
         <Button
           variant="outline"
           className={cn('h-12 gap-2 px-3', !canton && 'border-status-unk bg-status-unk-bg text-status-unk')}
@@ -90,6 +100,7 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo 
             </>
           )}
         </Button>
+        )}
 
         <LanguageSwitch value={i18n.language} onChange={l => i18n.changeLanguage(l)} label={t('app.language')} />
 
@@ -99,10 +110,12 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo 
             {t('app.cleared')} {t('app.undo')}
           </Button>
         ) : (
+          !minimal && (
           <Button variant="outline" onClick={onNewPatient}>
             <UserPlusIcon aria-hidden />
             {t('app.newPatient')}
           </Button>
+          )
         )}
 
         {/* Sound and light / dark: icon only, top right corner. */}

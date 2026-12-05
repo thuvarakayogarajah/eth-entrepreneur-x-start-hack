@@ -519,5 +519,26 @@
   "theme": {
     "toLight": "Light mode",
     "toDark": "Dark mode"
+  },
+  "start": {
+    "description": "Checks in under 30 seconds whether a person needs a vaccination, which one, and whether your pharmacy may give it in this canton. Every answer with its source.",
+    "button": "Start",
+    "cantonFirst": "Choose the pharmacy’s canton first.",
+    "privacy": "Everything stays on this device. Nothing is stored or sent.",
+    "home": "Home"
+  },
+  "steps": {
+    "label": "Steps",
+    "person": "Person",
+    "history": "Vaccination history",
+    "questions": "Follow-up",
+    "overview": "Overview"
+  },
+  "nav": {
+    "back": "Back",
+    "next": "Next",
+    "toOverview": "To the overview",
+    "ageFirst": "Please enter a valid age first.",
+    "noQuestions": "No more questions. On to the overview."
   }
 }

@@ -519,5 +519,26 @@
   "theme": {
     "toLight": "Helle Darstellung",
     "toDark": "Dunkle Darstellung"
+  },
+  "start": {
+    "description": "Prüft in unter 30 Sekunden, ob eine Person eine Impfung braucht, welche, und ob Ihre Apotheke sie im Kanton geben darf. Jede Antwort mit Quelle.",
+    "button": "Start",
+    "cantonFirst": "Zuerst den Kanton der Apotheke wählen.",
+    "privacy": "Alles bleibt auf diesem Gerät. Nichts wird gespeichert oder gesendet.",
+    "home": "Startseite"
+  },
+  "steps": {
+    "label": "Schritte",
+    "person": "Person",
+    "history": "Impfgeschichte",
+    "questions": "Rückfragen",
+    "overview": "Übersicht"
+  },
+  "nav": {
+    "back": "Zurück",
+    "next": "Weiter",
+    "toOverview": "Zur Übersicht",
+    "ageFirst": "Bitte zuerst ein gültiges Alter eintragen.",
+    "noQuestions": "Keine Rückfragen mehr. Weiter zur Übersicht."
   }
 }

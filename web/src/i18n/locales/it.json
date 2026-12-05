@@ -519,5 +519,26 @@
   "theme": {
     "toLight": "Modalità chiara",
     "toDark": "Modalità scura"
+  },
+  "start": {
+    "description": "Verifica in meno di 30 secondi se una persona ha bisogno di una vaccinazione, quale, e se la sua farmacia può somministrarla nel cantone. Ogni risposta con la sua fonte.",
+    "button": "Inizia",
+    "cantonFirst": "Scegliere prima il cantone della farmacia.",
+    "privacy": "Tutto resta su questo dispositivo. Niente viene salvato o inviato.",
+    "home": "Pagina iniziale"
+  },
+  "steps": {
+    "label": "Passi",
+    "person": "Persona",
+    "history": "Storia vaccinale",
+    "questions": "Domande",
+    "overview": "Panoramica"
+  },
+  "nav": {
+    "back": "Indietro",
+    "next": "Avanti",
+    "toOverview": "Alla panoramica",
+    "ageFirst": "Inserire prima un’età valida.",
+    "noQuestions": "Nessuna altra domanda. Avanti alla panoramica."
   }
 }
