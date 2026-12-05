@@ -26,7 +26,7 @@ export function GermMedia({ ids, live, className }: { ids: PathogenId[]; live: b
 
   return (
     <div aria-hidden className={cn('relative overflow-hidden', className)}>
-      <div className={cn('flex size-full items-center justify-center gap-1 p-2 transition-opacity duration-300', on && ready && 'opacity-0')}>
+      <div className={cn('flex size-full items-center justify-center gap-1 p-2 transition-opacity duration-150', on && ready && 'opacity-0')}>
         {ids.map(id => (
           <PathogenPoster key={id} id={id} className="h-full min-w-0 flex-1" />
         ))}

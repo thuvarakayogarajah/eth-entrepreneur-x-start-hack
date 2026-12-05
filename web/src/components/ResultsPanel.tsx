@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import {
   CalendarClockIcon,
@@ -21,7 +21,8 @@ import { GROUP_ORDER, type Assessment, type Group, type Msg, type RiskFlag, type
 import { useMessages } from '@/lib/messages'
 import { cn } from '@/lib/utils'
 import { useSound } from '@/lib/useSound'
-import { prefersReducedMotion } from '@/three/canAnimate'
+import { canAnimateNow, prefersReducedMotion } from '@/three/canAnimate'
+import { PATHOGENS_BY_VACCINE } from '@/three/pathogens'
 
 const GROUP_STYLE: Record<Group, { Icon: LucideIcon; tone: string }> = {
   today: { Icon: CalendarClockIcon, tone: 'bg-status-due-bg text-status-due' },
@@ -50,6 +51,27 @@ export function ResultsPanel({ error, results, questions, answers, onAnswer, sto
   const { t, msg } = useMessages()
   const { play } = useSound()
   const [open, setOpen] = useState<Vaccine | null>(null)
+
+  // Warm up the 3D code and the germ models while the browser is idle, so the first hover starts at once.
+  const germKey = results.map(r => r.v).join(',')
+  useEffect(() => {
+    if (!germKey || !canAnimateNow()) return
+    const warm = () => {
+      void import('@/components/GermCanvas')
+      void import('@/three/load').then(({ loadPathogen }) => {
+        const ids = new Set(germKey.split(',').flatMap(v => PATHOGENS_BY_VACCINE[v as Vaccine]))
+        for (const id of [...ids, 'antibody' as const]) loadPathogen(id).catch(() => {})
+      })
+      void import('@/three/sharedStages').then(({ warmUp }) => warmUp(['influenza']))
+    }
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (h: number) => void }
+    if (w.requestIdleCallback) {
+      const h = w.requestIdleCallback(warm)
+      return () => w.cancelIdleCallback?.(h)
+    }
+    const h = window.setTimeout(warm, 500)
+    return () => clearTimeout(h)
+  }, [germKey])
 
   if (ready && error) {
     return (

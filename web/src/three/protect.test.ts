@@ -53,7 +53,9 @@ test('protectFrame: arm tips face the germ when docked', () => {
 test('story cues: 6 rising docks then resolve', () => {
   const c = storyCues()
   expect(c.map(x => x.sound)).toEqual(['dock-0', 'dock-1', 'dock-2', 'dock-3', 'dock-4', 'dock-5', 'resolve'])
-  expect(c[0].at).toBeCloseTo(2.2)
-  expect(c[5].at).toBeCloseTo(3.45)
-  expect(c[6].at).toBe(4.5)
+  // Quick enough for a hover: first antibody docks at 1.2 s, the last at 1.8 s, settled by 2.4 s.
+  expect(c[0].at).toBeCloseTo(1.2)
+  expect(c[5].at).toBeCloseTo(1.8)
+  expect(c[6].at).toBeCloseTo(2.4)
+  expect(PROTECT_DURATION).toBeLessThanOrEqual(3)
 })

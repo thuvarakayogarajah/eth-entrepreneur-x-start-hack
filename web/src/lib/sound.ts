@@ -1,6 +1,6 @@
 // UI sounds (Web Audio). Typed port of sound-design/preview/player.js.
 // Silent until enabled and unlocked by a user gesture; buffers are decoded once; the same sound is not
-// retriggered within minGapMs; at most maxVoices play at once (the oldest is stopped).
+// retriggered within minGapMs; at most maxVoices (8: the 3D story stacks 6 short notes) play at once, the oldest is stopped.
 // Results never make a sound: see sound-design/README.md.
 
 export const SOUND_IDS = [
@@ -43,7 +43,7 @@ export function createSoundPlayer({
   baseUrl,
   volume = 0.6,
   minGapMs = 70,
-  maxVoices = 4,
+  maxVoices = 8,
   audio = () => new AudioContext({ latencyHint: 'interactive' }),
   fetcher = (input, init) => fetch(input, init),
   now = () => performance.now(),

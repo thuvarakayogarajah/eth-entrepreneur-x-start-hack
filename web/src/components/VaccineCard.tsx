@@ -7,7 +7,7 @@ import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { LABEL_TONE, type Assessment } from '@/lib/rules'
 import { cardSummary } from '@/lib/cardSummary'
-import { createHoverIntent } from '@/lib/hoverIntent'
+import { CARD_HOVER_DELAY, createHoverIntent } from '@/lib/hoverIntent'
 import { useMessages } from '@/lib/messages'
 import { useSound } from '@/lib/useSound'
 import { cn } from '@/lib/utils'
@@ -48,7 +48,7 @@ export function VaccineCard({ a, canton, open, onToggle, onAddDose, noneConfirme
   const { t, msg, date } = useMessages()
   const [showCalc, setShowCalc] = useState(false)
   const [hover, setHover] = useState(false)
-  const intent = useMemo(() => createHoverIntent(180, setHover), [])
+  const intent = useMemo(() => createHoverIntent(CARD_HOVER_DELAY, setHover), [])
   useEffect(() => intent.dispose, [intent])
   const { play } = useSound()
   const panelId = `card-${a.v}-details`

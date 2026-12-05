@@ -59,14 +59,15 @@ test('same sound within 70 ms plays once; different sounds both play', async () 
   expect(f.started).toEqual(['tap', 'confirm', 'tap'])
 })
 
-test('at most 4 voices: the 5th stops the oldest', async () => {
+test('the quick story (6 notes in 0.6 s plus a moment sound) is never cut; the 9th voice stops the oldest', async () => {
   const f = fakePlayer()
-  const ids: SoundId[] = ['tap', 'confirm', 'attach', 'print', 'clear']
+  const ids: SoundId[] = ['present', 'dock-0', 'dock-1', 'dock-2', 'dock-3', 'dock-4', 'dock-5', 'resolve', 'dismiss']
   await f.player.load(ids)
   f.player.setEnabled(true)
-  ids.forEach(id => f.player.play(id))
-  expect(f.started).toEqual(ids)
-  expect(f.stopped).toEqual(['tap'])
+  ids.slice(0, 8).forEach(id => f.player.play(id))
+  expect(f.stopped).toEqual([])
+  f.player.play('dismiss')
+  expect(f.stopped).toEqual(['present'])
 })
 
 test('unknown or unloaded id and suspended context are no-ops, never throw', async () => {

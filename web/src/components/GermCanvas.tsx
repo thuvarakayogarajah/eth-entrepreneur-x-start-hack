@@ -3,7 +3,8 @@ import { useEffect, useRef, type RefObject } from 'react'
 import { useSound } from '@/lib/useSound'
 import type { PathogenId } from '@/three/pathogens'
 import { storyCues } from '@/three/protect'
-import { Stage } from '@/three/stage'
+import { stages } from '@/three/sharedStages'
+import type { Stage } from '@/three/stage'
 
 /**
  * Live 3D view of germ models (three.js; loaded lazily). Fills its parent. Calls onFail when WebGL cannot start
@@ -30,20 +31,15 @@ export default function GermCanvas({ ids, story, sounds = false, onFail, onReady
 
   useEffect(() => {
     if (!host.current) return
-    // A fresh canvas per mount: dispose() releases the WebGL context, so a canvas is never reused
-    // (React's development double-mount would otherwise start on a lost context).
-    const canvas = document.createElement('canvas')
-    canvas.setAttribute('aria-hidden', 'true')
-    canvas.className = 'block size-full touch-none'
-    host.current.append(canvas)
+    // Stages are pooled: hovering the next card reuses a warm WebGL context instead of building a new one.
     let s: Stage
     try {
-      s = new Stage(canvas)
+      s = stages.acquire()
     } catch {
-      canvas.remove()
       latest.current.onFail()
       return
     }
+    host.current.append(s.canvas)
     if (stageRef) stageRef.current = s
     // Story sounds run on timers rather than scheduled in the audio clock: scheduled sources would count
     // against the player's voice limit and cut each other off. Close or replay cancels what is pending;
@@ -67,8 +63,7 @@ export default function GermCanvas({ ids, story, sounds = false, onFail, onReady
       .catch(() => latest.current.onFail())
     return () => {
       cancel()
-      s.dispose()
-      canvas.remove()
+      stages.release(s)
       if (stageRef) stageRef.current = null
     }
   }, [key, story, stageRef])

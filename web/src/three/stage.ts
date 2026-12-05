@@ -7,6 +7,7 @@ import { dockingTargets } from './docking'
 import { disposePathogen, loadPathogen } from './load'
 import { rig } from './motion'
 import { DOCK_ON, type PathogenId } from './pathogens'
+import type { PooledStage } from './pool'
 import { ANTIBODY_COUNT, PROTECT_DURATION, protectFrame } from './protect'
 import type { Dock } from './docking'
 
@@ -19,7 +20,9 @@ type Actor = {
   colors: { m: THREE.MeshStandardMaterial; c: THREE.Color }[]
 }
 
-export class Stage {
+export class Stage implements PooledStage {
+  /** Set when the WebGL context is lost; the pool then throws this stage away. */
+  lost = false
   onContextLost?: () => void
   /** Called whenever the protection story starts (first show and every replay). */
   onStoryStart?: () => void
@@ -34,8 +37,10 @@ export class Stage {
   private last = 0
   private count = 1
   private disposed = false
+  /** Bumped by clear(), so a show() still loading for a previous use does not add its models. */
+  private gen = 0
   private resize: ResizeObserver
-  private canvas: HTMLCanvasElement
+  readonly canvas: HTMLCanvasElement
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas
@@ -52,7 +57,7 @@ export class Stage {
     key.position.set(2, 3, 2.5)
     this.scene.add(key, new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.35))
 
-    canvas.addEventListener('webglcontextlost', this.lost)
+    canvas.addEventListener('webglcontextlost', this.handleLost)
     document.addEventListener('visibilitychange', this.visibility)
     this.resize = new ResizeObserver(() => this.fit())
     this.resize.observe(canvas)
@@ -60,9 +65,10 @@ export class Stage {
 
   /** Load and show the germs; with `story`, play the antibody animation once. */
   async show(ids: PathogenId[], story: boolean) {
+    const gen = this.gen
     const roots = await Promise.all(ids.map(loadPathogen))
     const template = story ? await loadPathogen('antibody') : null
-    if (this.disposed) {
+    if (this.disposed || gen !== this.gen) {
       roots.forEach(disposePathogen)
       return
     }
@@ -106,10 +112,28 @@ export class Stage {
     if (this.story) this.onStoryStart?.()
   }
 
+  /** Empty the scene and stop the loop; the context, shaders and lighting stay ready for the next show(). */
+  clear() {
+    this.gen++
+    this.renderer.setAnimationLoop(null)
+    for (const a of this.actors) {
+      this.scene.remove(a.root)
+      disposePathogen(a.root)
+    }
+    this.actors = []
+    this.story = this.playing = false
+    this.onStoryStart = this.onContextLost = undefined
+    this.renderer.clear()
+  }
+
+  detach() {
+    this.canvas.remove()
+  }
+
   dispose() {
     this.disposed = true
     this.renderer.setAnimationLoop(null)
-    this.canvas.removeEventListener('webglcontextlost', this.lost)
+    this.canvas.removeEventListener('webglcontextlost', this.handleLost)
     document.removeEventListener('visibilitychange', this.visibility)
     this.resize.disconnect()
     this.actors.forEach(a => disposePathogen(a.root))
@@ -160,8 +184,9 @@ export class Stage {
     this.camera.updateProjectionMatrix()
   }
 
-  private lost = (e: Event) => {
+  private handleLost = (e: Event) => {
     e.preventDefault()
+    this.lost = true
     this.renderer.setAnimationLoop(null)
     this.onContextLost?.()
   }
@@ -169,7 +194,7 @@ export class Stage {
   private visibility = () => {
     if (this.disposed) return
     if (document.hidden) this.renderer.setAnimationLoop(null)
-    else {
+    else if (this.actors.length) {
       this.last = performance.now()
       this.renderer.setAnimationLoop(this.frame)
     }

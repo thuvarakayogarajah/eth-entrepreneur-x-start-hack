@@ -41,3 +41,8 @@ test('dispose cancels a pending activation', () => {
   vi.advanceTimersByTime(500)
   expect(seen).toEqual([])
 })
+
+test('the card hover delay is short enough to feel immediate', async () => {
+  const { CARD_HOVER_DELAY } = await import('./hoverIntent')
+  expect(CARD_HOVER_DELAY).toBeLessThanOrEqual(100)
+})

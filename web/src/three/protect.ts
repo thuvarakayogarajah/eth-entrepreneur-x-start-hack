@@ -6,13 +6,14 @@ import type { SoundId } from '@/lib/sound'
 
 import type { Dock } from './docking'
 
-export const PROTECT_DURATION = 6
+export const PROTECT_DURATION = 3
 export const ANTIBODY_COUNT = 6
 
-const APPEAR = 0.8
-const STAGGER = 0.25
-const FLIGHT = 1.4
-const SETTLE: [number, number] = [3.2, 4.5]
+// Short enough to read at a glance while hovering a card.
+const APPEAR = 0.3
+const STAGGER = 0.12
+const FLIGHT = 0.9
+const SETTLE: [number, number] = [1.6, 2.4]
 
 export type AntibodyPose = { position: THREE.Vector3; quaternion: THREE.Quaternion; opacity: number }
 export type ProtectFrame = { pathogenScale: number; spin: number; dim: number; antibodies: AntibodyPose[] }
