@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CameraCapture } from '@/components/CameraCapture'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { BookletReadError, bookletStatus, readBooklet, type BookletResult, type ReadError } from '@/lib/bookletApi'
+import { BookletReadError, bookletStatus, readBooklet, type BookletResult, type ReadError, type ReadProgress } from '@/lib/bookletApi'
 import { ACCEPT, MAX_PHOTOS, releasePhotos, toBookletPhotos, type BookletPhoto, type FileProblem } from '@/lib/bookletFiles'
 import { useScrollLock } from '@/lib/useScrollLock'
 import { cn } from '@/lib/utils'
@@ -78,6 +78,7 @@ export function BookletUpload({ photos, onPhotos, result, onResult, children }: 
   const [converting, setConverting] = useState(false)
   const [problems, setProblems] = useState<FileProblem[]>([])
   const [reading, setReading] = useState(false)
+  const [progress, setProgress] = useState<ReadProgress | null>(null)
   const [readError, setReadError] = useState<ReadError | null>(null)
   const [reader, setReader] = useState<Reader>('checking')
   const nativeCamera = useRef<HTMLInputElement>(null)
@@ -136,8 +137,9 @@ export function BookletUpload({ photos, onPhotos, result, onResult, children }: 
     abort.current = ac
     setReading(true)
     setReadError(null)
+    setProgress(null)
     try {
-      onResult(await readBooklet(photos, ac.signal))
+      onResult(await readBooklet(photos, ac.signal, p => abort.current === ac && setProgress(p)))
     } catch (e) {
       if (ac.signal.aborted) return
       setReadError(e instanceof BookletReadError ? e.code : 'unknown')
@@ -228,6 +230,7 @@ export function BookletUpload({ photos, onPhotos, result, onResult, children }: 
             {reading ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <ScanTextIcon aria-hidden />}
             {reading ? t('booklet.reading', { count: photos.length }) : t('booklet.read', { count: photos.length })}
           </Button>
+          {reading && <ReadingProgress progress={progress} />}
         </>
       )}
 
@@ -299,6 +302,55 @@ export function BookletUpload({ photos, onPhotos, result, onResult, children }: 
         />
       )}
       {zoom && <PhotoViewer url={zoom.url} alt={t('history.photoAlt')} onClose={() => setZoom(null)} />}
+    </div>
+  )
+}
+
+/**
+ * R7.4: how far the reading is. Pages first (one reading each), then the uncertain rows read a second time; the bar
+ * covers both. A progressbar for screen readers, outside the live region so it is not read out at every step.
+ */
+function ReadingProgress({ progress }: { progress: ReadProgress | null }) {
+  const { t } = useTranslation()
+  const [seconds, setSeconds] = useState(0)
+  useEffect(() => {
+    const start = Date.now()
+    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const pages = Number(progress?.pages ?? 0)
+  const pagesRead = Number(progress?.pagesRead ?? 0)
+  const rows = Number(progress?.rows ?? 0)
+  const rowsRead = Number(progress?.rowsRead ?? 0)
+  const total = pages + rows
+  const percent = total > 0 ? Math.round(((pagesRead + rowsRead) / total) * 100) : 0
+  const text =
+    pages === 0
+      ? t('booklet.progress.preparing')
+      : pagesRead < pages
+        ? t('booklet.progress.pages', { done: pagesRead, total: pages })
+        : rows > rowsRead
+          ? t('booklet.progress.rows', { done: rowsRead, total: rows })
+          : t('booklet.progress.checking')
+
+  return (
+    <div className="mt-2">
+      <div className="flex items-baseline justify-between gap-2 text-sm">
+        <span>{text}</span>
+        <span className="text-muted-foreground tabular-nums">{t('booklet.progress.seconds', { s: seconds })}</span>
+      </div>
+      <div
+        role="progressbar"
+        aria-label={t('booklet.progress.label')}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        aria-valuetext={text}
+        className="mt-1 h-2 overflow-hidden rounded-full bg-muted"
+      >
+        <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${percent}%` }} />
+      </div>
     </div>
   )
 }

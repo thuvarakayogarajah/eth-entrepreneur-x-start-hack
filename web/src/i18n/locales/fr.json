@@ -205,6 +205,14 @@
       "COPIED": "Recopié, pas l’inscription originale.",
       "PATIENT_REPORTED": "Seulement selon la personne, sans preuve.",
       "other": "Veuillez comparer avec le carnet."
+    },
+    "progress": {
+      "label": "Progression de la lecture",
+      "preparing": "Préparation des photos …",
+      "pages": "Page {{done}} sur {{total}} lue …",
+      "rows": "Relecture des lignes incertaines : {{done}} sur {{total}} …",
+      "checking": "Vérification des entrées …",
+      "seconds": "{{s}} s"
     }
   },
   "results": {

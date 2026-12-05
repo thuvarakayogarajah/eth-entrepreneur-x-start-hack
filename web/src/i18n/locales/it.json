@@ -205,6 +205,14 @@
       "COPIED": "Ricopiata, non la voce originale.",
       "PATIENT_REPORTED": "Solo dichiarazione della persona, senza prova.",
       "other": "Confrontare con il libretto."
+    },
+    "progress": {
+      "label": "Avanzamento della lettura",
+      "preparing": "Preparazione delle foto …",
+      "pages": "Pagina {{done}} di {{total}} letta …",
+      "rows": "Rilettura delle righe incerte: {{done}} di {{total}} …",
+      "checking": "Verifica delle voci …",
+      "seconds": "{{s}} s"
     }
   },
   "results": {
