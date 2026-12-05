@@ -15,7 +15,7 @@
         radial-gradient(70rem 50rem at 40% 120%, oklch(0.9 0.06 220 / 0.7), transparent 60%),
         oklch(0.965 0.016 275);
     --pattern-ink: oklch(0.45 0.09 275);
-    --pattern-strength: 0.08;
+    --pattern-strength: 0.13;
     --card: var(--glass-bg);
     --popover: oklch(1 0 0 / 0.86);
     --muted: oklch(1 0 0 / 0.32);
@@ -37,7 +37,7 @@
         linear-gradient(170deg, oklch(0.15 0.03 265), oklch(0.12 0.025 250) 55%, oklch(0.14 0.035 285)),
         oklch(0.12 0.02 255);
     --pattern-ink: oklch(0.86 0.06 210);
-    --pattern-strength: 0.07;
+    --pattern-strength: 0.11;
     --card: var(--glass-bg);
     --popover: oklch(0.22 0.03 250 / 0.9);
     --muted: oklch(1 0 0 / 0.06);
@@ -109,3 +109,6 @@ body::before {
     50% { transform: translate(6px, -14px) rotate(4deg); }
 }
 .germ-float { animation: germ-float 15s ease-in-out infinite; }
+
+/* A slight depth-of-field blur on the 3D germs only (not the icon pattern), so they sit behind the content. */
+.backdrop-germs { filter: blur(1.5px); }
