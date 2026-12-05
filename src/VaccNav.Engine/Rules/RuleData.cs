@@ -72,7 +72,7 @@ public sealed class RuleData
     public sealed record CantonSourceRow(string Title, string Url, string Date);
     public sealed record CantonRule(
         string Permission, int? MinAge, string PrescriptionNeeded, string? Note, string PharmaSuisse,
-        bool PermissionDiffersFromPharmaSuisse, string Status, CantonSourceRow Source);
+        bool PermissionDiffersFromPharmaSuisse, bool SourcesDiffer, string Status, CantonSourceRow Source);
     public sealed record CantonRow(string Code, string Name, string GeneralConditions, Dictionary<string, CantonRule> Vaccines);
 
     private sealed record CantonFile(List<CantonRow> Cantons);

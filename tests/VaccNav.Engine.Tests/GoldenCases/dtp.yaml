@@ -1,49 +1,73 @@
 # Diphtheria-tetanus(-pertussis) boosters. Plan D01 p. 14-15: the interval depends on the age when the last dose
 # was given (16-24: 10 y, 25-64: 20 y, 65+: 10 y); dTpa at 25; missed boosters are not caught up (p. 19).
+# Boosters assume a complete primary series (>= 3 doses, D01 p. 15); otherwise catch-up needs a doctor (D03 p. 4).
 # Reference date for all cases: 2026-12-05.
 - name: dose at 55/56 -> 20-year interval, not due
-  person: { age: 68, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  person: { age: 68, canton: ZH, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true }
   entries: [{ vaccine: dtp_booster, date: 2014-05-10 }]
   expect:
     dtp_booster: { label: uptodate, group: done, next: 2034-05-10, reason: r.td }
 
 - name: dose at 68/69 -> 10-year interval, due since 2025
-  person: { age: 80, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  person: { age: 80, canton: ZH, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true }
   entries: [{ vaccine: dtp_booster, date: 2015-01-01 }]
   expect:
     dtp_booster: { label: booster, group: today, next: 2025-01-01, pharmacy: true }
 
 - name: dose at 21/22 -> 10-year interval
-  person: { age: 30, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  person: { age: 30, canton: ZH, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true }
   entries: [{ vaccine: dtp_booster, date: 2018-06-01 }]
   expect:
     dtp_booster: { label: uptodate, group: done, next: 2028-06-01 }
 
 - name: dose at 24 or 25 changes the interval -> ask for the birth date, never guess
-  person: { age: 45, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  person: { age: 45, canton: ZH, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true }
   entries: [{ vaccine: dtp_booster, date: 2006-06-01 }]
   expect:
     dtp_booster: { label: missing, group: missing, reason: r.tdAmbiguous }
 
 - name: last dose in childhood, now 30 -> the booster at 25 is due
-  person: { age: 30, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  person: { age: 30, canton: ZH, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true }
   entries: [{ vaccine: dtp_booster, date: 2008-01-01 }]
   expect:
     dtp_booster: { label: booster, group: today, reason: r.td25 }
 
 - name: last dose in childhood, now 20 -> booster only at 25
-  person: { age: 20, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  person: { age: 20, canton: ZH, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true }
   entries: [{ vaccine: dtp_booster, date: 2019-01-01 }]
   expect:
     dtp_booster: { label: uptodate, group: done, reason: r.td25 }
 
 - name: no dose on record -> information missing
-  person: { age: 50, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  person: { age: 50, canton: ZH, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true }
   expect:
     dtp_booster: { label: missing, group: missing, reason: r.noEntry }
 
 - name: Vaud allows follow-up doses only; a previous dose exists -> allowed here
-  person: { age: 80, canton: VD, pregnant: false, immunodeficient: false, chronic: false }
+  person: { age: 80, canton: VD, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true }
   entries: [{ vaccine: dtp_booster, date: 2015-01-01 }]
   expect:
     dtp_booster: { label: booster, group: today, pharmacy: true, pharmacyReason: c.followUpOk }
+
+- name: one dose documented, primary series not asked -> ask, never assume
+  person: { age: 68, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries: [{ vaccine: dtp_booster, date: 2014-05-10 }]
+  questions: [dtpPrimary]
+  expect:
+    dtp_booster: { label: missing, group: missing, reason: r.ask }
+
+- name: primary series incomplete -> catch-up needs a doctor
+  person: { age: 68, canton: ZH, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: false }
+  entries: [{ vaccine: dtp_booster, date: 2014-05-10 }]
+  expect:
+    dtp_booster: { label: DOCTOR, group: doctor, reason: r.dtpPrimary }
+
+- name: three doses documented -> no question needed
+  person: { age: 68, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries:
+    - { vaccine: dtp_booster, date: 1960-05-01 }
+    - { vaccine: dtp_booster, date: 1960-07-01 }
+    - { vaccine: dtp_booster, date: 2014-05-10 }
+  questions: []
+  expect:
+    dtp_booster: { label: uptodate, group: done, next: 2034-05-10 }

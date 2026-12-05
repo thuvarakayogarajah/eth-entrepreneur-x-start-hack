@@ -53,7 +53,7 @@ Accuracy & sourcing 40%, safety & feasibility 30%, pharmacist usability 20%, cre
 
 ## Repo layout
 - `src/VaccNav.Api`: ASP.NET Core host. All endpoints under `/api`. Serves the built frontend in production.
-- `src/VaccNav.Engine`: rules engine (`Rules/RulesEngine.cs`: one method per vaccine, every path cites a passage from `data/rules/passages.json`), cantonal table and source loading (`Rules/RuleData.cs`), open questions, calculation trace, and `RulesHistoryEvaluator` (the booklet reader's impact check). No ASP.NET dependency. The UI only displays its result codes; it never decides.
+- `src/VaccNav.Engine`: rules engine (`Rules/RulesEngine.cs`: one method per vaccine, every path cites a passage from `data/rules/passages.json`), cantonal table and source loading (`Rules/RuleData.cs`), open questions, calculation trace, and `RulesHistoryEvaluator` (the booklet reader's impact check). Structure borrowed from the CDC's CDSi (US): organise history -> evaluate -> forecast with an earliest and, where the source gives one, a latest date for the next dose; the rules themselves are Swiss only. Assumptions not in any document are stated in the answer (e.g. flu season from 1 September). No ASP.NET dependency. The UI only displays its result codes; it never decides.
 - `src/VaccNav.Booklet`: Ollama booklet extraction and brand-to-antigen mapping.
 - `tests/VaccNav.Engine.Tests`: xUnit. `GoldenCases/*.yaml` = fictional patients with the answer worked out by hand from the documents (written independently of the code); `PassageTests` = every quoted passage appears verbatim on its cited page.
 - `tests/VaccNav.Booklet.Tests`: booklet reader tests; ground truth for B1–B5 in `GroundTruth/*.json`. Pipeline described in `docs/booklet-reader.md`.

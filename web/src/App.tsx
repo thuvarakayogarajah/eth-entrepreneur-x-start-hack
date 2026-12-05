@@ -9,7 +9,7 @@ import { PatientCard } from '@/components/PatientCard'
 import { PatientView } from '@/components/PatientView'
 import { ResultsPanel } from '@/components/ResultsPanel'
 import { Button } from '@/components/ui/button'
-import { REFERENCE_DATE, type Vaccine } from '@/lib/rules'
+import { PERSON_CHECKS, REFERENCE_DATE, RISK_FLAGS, type Vaccine } from '@/lib/rules'
 import { formatDate } from '@/lib/messages'
 import { EMPTY_PATIENT, ageError, newEntryId, toRequest, type PatientState } from '@/lib/patient'
 import { useAssessment } from '@/lib/useAssessment'
@@ -88,6 +88,7 @@ function App() {
       pregnant: false,
       immunodeficient: false,
       chronic: false,
+      dtpPrimary: true,
       noRecord: false,
       none: [],
       entries: [
@@ -105,6 +106,8 @@ function App() {
   const results = ready ? (assessment.data?.results ?? []) : []
   const questions = ready ? (assessment.data?.questions ?? []) : []
   const stops = ready ? (assessment.data?.stops ?? []) : []
+  // Extra questions (primary series) appear on the card once asked, so an answer can be changed later.
+  const extraChecks = RISK_FLAGS.filter(f => !(PERSON_CHECKS as readonly string[]).includes(f) && (questions.includes(f) || patient[f] !== null))
 
   return (
     <div className="min-h-svh bg-background">
@@ -123,7 +126,7 @@ function App() {
 
       <main className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
         <div className="space-y-5">
-          <PatientCard value={patient} onChange={update} />
+          <PatientCard value={patient} onChange={update} extraChecks={extraChecks} />
           <HistoryCard value={patient} onChange={update} focusId={focusId} />
         </div>
         <ResultsPanel

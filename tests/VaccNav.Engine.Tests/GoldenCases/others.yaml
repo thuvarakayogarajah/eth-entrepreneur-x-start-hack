@@ -5,11 +5,23 @@
   expect:
     tbe: { label: booster, group: today, next: 2025-04-01 }
 
-- name: TBE primary series incomplete -> catch-up
+- name: TBE one dose in January -> second dose due since one month later
   person: { age: 50, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
   entries: [{ vaccine: tbe, date: 2026-01-10, dose: 1 }]
   expect:
-    tbe: { label: catchup, group: today, reason: r.fcatch }
+    tbe: { label: catchup, group: today, next: 2026-02-10, reason: r.fdose2 }
+
+- name: TBE one dose two weeks ago -> second dose not before one month
+  person: { age: 50, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries: [{ vaccine: tbe, date: 2026-11-20 }]
+  expect:
+    tbe: { label: catchup, group: done, next: 2026-12-20, reason: r.fdose2 }
+
+- name: TBE two doses -> third dose 6 to 12 months after the first
+  person: { age: 50, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries: [{ vaccine: tbe, date: 2026-03-01 }, { vaccine: tbe, date: 2026-04-01 }]
+  expect:
+    tbe: { label: catchup, group: today, next: 2026-09-01, latest: 2027-03-01, reason: r.fdose3 }
 
 - name: TBE in Ticino -> not a risk area, exposure decides
   person: { age: 50, canton: TI, pregnant: false, immunodeficient: false, chronic: false }
@@ -46,7 +58,41 @@
   expect:
     pneumococcal: { label: missing, group: missing, reason: r.pPrev }
 
-- name: RSV not covered by basic insurance for non-pregnant persons; no rule yet
+- name: RSV from 75, never vaccinated -> one dose; not covered by basic insurance
+  person: { age: 80, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  none: [rsv]
+  expect:
+    rsv: { label: catchup, group: today, reason: r.rsv0, coverage: cov.rsvNotCovered }
+
+- name: RSV from 75, no dose on record -> information missing
   person: { age: 80, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
   expect:
-    rsv: { label: norule, group: missing, coverage: cov.rsvNotCovered }
+    rsv: { label: missing, group: missing, reason: r.noEntry }
+
+- name: RSV already given -> one dose, protection at least 3 years
+  person: { age: 80, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries: [{ vaccine: rsv, date: 2025-10-01 }]
+  expect:
+    rsv: { label: uptodate, group: done, reason: r.rsvDone }
+
+- name: RSV 65-74 with a chronic condition -> only specific high-risk conditions count, check Table 3
+  person: { age: 70, canton: ZH, pregnant: false, immunodeficient: false, chronic: true }
+  expect:
+    rsv: { label: norule, group: missing, reason: r.rsvRisk }
+
+- name: RSV 65-74 without risk -> not recommended
+  person: { age: 70, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  expect:
+    rsv: { label: notapp, group: done, reason: r.nogrp }
+
+- name: RSV in Aargau -> not on the cantonal list, doctor needed
+  person: { age: 80, canton: AG, pregnant: false, immunodeficient: false, chronic: false }
+  none: [rsv]
+  expect:
+    rsv: { label: catchup, group: doctor, pharmacy: false, pharmacyReason: c.notList }
+
+- name: shingles in Neuchatel - canton from 65, pharmaSuisse no age limit -> allowed at 70, sources differ
+  person: { age: 70, canton: NE, pregnant: false, immunodeficient: false, chronic: false }
+  none: [herpes_zoster]
+  expect:
+    herpes_zoster: { label: catchup, group: today, pharmacy: true, pharmacyReason: c.ok, pharmacyFlag: c.differs }

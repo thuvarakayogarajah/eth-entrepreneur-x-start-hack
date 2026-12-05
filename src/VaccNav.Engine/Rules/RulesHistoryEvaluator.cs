@@ -14,7 +14,8 @@ public sealed class RulesHistoryEvaluator(RulesEngine engine) : IHistoryEvaluato
     {
         if (history.Birthdate is not { } birth) return DoseDates(history);
         var age = today.Year - birth.Year - (today < birth.AddYears(today.Year - birth.Year) ? 1 : 0);
-        var person = new Person(age, Canton: "", Pregnant: false, Immunodeficient: false, Chronic: false);
+        // Primary series assumed complete so that the dose dates (what the reader is unsure about) decide.
+        var person = new Person(age, Canton: "", Pregnant: false, Immunodeficient: false, Chronic: false, DtpPrimaryComplete: true);
         var results = engine.AssessAll(person, ToEntries(history), none: [], noRecord: false, today);
         // A next date in the past only says "due"; two different past dates give the same answer.
         return string.Join(';', results.Select(r => $"{r.V}={r.Label}/{r.Group}/{(r.Next > today ? r.Next : null):yyyy-MM-dd}"));

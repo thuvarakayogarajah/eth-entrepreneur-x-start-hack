@@ -40,8 +40,10 @@ public static class RiskFlags
     public const string Pregnant = "pregnant";
     public const string Immunodeficient = "immunodeficient";
     public const string Chronic = "chronic";
+    /// <summary>Primary series against diphtheria and tetanus complete (at least 3 doses)? Asked only when fewer are documented.</summary>
+    public const string DtpPrimary = "dtpPrimary";
 
-    public static IReadOnlyList<string> All { get; } = [Pregnant, Immunodeficient, Chronic];
+    public static IReadOnlyList<string> All { get; } = [Pregnant, Immunodeficient, Chronic, DtpPrimary];
 }
 
 /// <summary>A translatable message: i18n key plus parameters. Dates are ISO strings; values starting with "k." are keys.</summary>
@@ -59,24 +61,30 @@ public sealed record SourceRef(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Passage = null);
 
 /// <summary>The facts the rules use. Risk flags are already answered here; open questions are handled by the caller.</summary>
-public sealed record Person(int Age, string Canton, bool Pregnant, bool Immunodeficient, bool Chronic)
+public sealed record Person(int Age, string Canton, bool Pregnant, bool Immunodeficient, bool Chronic, bool DtpPrimaryComplete = false)
 {
     public Person With(string flag, bool value) => flag switch
     {
         RiskFlags.Pregnant => this with { Pregnant = value },
         RiskFlags.Immunodeficient => this with { Immunodeficient = value },
         RiskFlags.Chronic => this with { Chronic = value },
+        RiskFlags.DtpPrimary => this with { DtpPrimaryComplete = value },
         _ => throw new ArgumentOutOfRangeException(nameof(flag), flag, null),
     };
 }
 
-/// <summary>History of one vaccine: no record at all, the last dose and the number of doses.</summary>
-public sealed record DoseHistory(bool Unknown, DateOnly? Last, int Doses);
+/// <summary>History of one vaccine: no record at all, the last dose, the number of doses and all dose dates (oldest first).</summary>
+public sealed record DoseHistory(bool Unknown, DateOnly? Last, int Doses, IReadOnlyList<DateOnly>? Dates = null);
 
 /// <summary>One documented dose of a core vaccine, as entered at the counter or confirmed from the booklet.</summary>
 public sealed record HistoryEntry(string Vaccine, DateOnly? Date, int? Dose = null);
 
-public sealed record Evaluation(string Status, IReadOnlyList<Msg> Reasons, IReadOnlyList<Msg> Calc, IReadOnlyList<SourceRef> Sources, DateOnly? Next);
+/// <summary>
+/// Result for one vaccine. Like the CDC's CDSi forecast, the next dose has an earliest date (<see cref="Next"/>) and,
+/// where the source gives a window, a latest date (<see cref="Latest"/>).
+/// </summary>
+public sealed record Evaluation(
+    string Status, IReadOnlyList<Msg> Reasons, IReadOnlyList<Msg> Calc, IReadOnlyList<SourceRef> Sources, DateOnly? Next, DateOnly? Latest = null);
 
 public sealed record CantonSource(
     string Title, string Url, string Date, string? Note, string GeneralConditions, string PharmaSuisse, bool Differs);
@@ -97,6 +105,7 @@ public sealed record Assessment(
     IReadOnlyList<Msg> Calc,
     IReadOnlyList<SourceRef> Sources,
     DateOnly? Next,
+    DateOnly? Latest,
     PharmacyDecision Pharmacy,
     bool Actionable,
     int Doses,

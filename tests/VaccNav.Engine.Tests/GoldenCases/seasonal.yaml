@@ -10,11 +10,11 @@
   expect:
     influenza: { label: uptodate, group: done, reason: r.grp }
 
-- name: flu given last season -> due again
+- name: flu given last season -> due again (season from 1 September is an assumption, stated in the answer)
   person: { age: 70, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
   entries: [{ vaccine: influenza, date: 2025-10-20 }]
   expect:
-    influenza: { label: seasonal, group: today }
+    influenza: { label: seasonal, group: today, reason: r.grp }
 
 - name: flu under 65 without risk -> not recommended
   person: { age: 40, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }

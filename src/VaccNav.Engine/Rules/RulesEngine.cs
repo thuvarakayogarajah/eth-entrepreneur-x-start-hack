@@ -26,7 +26,7 @@ public sealed class RulesEngine(RuleData data)
         var last = h.Last;
         var doses = h.Doses;
 
-        Evaluation Res(string status, DateOnly? next = null) => new(status, reasons, calc, sources, next);
+        Evaluation Res(string status, DateOnly? next = null, DateOnly? latest = null) => new(status, reasons, calc, sources, next, latest);
         Evaluation Stop(string key, string status, params SourceRef[] refs)
         {
             reasons.Add(new Msg(key));
@@ -49,11 +49,30 @@ public sealed class RulesEngine(RuleData data)
                 return Stop("r.norule", Status.Unknown, data.Pointer("D01", 25), data.Pointer("D01", 16));
 
             case CoreVaccines.Rsv:
-                return Stop("r.norule", Status.Unknown, data.Pointer("D05", 6));
+                // RSV bulletin (D05 p. 6): all from 75; 65-74 with high risk and 18-64 with very high risk (Table 3).
+                if (age >= 75)
+                {
+                    return doses >= 1
+                        ? Stop("r.rsvDone", Status.NotDue, data.Cite("rsv.single"), data.Cite("rsv.duration"))
+                        : Stop("r.rsv0", Status.Due, data.Cite("rsv.age"), data.Cite("rsv.single"));
+                }
+                if (p.Chronic)
+                {
+                    // Only specific conditions count (Table 3); a general "chronic condition" is not enough to decide.
+                    return Stop("r.rsvRisk", Status.Unknown,
+                        data.Cite(age >= 65 ? "rsv.risk" : "rsv.veryHighRisk"), data.Pointer("D05", 6));
+                }
+                return Stop("r.nogrp", Status.NotDue, data.Cite("rsv.age"));
 
             case CoreVaccines.DtpBooster:
             {
                 if (last is not { } l) return Stop("r.nodate", Status.Unknown);
+                // Boosters assume a complete primary series (at least 3 doses). Fewer documented and not confirmed:
+                // catching up the primary series needs a medical assessment (D03 p. 4).
+                if (doses < 3 && !p.DtpPrimaryComplete)
+                {
+                    return Stop("r.dtpPrimary", Status.Doctor, data.Cite("dtp.senior"), data.Cite("national.primaryCatchUp"));
+                }
                 // The interval depends on the age when the last dose was given, not on today's age.
                 // Without a birth date, that age is one of two values.
                 var elapsed = FullYearsBetween(l, today);
@@ -97,6 +116,27 @@ public sealed class RulesEngine(RuleData data)
                 if (doses < 3)
                 {
                     Cites("tbe.schedule");
+                    // Schedule 0, 1 and 6-12 months: dose 2 one month after dose 1, dose 3 6-12 months after dose 1.
+                    var dates = h.Dates ?? [];
+                    if (doses == 1 && last is { } d1)
+                    {
+                        var from = d1.AddMonths(1);
+                        var due2 = from <= today;
+                        calc.Add(M("k.tbeDose2", ("l", Iso(d1)), ("d", Iso(from))));
+                        calc.Add(Verdict(due2));
+                        reasons.Add(M("r.fdose2", ("d", Iso(from))));
+                        return Res(due2 ? Status.Due : Status.NotDue, from);
+                    }
+                    if (doses == 2 && dates.Count >= 2)
+                    {
+                        var first = dates[0];
+                        var (from, to) = (first.AddMonths(6), first.AddMonths(12));
+                        var due3 = from <= today;
+                        calc.Add(M("k.tbeDose3", ("f", Iso(first)), ("d1", Iso(from)), ("d2", Iso(to))));
+                        calc.Add(Verdict(due3));
+                        reasons.Add(M("r.fdose3", ("d1", Iso(from)), ("d2", Iso(to))));
+                        return Res(due3 ? Status.Due : Status.NotDue, from, to);
+                    }
                     reasons.Add(M(doses == 0 ? "r.fstart" : "r.fcatch", ("n", doses)));
                     return Res(Status.Due);
                 }
@@ -117,12 +157,16 @@ public sealed class RulesEngine(RuleData data)
                 if (age < 65 && !p.Chronic) return Stop("r.nogrp", Status.NotDue, data.Cite("influenza.age"));
                 Cites(age >= 65 ? "influenza.age" : "influenza.risk", "influenza.repeat");
                 reasons.Add(new Msg("r.grp"));
-                if (last is { } l && l >= SeasonStart(today))
-                {
-                    reasons.Add(M("r.season", ("d", Iso(l))));
-                    return Res(Status.NotDue);
-                }
-                return Res(Status.Due);
+                if (last is not { } l) return Res(Status.Due);
+                // The documents say "every year", but not when a season starts: 1 September is our assumption.
+                var start = SeasonStart(today);
+                var thisSeason = l >= start;
+                calc.Add(M("k.seasonStart", ("d", Iso(start))));
+                calc.Add(M(thisSeason ? "k.fluThisSeason" : "k.fluEarlier", ("l", Iso(l))));
+                calc.Add(Verdict(!thisSeason));
+                if (thisSeason) reasons.Add(M("r.season", ("d", Iso(l))));
+                reasons.Add(new Msg("r.seasonAssumption"));
+                return Res(thisSeason ? Status.NotDue : Status.Due);
             }
 
             case CoreVaccines.Covid19:
@@ -200,7 +244,7 @@ public sealed class RulesEngine(RuleData data)
         CantonSource[] sources =
         [
             new(rule.Source.Title, rule.Source.Url, rule.Source.Date, rule.Note, canton.GeneralConditions,
-                rule.PharmaSuisse, rule.PermissionDiffersFromPharmaSuisse),
+                rule.PharmaSuisse, rule.SourcesDiffer),
         ];
         var msgs = new List<Msg>();
         bool ok;
@@ -224,7 +268,7 @@ public sealed class RulesEngine(RuleData data)
             ok = true;
             msgs.Add(M("c.ok", ("m", rule.MinAge ?? 16)));
         }
-        if (rule.PermissionDiffersFromPharmaSuisse) msgs.Add(new Msg("c.differs"));
+        if (rule.SourcesDiffer) msgs.Add(new Msg("c.differs"));
         return new PharmacyDecision(ok, msgs, sources);
     }
 
@@ -240,9 +284,9 @@ public sealed class RulesEngine(RuleData data)
     {
         var k = r.Reasons.Count > 0 ? r.Reasons[0].Key : "";
         var label =
-            k is "r.norule" or "r.covidRisk" or "r.pRisk" or "r.zRisk" ? Label.NoRule
+            k is "r.norule" or "r.covidRisk" or "r.pRisk" or "r.zRisk" or "r.rsvRisk" ? Label.NoRule
             : k == "r.nogrp" ? Label.NotApplicable
-            : k is "r.fcatch" or "r.fstart" or "r.z0" or "r.z1" or "r.p0" ? Label.CatchUp
+            : k is "r.fcatch" or "r.fstart" or "r.fdose2" or "r.fdose3" or "r.z0" or "r.z1" or "r.p0" or "r.rsv0" ? Label.CatchUp
             : r.Status == Status.Due ? Label.Booster
             : r.Status == Status.NotDue ? Label.UpToDate
             : r.Status == Status.Doctor ? Label.Doctor
@@ -263,7 +307,7 @@ public sealed class RulesEngine(RuleData data)
                 .OrderByDescending(e => e.Date).ToList();
             var doses = rows.Count > 0 ? Math.Max(rows.Count, rows.Max(r => r.Dose ?? 1)) : 0;
             var last = rows.FirstOrDefault()?.Date;
-            var history = new DoseHistory(noRecord, last, doses);
+            var history = new DoseHistory(noRecord, last, doses, rows.Select(r => r.Date!.Value).Order().ToList());
             var result = Evaluate(v, p, history, today);
             var pharmacy = Pharmacy(v, p, history);
             var label = BookletLabel(v, result);
@@ -271,7 +315,7 @@ public sealed class RulesEngine(RuleData data)
 
             if (rows.Count == 0 && !noRecord && !none.Contains(v))
             {
-                string[] independent = ["r.nogrp", "r.norule", "r.young", "r.preg", "r.imm", "r.covidRisk", "r.pRisk", "r.zRisk", "r.tbeTicino"];
+                string[] independent = ["r.nogrp", "r.norule", "r.young", "r.preg", "r.imm", "r.covidRisk", "r.pRisk", "r.zRisk", "r.rsvRisk", "r.tbeTicino"];
                 if (!independent.Contains(reasons.Count > 0 ? reasons[0].Key : ""))
                 {
                     if (v is CoreVaccines.Influenza or CoreVaccines.Covid19)
@@ -295,7 +339,7 @@ public sealed class RulesEngine(RuleData data)
                 : actionable ? Group.Today
                 : Group.Done;
             return new Assessment(v, CoverageFor(v, p), label, group, reasons, result.Calc, result.Sources, result.Next,
-                pharmacy, actionable, doses, last);
+                result.Latest, pharmacy, actionable, doses, last);
         }).ToList();
 
     /// <summary>Hard stops that apply to every vaccine, shown as one banner.</summary>
@@ -338,6 +382,7 @@ public sealed class RulesEngine(RuleData data)
                 Group = Group.Missing,
                 Actionable = false,
                 Next = null,
+                Latest = null,
                 Calc = [],
                 Reasons = matters.Select(f => M("r.ask", ("q", $"k.q_{f}"))).ToList(),
             };

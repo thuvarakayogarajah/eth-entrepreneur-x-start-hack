@@ -13,6 +13,8 @@ public static class AssessEndpoints
         bool? Pregnant,
         bool? Immunodeficient,
         bool? Chronic,
+        /// <summary>Primary diphtheria/tetanus series complete? Null until asked (only asked when it matters).</summary>
+        bool? DtpPrimary,
         bool NoRecord,
         IReadOnlyList<HistoryEntry> Entries,
         IReadOnlyList<string> None);
@@ -41,12 +43,14 @@ public static class AssessEndpoints
         if (unknown.Length > 0) errors["vaccine"] = [$"Unknown vaccine: {string.Join(", ", unknown)}"];
         if (errors.Count > 0) return TypedResults.ValidationProblem(errors);
 
-        var person = new Person(req.Age, req.Canton ?? "", req.Pregnant == true, req.Immunodeficient == true, req.Chronic == true);
+        var person = new Person(req.Age, req.Canton ?? "", req.Pregnant == true, req.Immunodeficient == true, req.Chronic == true,
+            req.DtpPrimary == true);
         string?[] open =
         [
             req.Pregnant is null ? RiskFlags.Pregnant : null,
             req.Immunodeficient is null ? RiskFlags.Immunodeficient : null,
             req.Chronic is null ? RiskFlags.Chronic : null,
+            req.DtpPrimary is null ? RiskFlags.DtpPrimary : null,
         ];
         var today = options.Today;
         var result = engine.Assess(person, open.OfType<string>().ToList(), req.Entries ?? [], req.None ?? [], req.NoRecord, today);

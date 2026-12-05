@@ -1,4 +1,4 @@
-import { BabyIcon, HeartPulseIcon, ShieldAlertIcon, type LucideIcon } from 'lucide-react'
+import { BabyIcon, HeartPulseIcon, ShieldAlertIcon, SyringeIcon, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import type { RiskFlag } from '@/lib/rules'
@@ -8,6 +8,7 @@ const RISK_META: Record<RiskFlag, { label: string; Icon: LucideIcon }> = {
   pregnant: { label: 'patient.pregnant', Icon: BabyIcon },
   immunodeficient: { label: 'patient.immuno', Icon: ShieldAlertIcon },
   chronic: { label: 'patient.chronic', Icon: HeartPulseIcon },
+  dtpPrimary: { label: 'patient.dtpPrimary', Icon: SyringeIcon },
 }
 
 /** One risk check with explicit Yes / No. Unanswered stays visibly "not asked"; pressing an answer again clears it. */

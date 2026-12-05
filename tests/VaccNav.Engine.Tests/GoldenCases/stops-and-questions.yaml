@@ -15,8 +15,12 @@
   stops: [r.young]
   expectAll: { label: DOCTOR, group: doctor }
 
-- name: 70, nothing asked yet -> ask pregnancy and immunodeficiency, chronic does not matter at 70
+- name: 70, nothing asked yet -> ask all three (chronic matters at 70 for RSV, risk group 65-74)
   person: { age: 70, canton: ZH, pregnant: null, immunodeficient: null, chronic: null }
+  questions: [pregnant, immunodeficient, chronic]
+
+- name: 80, nothing asked yet -> chronic does not change anything from 75 on
+  person: { age: 80, canton: ZH, pregnant: null, immunodeficient: null, chronic: null }
   questions: [pregnant, immunodeficient]
   expect:
     influenza: { label: missing, group: missing, reason: r.ask }

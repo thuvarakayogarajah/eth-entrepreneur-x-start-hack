@@ -163,6 +163,7 @@
           "calc",
           "sources",
           "next",
+          "latest",
           "pharmacy",
           "actionable",
           "doses",
@@ -207,6 +208,13 @@
             ],
             "format": "date"
           },
+          "latest": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
           "pharmacy": {
             "$ref": "#/components/schemas/PharmacyDecision"
           },
@@ -237,6 +245,7 @@
           "pregnant",
           "immunodeficient",
           "chronic",
+          "dtpPrimary",
           "noRecord",
           "entries",
           "none"
@@ -267,6 +276,12 @@
             ]
           },
           "chronic": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "dtpPrimary": {
             "type": [
               "null",
               "boolean"

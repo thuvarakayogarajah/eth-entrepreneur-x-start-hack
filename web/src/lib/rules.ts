@@ -17,8 +17,10 @@ export type Vaccine = (typeof VACCINES)[number]
 /** "Today" of the data pack; the engine confirms it in every response. Used to limit date inputs. */
 export const REFERENCE_DATE = '2026-12-05'
 
-export const RISK_FLAGS = ['pregnant', 'immunodeficient', 'chronic'] as const
+/** Questions the engine may ask. The first three are shown on the patient card; dtpPrimary only when it matters. */
+export const RISK_FLAGS = ['pregnant', 'immunodeficient', 'chronic', 'dtpPrimary'] as const
 export type RiskFlag = (typeof RISK_FLAGS)[number]
+export const PERSON_CHECKS = ['pregnant', 'immunodeficient', 'chronic'] as const satisfies readonly RiskFlag[]
 
 export type Status = 'DUE' | 'NOT_DUE' | 'DOCTOR' | 'UNKNOWN'
 export type BookletLabel = 'uptodate' | 'booster' | 'seasonal' | 'catchup' | 'missing' | 'norule' | 'notapp' | 'DOCTOR'
@@ -62,7 +64,9 @@ export type Assessment = {
   reasons: Msg[]
   calc: Msg[]
   sources: SourceRef[]
+  /** Earliest date of the next dose; `latest` closes the window where the source gives one. */
   next: string | null
+  latest: string | null
   pharmacy: { ok: boolean | null; msgs: Msg[]; sources: CantonSource[] }
   actionable: boolean
   doses: number
@@ -78,6 +82,7 @@ export type AssessRequest = {
   pregnant: boolean | null
   immunodeficient: boolean | null
   chronic: boolean | null
+  dtpPrimary: boolean | null
   noRecord: boolean
   entries: { vaccine: Vaccine; date: string; dose: number | null }[]
   none: Vaccine[]

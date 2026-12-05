@@ -7,6 +7,8 @@ export type PatientState = {
   pregnant: boolean | null
   immunodeficient: boolean | null
   chronic: boolean | null
+  /** Primary diphtheria/tetanus series complete? Asked by the engine only when fewer than 3 doses are documented. */
+  dtpPrimary: boolean | null
   noRecord: boolean
   entries: HistoryEntry[]
   /** Vaccines the pharmacist confirmed were never given. */
@@ -19,6 +21,7 @@ export const EMPTY_PATIENT: PatientState = {
   pregnant: null,
   immunodeficient: null,
   chronic: null,
+  dtpPrimary: null,
   noRecord: false,
   entries: [],
   none: [],
@@ -38,6 +41,7 @@ export function toRequest(s: PatientState, canton: string): AssessRequest {
     pregnant: s.pregnant,
     immunodeficient: s.immunodeficient,
     chronic: s.chronic,
+    dtpPrimary: s.dtpPrimary,
     noRecord: s.noRecord,
     entries: validEntries(s.entries).map(e => ({ vaccine: e.v, date: e.d, dose: e.n })),
     none: s.none,

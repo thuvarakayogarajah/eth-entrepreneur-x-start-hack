@@ -125,6 +125,36 @@
       "doc": "D05",
       "page": 11,
       "passage": "Per 2026 und bis auf weiteres nicht vergütet sind die RSV-Impfungen für nicht-schwangere Personen."
+    },
+    "national.primaryCatchUp": {
+      "doc": "D03",
+      "page": 4,
+      "passage": "Nachholimpfungen der Grundimmunisierung gegen Diphtherie, Tetanus und/oder Poliomyelitis erfordern eine strukturierte medizinische Beurteilung des individuellen Impfstatus und der bisherigen Krankengeschichte."
+    },
+    "rsv.age": {
+      "doc": "D05",
+      "page": 6,
+      "passage": "Als ergänzende Impfung für alle Personen ab 75 Jahren."
+    },
+    "rsv.risk": {
+      "doc": "D05",
+      "page": 6,
+      "passage": "Als Risikogruppenimpfung für Personen zwischen 65 und 74 Jahren mit einem hohen Risiko für eine schwere RSV-Erkrankung."
+    },
+    "rsv.veryHighRisk": {
+      "doc": "D05",
+      "page": 6,
+      "passage": "Als Risikogruppenimpfung für Patientinnen und Patienten im Alter von 18 bis 64 Jahren mit einem sehr hohen Risiko für eine schwere RSV-Erkrankung."
+    },
+    "rsv.single": {
+      "doc": "D05",
+      "page": 6,
+      "passage": "Eine einzelne Dosis mit einem zugelassenen Impfstoff gegen RSV, präferentiell vor oder zu Beginn einer RSV-Welle."
+    },
+    "rsv.duration": {
+      "doc": "D05",
+      "page": 6,
+      "passage": "Gemäss aktuellem Wissenstand ist eine Dosis mindestens 3 Jahre wirksam."
     }
   }
 }

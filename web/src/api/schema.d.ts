@@ -102,6 +102,8 @@ export interface components {
             sources: components["schemas"]["SourceRef"][];
             /** Format: date */
             next: null | string;
+            /** Format: date */
+            latest: null | string;
             pharmacy: components["schemas"]["PharmacyDecision"];
             actionable: boolean;
             /** Format: int32 */
@@ -116,6 +118,7 @@ export interface components {
             pregnant: null | boolean;
             immunodeficient: null | boolean;
             chronic: null | boolean;
+            dtpPrimary: null | boolean;
             noRecord: boolean;
             entries: components["schemas"]["HistoryEntry"][];
             none: string[];

@@ -31,6 +31,7 @@ public class GoldenCaseTests
         public bool? Pregnant { get; set; }
         public bool? Immunodeficient { get; set; }
         public bool? Chronic { get; set; }
+        public bool? DtpPrimary { get; set; }
     }
 
     public sealed class CaseEntry
@@ -45,6 +46,7 @@ public class GoldenCaseTests
         public string? Label { get; set; }
         public string? Group { get; set; }
         public DateOnly? Next { get; set; }
+        public DateOnly? Latest { get; set; }
         public string? Reason { get; set; }
         public bool? Pharmacy { get; set; }
         public string? PharmacyReason { get; set; }
@@ -72,8 +74,12 @@ public class GoldenCaseTests
     {
         Assert.False(string.IsNullOrEmpty(id));
         var p = c.Person;
-        var person = new Person(p.Age, p.Canton, p.Pregnant == true, p.Immunodeficient == true, p.Chronic == true);
-        var open = new[] { (RiskFlags.Pregnant, p.Pregnant), (RiskFlags.Immunodeficient, p.Immunodeficient), (RiskFlags.Chronic, p.Chronic) }
+        var person = new Person(p.Age, p.Canton, p.Pregnant == true, p.Immunodeficient == true, p.Chronic == true, p.DtpPrimary == true);
+        var open = new[]
+            {
+                (RiskFlags.Pregnant, p.Pregnant), (RiskFlags.Immunodeficient, p.Immunodeficient), (RiskFlags.Chronic, p.Chronic),
+                (RiskFlags.DtpPrimary, p.DtpPrimary),
+            }
             .Where(x => x.Item2 is null).Select(x => x.Item1).ToList();
         var entries = c.Entries.Select(e => new HistoryEntry(e.Vaccine, e.Date, e.Dose)).ToList();
 
@@ -101,6 +107,7 @@ public class GoldenCaseTests
         if (e.Label is not null) Assert.True(e.Label == a.Label, $"{at}label {a.Label}, expected {e.Label}");
         if (e.Group is not null) Assert.True(e.Group == a.Group, $"{at}group {a.Group}, expected {e.Group}");
         if (e.Next is not null) Assert.True(e.Next == a.Next, $"{at}next {a.Next}, expected {e.Next}");
+        if (e.Latest is not null) Assert.True(e.Latest == a.Latest, $"{at}latest {a.Latest}, expected {e.Latest}");
         if (e.Reason is not null) Assert.True(e.Reason == a.Reasons[0].Key, $"{at}reason {a.Reasons[0].Key}, expected {e.Reason}");
         if (e.Pharmacy is not null) Assert.True(e.Pharmacy == a.Pharmacy.Ok, $"{at}pharmacy {a.Pharmacy.Ok}, expected {e.Pharmacy}");
         if (e.PharmacyReason is not null) Assert.Equal(e.PharmacyReason, a.Pharmacy.Msgs[0].Key);

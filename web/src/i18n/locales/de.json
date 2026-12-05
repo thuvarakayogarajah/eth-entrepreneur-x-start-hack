@@ -25,7 +25,8 @@
     "increase": "Alter erhöhen",
     "yes": "Ja",
     "no": "Nein",
-    "notAsked": "Noch nicht gefragt"
+    "notAsked": "Noch nicht gefragt",
+    "dtpPrimary": "Grundimmunisierung Diphtherie/Tetanus vollständig (mind. 3 Dosen)"
   },
   "history": {
     "title": "Impfgeschichte",
@@ -66,7 +67,8 @@
     "cantonUnknown": "Kanton nicht gewählt",
     "questions": "Fragen, die das Ergebnis ändern",
     "questionsHint": "Die Person fragen, das Ergebnis passt sich sofort an.",
-    "engineDown": "Die Regel-Engine antwortet nicht. App über Docker oder «dotnet run» starten und neu laden."
+    "engineDown": "Die Regel-Engine antwortet nicht. App über Docker oder «dotnet run» starten und neu laden.",
+    "nextWindow": "Nächste Dosis: {{d}} bis {{d2}}"
   },
   "group": {
     "today": "Heute möglich",
@@ -122,7 +124,14 @@
     "pPrev": "Bereits geimpft: ob eine weitere Dosis nötig ist, hängt vom verwendeten Impfstoff ab (z. B. PCV13). Impfausweis prüfen.",
     "pRisk": "Unter 65 mit chronischer Erkrankung: Empfehlungen für Risikogruppen prüfen (Impfplan, Kapitel 3.1 h).",
     "zRisk": "Unter 65 mit chronischer Erkrankung: Empfehlungen für Risikogruppen prüfen (Impfplan, Kapitel 3.1 d).",
-    "ask": "Offene Frage: {{q}}"
+    "ask": "Offene Frage: {{q}}",
+    "rsv0": "Ab 75 Jahren empfohlen: eine einzelne Dosis, idealerweise vor oder zu Beginn der RSV-Saison.",
+    "rsvDone": "Bereits geimpft: eine Dosis schützt mindestens 3 Jahre; ob eine Auffrischung nötig ist, ist noch offen.",
+    "rsvRisk": "Mit chronischer Erkrankung: nur bei bestimmten Hochrisiko-Erkrankungen empfohlen (RSV-Bulletin, Tabelle 3). Liste prüfen.",
+    "dtpPrimary": "Grundimmunisierung nicht vollständig (weniger als 3 Dosen): Nachholen braucht eine ärztliche Beurteilung.",
+    "fdose2": "Grundimmunisierung: zweite Dosis ab {{d}} (1 Monat nach der ersten).",
+    "fdose3": "Grundimmunisierung: dritte Dosis zwischen {{d1}} und {{d2}} (6–12 Monate nach der ersten).",
+    "seasonAssumption": "Annahme: die Grippesaison zählt ab 1. September (die Dokumente sagen nur «jährlich»)."
   },
   "c": {
     "ok": "Kanton erlaubt Apotheken-Impfung ab {{m}} Jahren (ohne Rezept).",
@@ -151,7 +160,13 @@
     "covid": "Letzte Dosis {{l}} + 6 Monate = {{d}}",
     "q_pregnant": "schwanger?",
     "q_immunodeficient": "Immunschwäche?",
-    "q_chronic": "chronische Erkrankung?"
+    "q_chronic": "chronische Erkrankung?",
+    "tbeDose2": "Dosis 1 {{l}} + 1 Monat = {{d}}",
+    "tbeDose3": "Dosis 1 {{f}} + 6 bis 12 Monate = {{d1}} bis {{d2}}",
+    "seasonStart": "Aktuelle Saison ab {{d}} (Annahme)",
+    "fluThisSeason": "Letzte Dosis {{l}}: in dieser Saison",
+    "fluEarlier": "Letzte Dosis {{l}}: vor dieser Saison",
+    "q_dtpPrimary": "Grundimmunisierung Diphtherie/Tetanus vollständig?"
   },
   "vaccine": {
     "influenza": "Grippe (Influenza)",
