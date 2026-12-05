@@ -133,7 +133,7 @@
     "cantonUnknown": "Kanton nicht gewählt",
     "questions": "Fragen, die das Ergebnis ändern",
     "questionsHint": "Die Person fragen, das Ergebnis passt sich sofort an.",
-    "engineDown": "Die Regel-Engine antwortet nicht. App über Docker oder «dotnet run» starten und neu laden.",
+    "engineDown": "Die Regel-Engine konnte in diesem Browser nicht starten. Seite neu laden; falls es weiter nicht geht, einen aktuellen Browser verwenden.",
     "nextWindow": "Nächste Dosis: {{d}} bis {{d2}}"
   },
   "group": {

@@ -133,7 +133,7 @@
     "cantonUnknown": "Canton non choisi",
     "questions": "Questions qui changent le résultat",
     "questionsHint": "Posez la question, le résultat se met à jour immédiatement.",
-    "engineDown": "Le moteur de règles ne répond pas. Démarrez l’app avec Docker ou « dotnet run » puis rechargez.",
+    "engineDown": "Le moteur de règles n’a pas pu démarrer dans ce navigateur. Rechargez la page ; si cela échoue encore, utilisez un navigateur à jour.",
     "nextWindow": "Prochaine dose : du {{d}} au {{d2}}"
   },
   "group": {

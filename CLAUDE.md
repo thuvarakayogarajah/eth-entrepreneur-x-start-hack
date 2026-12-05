@@ -30,6 +30,7 @@ Accuracy & sourcing 40%, safety & feasibility 30%, pharmacist usability 20%, cre
 
 ## Architecture decisions
 - **Deterministic rules engine makes every decision.** AI is only used to read booklets.
+- **The engine runs in the browser:** `VaccNav.Engine` is compiled to WebAssembly (`src/VaccNav.Wasm`), so the counter assessment makes no network request at all; patient data never leaves the browser tab. Only the booklet reader talks to the local backend (photos -> Ollama on localhost).
 - **Rules as data:** YAML/JSON rule files. Each rule = conditions + outcome + source reference (doc ID, version, date, page, exact passage). Cantonal Excel converted into a lookup table (`data/cantons.json`).
 - **Three-valued logic:** every input is yes / no / unknown. An unknown that could change the outcome never gets guessed -> "I don't know, check X" or "doctor needed".
 - **Hard stops always win:** pregnancy, immunodeficiency, unknown vaccination status -> doctor needed.
@@ -54,6 +55,7 @@ Accuracy & sourcing 40%, safety & feasibility 30%, pharmacist usability 20%, cre
 ## Repo layout
 - `src/VaccNav.Api`: ASP.NET Core host. All endpoints under `/api`. Serves the built frontend in production.
 - `src/VaccNav.Engine`: rules engine (`Rules/RulesEngine.cs`: one method per vaccine, every path cites a passage from `data/rules/passages.json`), cantonal table and source loading (`Rules/RuleData.cs`), open questions, calculation trace, and `RulesHistoryEvaluator` (the booklet reader's impact check). Structure borrowed from the CDC's CDSi (US): organise history -> evaluate -> forecast with an earliest and, where the source gives one, a latest date for the next dose; the rules themselves are Swiss only. Assumptions not in any document are stated in the answer (e.g. flu season from 1 September). No ASP.NET dependency. The UI only displays its result codes; it never decides.
+- `src/VaccNav.Wasm`: the engine as a .NET WebAssembly module (`[JSExport]` `Init`/`Today`/`Assess`, JSON in/out in the same shape as `POST /api/assess`; rule data embedded). Built by `web/scripts/build-engine.mjs` into `web/public/engine/_framework/` (gitignored), loaded by `web/src/lib/engine.ts`. No `wasm-tools` workload needed (interpreted, trimmed; do not add options that force native relinking such as `InvariantTimezone`). Request/response handling is shared with the API in `Rules/Counter.cs`; JSON is source-generated (`Rules/EngineJson.cs`), `CounterJsonTests` checks it matches the API's.
 - `src/VaccNav.Booklet`: Ollama booklet extraction and brand-to-antigen mapping.
 - `tests/VaccNav.Engine.Tests`: xUnit. `GoldenCases/*.yaml` = fictional patients with the answer worked out by hand from the documents (written independently of the code); `PassageTests` = every quoted passage appears verbatim on its cited page.
 - `tests/VaccNav.Booklet.Tests`: booklet reader tests; ground truth for B1–B5 in `GroundTruth/*.json`. Pipeline described in `docs/booklet-reader.md`.
@@ -63,9 +65,10 @@ Accuracy & sourcing 40%, safety & feasibility 30%, pharmacist usability 20%, cre
 
 ## Commands
 - Backend: `dotnet run --project src/VaccNav.Api` (port 5163)
-- Frontend: `cd web && npm run dev` (port 5173, proxies `/api` to the backend on 5163; set `API_TARGET=http://localhost:5164` if Docker already uses 5163 and the backend runs with `--urls http://localhost:5164`)
+- Frontend: `cd web && npm run dev` (port 5173; first rebuilds the WebAssembly engine if its sources changed, needs the .NET SDK; proxies `/api` to the backend on 5163; set `API_TARGET=http://localhost:5164` if Docker already uses 5163 and the backend runs with `--urls http://localhost:5164`)
 - Tests: `dotnet test`
 - Regenerate data after changing `data/pack/`: `dotnet run scripts/convert-data.cs` (needs `brew install poppler`)
+- Force a rebuild of the in-browser engine: `cd web && npm run build:engine`
 - After changing API contracts: `dotnet build && (cd web && npm run gen:api)`
 - Booklet model benchmark (needs Ollama): `dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b`
 - Release: `scripts/publish.sh win-x64` (or `osx-arm64`) -> `artifacts/<rid>/`
