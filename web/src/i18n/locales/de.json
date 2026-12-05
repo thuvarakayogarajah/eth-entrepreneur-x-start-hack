@@ -10,7 +10,8 @@
     "newPatient": "Neue Person",
     "cleared": "Angaben gelöscht.",
     "undo": "Rückgängig",
-    "loadExample": "Beispiel laden"
+    "loadExample": "Beispiel laden",
+    "sound": "Töne"
   },
   "patient": {
     "title": "Person",

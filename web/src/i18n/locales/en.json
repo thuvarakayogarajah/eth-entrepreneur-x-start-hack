@@ -10,7 +10,8 @@
     "newPatient": "New patient",
     "cleared": "Patient data cleared.",
     "undo": "Undo",
-    "loadExample": "Load example"
+    "loadExample": "Load example",
+    "sound": "Sounds"
   },
   "patient": {
     "title": "Patient",
