@@ -15,7 +15,6 @@ import { PATHOGENS_BY_VACCINE } from '@/three/pathogens'
 
 function PharmacyChip({ a, canton }: { a: Assessment; canton: string }) {
   const { t } = useMessages()
-  if (!a.actionable) return null
   const ok = a.pharmacy.ok
   return (
     <span
@@ -83,23 +82,34 @@ export function VaccineCard({ a, canton, open, onToggle, onAddDose, noneConfirme
             <span className="mr-auto text-lg leading-tight font-bold">{t(`vaccine.${a.v}`)}</span>
             <ChevronDownIcon aria-hidden className={cn('mt-0.5 size-5 shrink-0 text-muted-foreground transition-transform', open && 'rotate-180')} />
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <StatusBadge tone={LABEL_TONE[a.label]}>{t(`label.${a.label}`)}</StatusBadge>
-            {s.pharmacy && <PharmacyChip a={a} canton={canton} />}
-            {s.notCovered && (
-              <span className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-sm font-bold whitespace-nowrap text-muted-foreground">
-                <ShieldXIcon aria-hidden className="size-3.5" />
-                {t(`${a.coverage.key}Short`)}
-              </span>
-            )}
-          </div>
-          {s.next && (
-            <p className="mt-2 inline-flex items-center gap-1 text-sm font-bold">
-              <CalendarIcon aria-hidden className="size-4" />
-              {s.next.to ? t('results.nextWindow', { d: date(s.next.from), d2: date(s.next.to) }) : t('results.next', { d: date(s.next.from) })}
-            </p>
-          )}
-          {s.reason && <p className={cn('mt-1.5 text-sm text-muted-foreground', !open && 'line-clamp-2')}>{msg(s.reason)}</p>}
+          {/* Two separate answers: is a dose recommended (needs the history), and may this pharmacy give it (canton). */}
+          <dl className="mt-3 space-y-2.5">
+            <div>
+              <dt className="text-xs font-bold tracking-wide text-muted-foreground uppercase">{t('card.recommendation')}</dt>
+              <dd className="mt-1">
+                <StatusBadge tone={LABEL_TONE[a.label]}>{t(`label.${a.label}`)}</StatusBadge>
+                {s.next && (
+                  <span className="mt-1.5 flex items-center gap-1 text-sm font-bold">
+                    <CalendarIcon aria-hidden className="size-4" />
+                    {s.next.to ? t('results.nextWindow', { d: date(s.next.from), d2: date(s.next.to) }) : t('results.next', { d: date(s.next.from) })}
+                  </span>
+                )}
+                {s.reason && <span className={cn('mt-1 block text-sm text-muted-foreground', !open && 'line-clamp-2')}>{msg(s.reason)}</span>}
+              </dd>
+            </div>
+            <div className="border-t pt-2.5">
+              <dt className="text-xs font-bold tracking-wide text-muted-foreground uppercase">{t('card.pharmacy')}</dt>
+              <dd className="mt-1 flex flex-wrap items-center gap-1.5">
+                <PharmacyChip a={a} canton={canton} />
+                {s.notCovered && (
+                  <span className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-sm font-bold whitespace-nowrap text-muted-foreground">
+                    <ShieldXIcon aria-hidden className="size-3.5" />
+                    {t(`${a.coverage.key}Short`)}
+                  </span>
+                )}
+              </dd>
+            </div>
+          </dl>
           <span className="sr-only">{t(open ? 'results.hideDetails' : 'results.details')}</span>
         </div>
       </button>
@@ -135,9 +145,19 @@ export function VaccineCard({ a, canton, open, onToggle, onAddDose, noneConfirme
               {a.reasons.map((m, i) => (
                 <li key={i}>{msg(m)}</li>
               ))}
-              {a.actionable && a.pharmacy.msgs.map((m, i) => <li key={`c${i}`}>{msg(m)}</li>)}
             </ul>
           </section>
+
+          {a.pharmacy.msgs.length > 0 && (
+            <section>
+              <h4 className="font-bold">{t('card.pharmacy')}</h4>
+              <ul className="mt-1 list-disc space-y-1 pl-5">
+                {a.pharmacy.msgs.map((m, i) => (
+                  <li key={i}>{msg(m)}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {a.calc.length > 0 && (
             <section>
@@ -171,7 +191,7 @@ export function VaccineCard({ a, canton, open, onToggle, onAddDose, noneConfirme
             {a.sources.map((src, i) => (
               <PassageSourceBox key={i} title={t(src.passage ? 'card.source' : 'card.whereToCheck')} source={src} />
             ))}
-            {a.actionable && a.pharmacy.sources.map((s, i) => <CantonSourceBox key={i} source={s} />)}
+            {a.pharmacy.sources.map((s, i) => <CantonSourceBox key={i} source={s} />)}
             {a.coverage.source && <PassageSourceBox title={t('card.coverageSource')} source={a.coverage.source} />}
           </section>
         </div>

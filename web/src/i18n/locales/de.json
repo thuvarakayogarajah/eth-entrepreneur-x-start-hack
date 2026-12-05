@@ -227,7 +227,9 @@
     "na": "–",
     "page": "Seite {{p}}",
     "coverageSource": "Quelle Kostenübernahme",
-    "whereToCheck": "Wo nachsehen"
+    "whereToCheck": "Wo nachsehen",
+    "recommendation": "Empfehlung",
+    "pharmacy": "In dieser Apotheke"
   },
   "canton": {
     "title": "In welchem Kanton ist diese Apotheke?",

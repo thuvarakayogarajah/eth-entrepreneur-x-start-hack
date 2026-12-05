@@ -28,9 +28,15 @@ test('compact card keeps the first reason, the pharmacy answer and the next date
   })
 })
 
-test('no pharmacy answer when nothing is to be given; not-covered only with a source', () => {
-  const s = cardSummary({ ...base, actionable: false, reasons: [], coverage: { key: 'cov.rsvNotCovered', source: { doc: 'D05', title: '', version: '', url: null, page: 11 } } })
-  expect(s.pharmacy).toBe(false)
+test('the pharmacy answer is shown whatever the recommendation; missing information only affects the recommendation', () => {
+  const missing = { ...base, label: 'missing' as const, group: 'missing' as const, actionable: false }
+  expect(cardSummary({ ...missing, pharmacy: { ok: true, msgs: [{ key: 'c.ok' }], sources: [] } }).pharmacy).toBe(true)
+  expect(cardSummary({ ...missing, pharmacy: { ok: false, msgs: [{ key: 'c.notList' }], sources: [] } }).pharmacy).toBe(false)
+  expect(cardSummary({ ...missing, pharmacy: { ok: null, msgs: [{ key: 'c.unk' }], sources: [] } }).pharmacy).toBeNull()
+})
+
+test('not-covered only with a source; no reason or date when the engine gives none', () => {
+  const s = cardSummary({ ...base, reasons: [], coverage: { key: 'cov.rsvNotCovered', source: { doc: 'D05', title: '', version: '', url: null, page: 11 } } })
   expect(s.reason).toBeNull()
   expect(s.notCovered).toBe(true)
   expect(s.next).toBeNull()

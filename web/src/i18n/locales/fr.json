@@ -227,7 +227,9 @@
     "na": "–",
     "page": "Page {{p}}",
     "coverageSource": "Source prise en charge",
-    "whereToCheck": "Où vérifier"
+    "whereToCheck": "Où vérifier",
+    "recommendation": "Recommandation",
+    "pharmacy": "Dans cette pharmacie"
   },
   "canton": {
     "title": "Dans quel canton se trouve cette pharmacie ?",
