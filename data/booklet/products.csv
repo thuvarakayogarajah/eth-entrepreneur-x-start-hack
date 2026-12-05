@@ -1,0 +1,41 @@
+# Spellings found in Swiss vaccination booklets -> antigens. Hand-written lookup table, read by VaccNav.Booklet.
+# Columns (semicolon-separated): antigens (space-separated ids, see VaccNav.Engine.Catalog.Antigens) ; spellings (|-separated) ; kind ; note
+# kind: brand | abbreviation | disease. Matching ignores case, accents, spaces and punctuation ("DiTe Per" = "diteper").
+# Several spellings in one entry are combined ("DiTePer + Polio" = diteper + polio). Unknown spellings are never guessed:
+# no exact match and no close fuzzy match -> "information missing", the pharmacist decides.
+# Not a vaccine, never mapped: Beyfortus (nirsevimab, RSV antibody).
+antigens;spellings;kind;note
+diphtheria tetanus;Td|dT|DT|Di-Te|DiTe|Td-pur|Ditanrix|Diftavax;abbreviation;
+diphtheria tetanus pertussis;dTpa|DTPa|Tdap|dTap|DTP|DTPw|DiTePer|DiTePe|Boostrix|Adacel|Infanrix;brand;Infanrix alone = DTPa
+diphtheria tetanus polio;dT-IPV|Td-IPV|DT-IPV|DiTe-Polio|Revaxis;brand;
+diphtheria tetanus pertussis polio;dTpa-IPV|DTPa-IPV|Tdap-IPV|DTP-IPV|DTP-Polio|DTPa-Polio|Boostrix Polio|Boostrix-IPV|Adacel Polio|Repevax|Infanrix DTPa-IPV|Infanrix-IPV|Tetravac;brand;
+diphtheria tetanus pertussis polio hib;DTPa-IPV-Hib|DTPa-IPV/Hib|Pentavac|Infanrix-IPV+Hib;brand;
+diphtheria tetanus pertussis polio hib hepatitis_b;DTPa-IPV-Hib-HBV|DTPa-HBV-IPV/Hib|Infanrix hexa|Hexyon|Vaxelis;brand;
+diphtheria;Diphtherie|Diphtérie|Diphtheria|Difterite;disease;
+tetanus;Tetanus|Tetanos|Tétanos|Tetano|Te Anatoxal|Tetanol;disease;
+polio;Polio|IPV|Poliorix|Poliomyelitis|Poliomyélite;disease;
+hib;Hib|Act-HIB;abbreviation;
+pertussis;Pertussis|Per|Coqueluche|Keuchhusten;disease;only combined with other spellings in practice
+measles mumps rubella;MMR|ROR|M-M-R|MMR-II|M-M-RvaxPro|MMRvaxPro|Priorix;brand;ROR = rougeole-oreillons-rubéole
+measles mumps rubella varicella;MMRV|RORV|Priorix-Tetra|ProQuad;brand;
+varicella;Varicella|Varizellen|Varicelle|Varivax|Varilrix;brand;
+measles;Masern|Rougeole|Morbilli|Measles;disease;
+mumps;Mumps|Oreillons;disease;
+rubella;Röteln|Rubéole|Rubella|Rosolia;disease;
+hepatitis_b;HBV|Hep B|Hepatitis B|Hépatite B|Engerix-B|Engerix|HBVaxPro|Heprecomb;brand;Engerix-B 10 and 20 are both hepatitis B
+hepatitis_a;HAV|Hep A|Hepatitis A|Hépatite A|Havrix|Epaxal|Vaqta;brand;
+hepatitis_a hepatitis_b;Twinrix|Hep A+B|Hepatitis A+B;brand;Twinrix 720/20 = adult
+influenza;Influenza|Grippe|Flu|Vaxigrip|Vaxigrip Tetra|Efluelda|Fluarix|Fluarix Tetra|Influvac|Influvac Tetra|Fluad|Fluad Tetra|Agrippal|Inflexal|Supemtek|Flucelvax;brand;
+covid19;COVID|COVID-19|Covid19|Corona|Comirnaty|Spikevax|Nuvaxovid|mNEXSPIKE;brand;
+tbe;FSME|TBE|Zecken|Zeckenimpfung|Encéphalite à tiques|FSME-Immun|FSME-Immun Junior|Encepur|Encepur N|Encepur N Kinder|Encepur N Children;brand;
+herpes_zoster;Zoster|Herpes zoster|Herpès zoster|Zona|Gürtelrose|Shingrix|Zostavax;brand;
+pneumococcal;Pneumokokken|Pneumocoques|Pneumococcal|PPV23|PPSV23|PCV|PCV13|PCV15|PCV20|PCV21|Pneumovax|Pneumovax 23|Prevenar|Prevenar 13|Prevenar 20|Vaxneuvance|Capvaxive;brand;
+meningococcal_acwy;MenACWY|MCV4|ACWY|Men ACWY|Menveo|Nimenrix|MenQuadfi|Mencevax|Mencevax ACWY;brand;
+meningococcal_b;MenB|Men B|Bexsero|Trumenba;brand;
+rsv;RSV|VRS|Arexvy|Abrysvo|mResvia;brand;
+hpv;HPV|Gardasil|Gardasil 9|Gardasil9|Cervarix;brand;
+cholera;Cholera|Choléra|Dukoral;brand;oral
+yellow_fever;Gelbfieber|Fièvre jaune|Yellow fever|Stamaril;brand;
+typhoid;Typhus|Typhoid|Typhoïde|Vivotif|Typhim|Typhim Vi;brand;
+rabies;Tollwut|Rage|Rabies|Rabipur|Verorab;brand;
+japanese_encephalitis;Japanische Enzephalitis|Encéphalite japonaise|Ixiaro;brand;

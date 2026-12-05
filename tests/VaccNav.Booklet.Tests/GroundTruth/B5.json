@@ -1,0 +1,455 @@
+{
+ "booklet": "B5",
+ "canton": "VD",
+ "birthdate": "2007-09-30",
+ "holdout": true,
+ "photos": [
+  {
+   "file": "B5_Morand_p1-2.jpg",
+   "pages": [
+    {
+     "page": 1,
+     "side": "left",
+     "page_header": "Impfausweis · Certificat de vaccination · Certificato di vaccinazione",
+     "birthdate_raw": "30.09.2007",
+     "rows": []
+    },
+    {
+     "page": 2,
+     "side": "right",
+     "page_header": "Diphtérie · Tétanos · Coqueluche · Poliomyélite",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "30.11.07",
+       "product_raw": null,
+       "label": {
+        "brand": "Infanrix hexa",
+        "subtitle": "DTPa-IPV-Hib-HBV",
+        "lot": "A21CA376A",
+        "exp": "05.2009"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2007-11-30"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "hepatitis_b",
+         "hib",
+         "pertussis",
+         "polio",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": [
+         "SAME_LOT_DIFFERENT_DATES"
+        ]
+       }
+      },
+      {
+       "row": 2,
+       "date_raw": "31.01.08",
+       "product_raw": null,
+       "label": {
+        "brand": "Infanrix hexa",
+        "subtitle": "DTPa-IPV-Hib-HBV",
+        "lot": "A21CA376A",
+        "exp": "05.2009"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2008-01-31"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "hepatitis_b",
+         "hib",
+         "pertussis",
+         "polio",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": [
+         "SAME_LOT_DIFFERENT_DATES"
+        ]
+       }
+      },
+      {
+       "row": 3,
+       "date_raw": "28.03.08",
+       "product_raw": null,
+       "label": {
+        "brand": "Infanrix hexa",
+        "subtitle": "DTPa-IPV-Hib-HBV",
+        "lot": "A21CA412B",
+        "exp": "08.2009"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2008-03-28"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "hepatitis_b",
+         "hib",
+         "pertussis",
+         "polio",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 4,
+       "date_raw": "15.10.08",
+       "product_raw": null,
+       "label": {
+        "brand": "Infanrix hexa",
+        "subtitle": "DTPa-IPV-Hib-HBV",
+        "lot": "A21CA458A",
+        "exp": "12.2009"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2008-10-15"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "hepatitis_b",
+         "hib",
+         "pertussis",
+         "polio",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 5,
+       "date_raw": "12.10.11",
+       "product_raw": null,
+       "label": {
+        "brand": "Infanrix DTPa-IPV",
+        "subtitle": null,
+        "lot": "AC14B102AA",
+        "exp": "03.2013"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2011-10-12"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "pertussis",
+         "polio",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 6,
+       "date_raw": "04.06.19",
+       "product_raw": null,
+       "label": {
+        "brand": "Boostrix",
+        "subtitle": "dTpa",
+        "lot": "AC37B781AD",
+        "exp": "02.2021"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2019-06-04"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "pertussis",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "file": "B5_Morand_p3-4.jpg",
+   "pages": [
+    {
+     "page": 3,
+     "side": "left",
+     "page_header": "Rougeole · Oreillons · Rubéole",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "02.10.08",
+       "product_raw": null,
+       "label": {
+        "brand": "Priorix",
+        "subtitle": "ROR",
+        "lot": "A69CB540A",
+        "exp": "06.2010"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2008-10-02"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "measles",
+         "mumps",
+         "rubella"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 2,
+       "date_raw": "08.01.09",
+       "product_raw": null,
+       "label": {
+        "brand": "Priorix",
+        "subtitle": "ROR",
+        "lot": "A69CB566C",
+        "exp": "09.2010"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2009-01-08"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "measles",
+         "mumps",
+         "rubella"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      }
+     ]
+    },
+    {
+     "page": 4,
+     "side": "right",
+     "page_header": "Autres vaccinations",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "04.06.19",
+       "product_raw": null,
+       "label": {
+        "brand": "Menveo",
+        "subtitle": "Méningocoques ACWY",
+        "lot": "M18036",
+        "exp": "01.2021"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2019-06-04"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "meningococcal_acwy"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 2,
+       "date_raw": "04.06.19",
+       "product_raw": null,
+       "label": {
+        "brand": "Gardasil 9",
+        "subtitle": "HPV",
+        "lot": "S014597",
+        "exp": "07.2021"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2019-06-04"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "hpv"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 3,
+       "date_raw": "10.12.19",
+       "product_raw": null,
+       "label": {
+        "brand": "Gardasil 9",
+        "subtitle": "HPV",
+        "lot": "S016022",
+        "exp": "11.2021"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2019-12-10"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "hpv"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 4,
+       "date_raw": "10.12.19",
+       "product_raw": null,
+       "label": {
+        "brand": "Engerix-B 20",
+        "subtitle": "Hépatite B",
+        "lot": "AHBVC421AF",
+        "exp": "09.2021"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2019-12-10"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "hepatitis_b"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 5,
+       "date_raw": "12.09.2026",
+       "product_raw": null,
+       "label": {
+        "brand": "Bexsero",
+        "subtitle": "Méningocoques B",
+        "lot": "AB4K29",
+        "exp": "07.2028"
+       },
+       "notes_raw": "1/2",
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2026-09-12"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "meningococcal_b"
+        ],
+        "dose": 1,
+        "dose_total": 2,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "missing_vaccines": [
+  "influenza",
+  "covid19",
+  "tbe",
+  "herpes_zoster",
+  "pneumococcal",
+  "rsv"
+ ],
+ "note": "Ground truth read by eye from data/pack/03_Vaccination_booklets. date_raw etc. = a perfect verbatim transcription; expect = what the fixed logic must make of it."
+}

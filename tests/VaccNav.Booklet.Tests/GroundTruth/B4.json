@@ -1,0 +1,445 @@
+{
+ "booklet": "B4",
+ "canton": "VS",
+ "birthdate": "1981-01-23",
+ "holdout": true,
+ "photos": [
+  {
+   "file": "B4_Furrer_p1-2.jpg",
+   "pages": [
+    {
+     "page": 1,
+     "side": "left",
+     "page_header": "Impfausweis · Certificat de vaccination · Certificato di vaccinazione",
+     "birthdate_raw": "23.01.1981",
+     "rows": []
+    },
+    {
+     "page": 2,
+     "side": "right",
+     "page_header": "Diphtherie · Tetanus · Pertussis · Poliomyelitis",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "3.4.81",
+       "product_raw": "DiTe Per Polio",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1981-04-03"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "pertussis",
+         "polio",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 2,
+       "date_raw": "8.6.81",
+       "product_raw": "DiTe Per Polio",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1981-06-08"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "pertussis",
+         "polio",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 3,
+       "date_raw": "10.8.81",
+       "product_raw": "DiTe Per Polio",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1981-08-10"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "pertussis",
+         "polio",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 4,
+       "date_raw": "2.5.86",
+       "product_raw": "DiTe Polio",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1986-05-02"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "polio",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 5,
+       "date_raw": "1996",
+       "product_raw": "dT",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1996-01-01"
+        ],
+        "precision": "Year",
+        "antigens": [
+         "diphtheria",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 6,
+       "date_raw": "14.09.2006",
+       "product_raw": null,
+       "label": {
+        "brand": "Boostrix Polio",
+        "subtitle": "dTpa-IPV",
+        "lot": "AC20B027AB",
+        "exp": "04.2008"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2006-09-14"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "pertussis",
+         "polio",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "file": "B4_Furrer_p3-4.jpg",
+   "pages": [
+    {
+     "page": 3,
+     "side": "left",
+     "page_header": "Frühsommer-Meningoenzephalitis (FSME)",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "02.04.2020",
+       "product_raw": null,
+       "label": {
+        "brand": "Encepur N",
+        "subtitle": "FSME / TBE",
+        "lot": "309741D",
+        "exp": "10.2021"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2020-04-02"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "tbe"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": [
+         "SAME_LOT_DIFFERENT_DATES"
+        ]
+       }
+      },
+      {
+       "row": 2,
+       "date_raw": "04.05.2020",
+       "product_raw": null,
+       "label": {
+        "brand": "Encepur N",
+        "subtitle": "FSME / TBE",
+        "lot": "309741D",
+        "exp": "10.2021"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2020-05-04"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "tbe"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": [
+         "SAME_LOT_DIFFERENT_DATES"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "page": 4,
+     "side": "right",
+     "page_header": "Andere Impfungen",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "11.3.02",
+       "product_raw": null,
+       "label": {
+        "brand": "Twinrix 720/20",
+        "subtitle": "Hepatitis A+B",
+        "lot": "AHABB204AE",
+        "exp": "05.2004"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2002-03-11"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "hepatitis_a",
+         "hepatitis_b"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 2,
+       "date_raw": "15.4.02",
+       "product_raw": "Twinrix",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2002-04-15"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "hepatitis_a",
+         "hepatitis_b"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 3,
+       "date_raw": "7.10.02",
+       "product_raw": "Twinrix",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2002-10-07"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "hepatitis_a",
+         "hepatitis_b"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 4,
+       "date_raw": "22.6.05",
+       "product_raw": "Mencevax ACWY (Reise)",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2005-06-22"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "meningococcal_acwy"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 5,
+       "date_raw": "?.06.2013",
+       "product_raw": "Dukor.. 2x",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "partial",
+       "expect": {
+        "dates": [
+         "2013-06-01"
+        ],
+        "precision": "Month",
+        "antigens": [],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "NeedsReview",
+        "flags": [
+         "DATE_PARTIAL",
+         "PARTLY_ILLEGIBLE",
+         "PRODUCT_UNKNOWN"
+        ]
+       }
+      },
+      {
+       "row": 6,
+       "date_raw": "29.5.21",
+       "product_raw": "Spikevax",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2021-05-29"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "covid19"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 7,
+       "date_raw": "26.6.21",
+       "product_raw": "Spikevax",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2021-06-26"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "covid19"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "missing_vaccines": [
+  "influenza",
+  "herpes_zoster",
+  "pneumococcal",
+  "rsv"
+ ],
+ "note": "Ground truth read by eye from data/pack/03_Vaccination_booklets. date_raw etc. = a perfect verbatim transcription; expect = what the fixed logic must make of it."
+}

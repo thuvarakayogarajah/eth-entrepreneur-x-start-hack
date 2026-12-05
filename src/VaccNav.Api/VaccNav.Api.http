@@ -4,3 +4,26 @@ GET {{VaccNav.Api_HostAddress}}/api/health
 Accept: application/json
 
 ###
+
+GET {{VaccNav.Api_HostAddress}}/api/booklet/status
+Accept: application/json
+
+###
+
+# Photos stay on this machine: the API reads them in memory and sends them only to Ollama on localhost.
+POST {{VaccNav.Api_HostAddress}}/api/booklet/read
+Content-Type: multipart/form-data; boundary=B
+
+--B
+Content-Disposition: form-data; name="photos"; filename="p1-2.jpg"
+Content-Type: image/jpeg
+
+< ../../data/pack/03_Vaccination_booklets/B2_Rochat_p1-2.jpg
+--B
+Content-Disposition: form-data; name="photos"; filename="p3-4.jpg"
+Content-Type: image/jpeg
+
+< ../../data/pack/03_Vaccination_booklets/B2_Rochat_p3-4.jpg
+--B--
+
+###

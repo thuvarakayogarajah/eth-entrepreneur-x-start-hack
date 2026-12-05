@@ -5,6 +5,7 @@
     <Project Path="src/VaccNav.Engine/VaccNav.Engine.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/VaccNav.Booklet.Tests/VaccNav.Booklet.Tests.csproj" />
     <Project Path="tests/VaccNav.Engine.Tests/VaccNav.Engine.Tests.csproj" />
   </Folder>
 </Solution>

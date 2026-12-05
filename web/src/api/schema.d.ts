@@ -20,10 +20,204 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/booklet/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Is the local reading model available? If not, the UI offers manual entry. */
+        get: operations["GetBookletStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/booklet/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Photos of booklet pages in, transcribed and checked entries out. Nothing is stored. */
+        post: operations["ReadBooklet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/booklet/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Entries as confirmed by the pharmacist in, clean vaccination history out. */
+        post: operations["ConfirmBooklet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: never;
+    schemas: {
+        BirthdateReading: {
+            /** Format: date */
+            value: null | string;
+            confidence: string;
+            raw: null | string;
+        };
+        BookletEntry: {
+            id: string;
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            row: number | string;
+            date: components["schemas"]["EntryDate"];
+            product: null | string;
+            productRaw: null | string;
+            label: null | components["schemas"]["LabelTranscript"];
+            antigens: string[];
+            match: components["schemas"]["MatchKind"];
+            source: components["schemas"]["EntrySource"];
+            /** Format: int32 */
+            doseNumber: null | number | string;
+            /** Format: int32 */
+            doseTotal: null | number | string;
+            booster: boolean;
+            provenance: components["schemas"]["Provenance"];
+            confidence: components["schemas"]["EntryConfidence"];
+            flags: string[];
+            impact: components["schemas"]["Impact"];
+            alternatives: components["schemas"]["EntryAlternative"][];
+            crop: null | string;
+        };
+        BookletPage: {
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            photo: number | string;
+            side: string;
+            header: null | string;
+            /** Format: int32 */
+            rows: number | string;
+        };
+        BookletResult: {
+            birthdate: components["schemas"]["BirthdateReading"];
+            pages: components["schemas"]["BookletPage"][];
+            entries: components["schemas"]["BookletEntry"][];
+            reviewQueue: string[];
+            missingVaccines: string[];
+            model: string;
+            secondPass: boolean;
+            warnings: string[];
+            /** Format: int64 */
+            elapsedMs: number | string;
+        };
+        BookletStatus: {
+            running: boolean;
+            model: string;
+            fallbackModel: null | string;
+            modelInstalled: boolean;
+            secondPass: boolean;
+        };
+        ConfirmedEntry: {
+            id: string;
+            include: boolean;
+            /** Format: date */
+            date: null | string;
+            precision: null | components["schemas"]["DatePrecision"];
+            antigens: string[];
+            product: null | string;
+            /** Format: int32 */
+            doseNumber: null | number | string;
+            booster: boolean;
+            provenance: components["schemas"]["Provenance"];
+        };
+        ConfirmProblem: {
+            entryId: string;
+            code: string;
+        };
+        ConfirmRequest: {
+            /** Format: date */
+            birthdate: null | string;
+            entries: components["schemas"]["ConfirmedEntry"][];
+        };
+        ConfirmResult: {
+            history: components["schemas"]["VaccinationHistory"];
+            problems: components["schemas"]["ConfirmProblem"][];
+        };
+        DateCandidate: {
+            /** Format: date */
+            date: string;
+            precision: components["schemas"]["DatePrecision"];
+        };
+        /** @enum {unknown} */
+        DatePrecision: "Day" | "Month" | "Year" | null;
+        EntryAlternative: {
+            pass: string;
+            date: components["schemas"]["EntryDate"];
+            product: null | string;
+            antigens: string[];
+        };
+        /** @enum {unknown} */
+        EntryConfidence: "High" | "NeedsReview";
+        EntryDate: {
+            /** Format: date */
+            value: null | string;
+            precision: null | components["schemas"]["DatePrecision"];
+            candidates: components["schemas"]["DateCandidate"][];
+            raw: null | string;
+        };
+        /** @enum {unknown} */
+        EntrySource: "Label" | "Handwriting";
+        HistoryDose: {
+            antigen: string;
+            /** Format: date */
+            date: string;
+            precision: components["schemas"]["DatePrecision"];
+            product: null | string;
+            /** Format: int32 */
+            doseNumber: null | number | string;
+            booster: boolean;
+            provenance: components["schemas"]["Provenance"];
+            sourceEntryId: null | string;
+        };
+        /** Format: binary */
+        IFormFile: string;
+        IFormFileCollection: components["schemas"]["IFormFile"][];
+        /** @enum {unknown} */
+        Impact: "None" | "NoImpact" | "ImpactsResult";
+        LabelTranscript: {
+            brand: null | string;
+            subtitle: null | string;
+            lot: null | string;
+            exp: null | string;
+        };
+        /** @enum {unknown} */
+        MatchKind: "Exact" | "Partial" | "Fuzzy" | "None";
+        /** @enum {unknown} */
+        Provenance: "Original" | "Copied" | "PatientReported";
+        VaccinationHistory: {
+            /** Format: date */
+            birthdate: null | string;
+            doses: components["schemas"]["HistoryDose"][];
+        };
+    };
     responses: never;
     parameters: never;
     requestBodies: never;
@@ -47,6 +241,76 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    GetBookletStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookletStatus"];
+                };
+            };
+        };
+    };
+    ReadBooklet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    photos: components["schemas"]["IFormFileCollection"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookletResult"];
+                };
+            };
+        };
+    };
+    ConfirmBooklet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmResult"];
+                };
             };
         };
     };

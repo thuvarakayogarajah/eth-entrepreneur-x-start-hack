@@ -1,0 +1,526 @@
+{
+ "booklet": "B3",
+ "canton": "BE",
+ "birthdate": "1948-06-11",
+ "holdout": false,
+ "photos": [
+  {
+   "file": "B3_Zbinden_p1-2.jpg",
+   "pages": [
+    {
+     "page": 1,
+     "side": "left",
+     "page_header": "Impfausweis · Certificat de vaccination · Certificato di vaccinazione",
+     "birthdate_raw": "11.06.1948",
+     "rows": []
+    },
+    {
+     "page": 2,
+     "side": "right",
+     "page_header": "Diphtherie · Tetanus · Pertussis · Poliomyelitis",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "1968",
+       "product_raw": "Tetanus lt. Pat",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1968-01-01"
+        ],
+        "precision": "Year",
+        "antigens": [
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "PatientReported",
+        "confidence": "NeedsReview",
+        "flags": [
+         "PATIENT_REPORTED"
+        ]
+       }
+      },
+      {
+       "row": 2,
+       "date_raw": "2.7.1990",
+       "product_raw": "Td",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1990-07-02"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 3,
+       "date_raw": "16.03.2010",
+       "product_raw": null,
+       "label": {
+        "brand": "Revaxis",
+        "subtitle": "dT-IPV",
+        "lot": "E0291-1",
+        "exp": "09.2011"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2010-03-16"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "diphtheria",
+         "polio",
+         "tetanus"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "file": "B3_Zbinden_p3-4.jpg",
+   "pages": [
+    {
+     "page": 3,
+     "side": "left",
+     "page_header": "Frühsommer-Meningoenzephalitis (FSME)",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "12.4.99",
+       "product_raw": null,
+       "label": {
+        "brand": "Encepur N",
+        "subtitle": "FSME",
+        "lot": "128011",
+        "exp": "03.2000"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1999-04-12"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "tbe"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": [
+         "SAME_LOT_DIFFERENT_DATES"
+        ]
+       }
+      },
+      {
+       "row": 2,
+       "date_raw": "17.5.99",
+       "product_raw": null,
+       "label": {
+        "brand": "Encepur N",
+        "subtitle": "FSME",
+        "lot": "128011",
+        "exp": "03.2000"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "1999-05-17"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "tbe"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": [
+         "SAME_LOT_DIFFERENT_DATES"
+        ]
+       }
+      },
+      {
+       "row": 3,
+       "date_raw": "6.3.2000",
+       "product_raw": "Encepur",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2000-03-06"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "tbe"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 4,
+       "date_raw": "20.05.2008",
+       "product_raw": null,
+       "label": {
+        "brand": "FSME-Immun 0,5 ml",
+        "subtitle": "Auffrischung",
+        "lot": "VNR1F03A",
+        "exp": "11.2009"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2008-05-20"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "tbe"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": true,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      }
+     ]
+    },
+    {
+     "page": 4,
+     "side": "right",
+     "page_header": "Grippe (Influenza)",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "24.10.23",
+       "product_raw": null,
+       "label": {
+        "brand": "Efluelda",
+        "subtitle": "Grippe Hochdosis",
+        "lot": "W5J33",
+        "exp": "06.2024"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2023-10-24"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "influenza"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 2,
+       "date_raw": "29.10.24",
+       "product_raw": null,
+       "label": {
+        "brand": "Efluelda",
+        "subtitle": "Grippe Hochdosis",
+        "lot": "X2C81",
+        "exp": "06.2025"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2024-10-29"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "influenza"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 3,
+       "date_raw": "21.10.25",
+       "product_raw": null,
+       "label": {
+        "brand": "Efluelda",
+        "subtitle": "Grippe Hochdosis",
+        "lot": "Y0P46",
+        "exp": "06.2026"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2025-10-21"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "influenza"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 4,
+       "date_raw": "20.10.25",
+       "product_raw": "Comirnaty LP.81 COVID",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2025-10-20"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "covid19"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "NeedsReview",
+        "flags": [
+         "PAGE_HEADER_MISMATCH"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "file": "B3_Zbinden_p5-6.jpg",
+   "pages": [
+    {
+     "page": 5,
+     "side": "left",
+     "page_header": "Andere Impfungen",
+     "birthdate_raw": null,
+     "rows": [
+      {
+       "row": 1,
+       "date_raw": "09.10.2013",
+       "product_raw": null,
+       "label": {
+        "brand": "Pneumovax 23",
+        "subtitle": "Pneumokokken PPV23",
+        "lot": "K011378",
+        "exp": "05.2015"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2013-10-09"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "pneumococcal"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 2,
+       "date_raw": "04.03.2022",
+       "product_raw": null,
+       "label": {
+        "brand": "Shingrix",
+        "subtitle": "Herpes zoster",
+        "lot": "AZOSE11AA",
+        "exp": "10.2024"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2022-03-04"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "herpes_zoster"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 3,
+       "date_raw": "13.05.2022",
+       "product_raw": null,
+       "label": {
+        "brand": "Shingrix",
+        "subtitle": "Herpes zoster",
+        "lot": "AZOSE17AB",
+        "exp": "01.2025"
+       },
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2022-05-13"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "herpes_zoster"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 4,
+       "date_raw": "28.4.21",
+       "product_raw": "Covid Comirnaty",
+       "label": null,
+       "notes_raw": "1.",
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2021-04-28"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "covid19"
+        ],
+        "dose": 1,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 5,
+       "date_raw": "26.5.21",
+       "product_raw": "Covid Comirnaty",
+       "label": null,
+       "notes_raw": "2.",
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2021-05-26"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "covid19"
+        ],
+        "dose": 2,
+        "dose_total": null,
+        "booster": false,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      },
+      {
+       "row": 6,
+       "date_raw": "15.12.21",
+       "product_raw": "Covid Comirnaty Booster",
+       "label": null,
+       "notes_raw": null,
+       "legibility": "clear",
+       "expect": {
+        "dates": [
+         "2021-12-15"
+        ],
+        "precision": "Day",
+        "antigens": [
+         "covid19"
+        ],
+        "dose": null,
+        "dose_total": null,
+        "booster": true,
+        "provenance": "Original",
+        "confidence": "High",
+        "flags": []
+       }
+      }
+     ]
+    },
+    {
+     "page": 6,
+     "side": "right",
+     "page_header": "Masern · Mumps · Röteln",
+     "birthdate_raw": null,
+     "rows": []
+    }
+   ]
+  }
+ ],
+ "missing_vaccines": [
+  "meningococcal",
+  "rsv"
+ ],
+ "note": "Ground truth read by eye from data/pack/03_Vaccination_booklets. date_raw etc. = a perfect verbatim transcription; expect = what the fixed logic must make of it."
+}
