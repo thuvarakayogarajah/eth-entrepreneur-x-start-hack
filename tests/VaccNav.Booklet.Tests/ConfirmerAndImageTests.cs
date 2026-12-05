@@ -96,6 +96,15 @@ public class ImageTests
         Assert.Throws<InvalidOperationException>(() => OllamaVisionReader.EnsureLocal("http://192.168.1.20:11434"));
     }
 
+    [Theory]
+    [InlineData("%PDF-1.7\n", "pdf")]
+    [InlineData("\0\0\0\u0018ftypheic\0\0\0\0", "heic")]
+    [InlineData("\0\0\0\u0018ftypmif1\0\0\0\0", "heic")]
+    [InlineData("\0\0\0\u0018ftypisom\0\0\0\0", null)]
+    [InlineData("\xFF\xD8\xFF\xE0", null)]
+    public void Pdf_and_heic_are_recognised_for_a_clear_message(string head, string? expected) =>
+        Assert.Equal(expected, ImagePrep.UnsupportedFormat(head.Select(c => (byte)c).ToArray()));
+
     [Fact]
     public void Schemas_require_every_field() =>
         Assert.Contains("\"birthdate_raw\"", Prompts.PageSchema().ToJsonString());

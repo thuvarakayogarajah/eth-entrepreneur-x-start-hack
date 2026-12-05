@@ -31,7 +31,7 @@ clearly better than any other antigen set → `PRODUCT_FUZZY`, must be confirmed
 | Endpoint | |
 |---|---|
 | `GET /api/booklet/status` | Ollama running? model installed? The UI offers manual entry when not |
-| `POST /api/booklet/read` | multipart `photos` (up to 8, in page order) → `BookletResult` with row crops as `data:` URLs. 503 `reader_unavailable` → manual entry |
+| `POST /api/booklet/read` | multipart `photos` (up to 10 of 15 MB each, JPG/PNG/WebP, in page order; PDF and HEIC are turned into JPEG pages in the browser, sent directly they get 415 `unsupported_format`) → `BookletResult` with row crops as `data:` URLs. 503 `reader_unavailable` → manual entry |
 | `POST /api/booklet/confirm` | entries as confirmed/corrected in the review screen → `VaccinationHistory` (one dose per antigen) + problems (missing date, unknown antigen, future date…) |
 
 The frontend holds the state between the two calls; the backend stores nothing.

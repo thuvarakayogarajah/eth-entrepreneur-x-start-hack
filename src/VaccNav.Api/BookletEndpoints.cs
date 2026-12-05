@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using OllamaSharp;
 using VaccNav.Booklet;
+using VaccNav.Booklet.Imaging;
 using VaccNav.Booklet.Reading;
 
 namespace VaccNav.Api;
@@ -45,7 +46,7 @@ public static class BookletEndpoints
         if (photos.Count > options.MaxPhotos)
             return TypedResults.Problem($"At most {options.MaxPhotos} photos.", statusCode: 400, title: "too_many_photos");
         if (photos.Any(p => p.Length == 0 || p.Length > options.MaxPhotoBytes))
-            return TypedResults.Problem("A photo is empty or too large.", statusCode: 400, title: "photo_size");
+            return TypedResults.Problem($"A photo is empty or larger than {options.MaxPhotoBytes / 1024 / 1024} MB.", statusCode: 400, title: "photo_size");
 
         var streams = new List<Stream>();
         try
@@ -57,6 +58,9 @@ public static class BookletEndpoints
                 await p.CopyToAsync(ms, ct);
                 ms.Position = 0;
                 streams.Add(ms);
+                if (ImagePrep.UnsupportedFormat(ms.GetBuffer().AsSpan(0, (int)Math.Min(ms.Length, 16))) is not null)
+                    return TypedResults.Problem("PDF and HEIC are converted to images in the app. Please add the file there.",
+                        statusCode: 415, title: "unsupported_format");
             }
             return TypedResults.Ok(await pipeline.ReadAsync(streams, ct));
         }

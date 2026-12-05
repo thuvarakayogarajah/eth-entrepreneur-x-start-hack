@@ -13,6 +13,22 @@ public static class ImagePrep
 {
     private static readonly SKSamplingOptions Sampling = new(SKCubicResampler.Mitchell);
 
+    /// <summary>
+    /// Formats a booklet may arrive in that SkiaSharp cannot decode: PDF and HEIC/HEIF (iPhone photos). The web app
+    /// turns them into JPEG pages in the browser; a direct API call with one gets a clear "unsupported_format" instead
+    /// of "not an image". Null when the bytes are not one of these.
+    /// </summary>
+    private static readonly HashSet<string> HeifBrands = ["heic", "heix", "heim", "heis", "hevc", "hevx", "mif1", "msf1", "heif"];
+
+    public static string? UnsupportedFormat(ReadOnlySpan<byte> head)
+    {
+        if (head.StartsWith("%PDF-"u8)) return "pdf";
+        // ISO base media file: [size]["ftyp"][major brand]...
+        if (head.Length >= 12 && head[4..8].SequenceEqual("ftyp"u8) && HeifBrands.Contains(System.Text.Encoding.ASCII.GetString(head[8..12])))
+            return "heic";
+        return null;
+    }
+
     /// <summary>Loads a photo, fixes EXIF rotation, scales to <paramref name="targetWidth"/> and lifts contrast a little.</summary>
     public static SKBitmap Prepare(Stream photo, int targetWidth = 2000, float contrast = 1.15f)
     {

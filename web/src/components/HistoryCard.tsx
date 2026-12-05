@@ -1,44 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
-import { CameraIcon, CircleAlertIcon, ImageUpIcon, PlusIcon, Trash2Icon, XIcon, ZoomInIcon } from 'lucide-react'
+import { useEffect } from 'react'
+import { CircleAlertIcon, PlusIcon, XIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { CameraCapture } from '@/components/CameraCapture'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { BookletUpload } from '@/components/BookletUpload'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { REFERENCE_DATE, VACCINES, type HistoryEntry, type Vaccine } from '@/demo/engine'
 import { newEntryId, type PatientState } from '@/lib/patient'
-import { useScrollLock } from '@/lib/useScrollLock'
-import { cn } from '@/lib/utils'
-
-function PhotoViewer({ url, alt, onClose }: { url: string; alt: string; onClose: () => void }) {
-  const { t } = useTranslation()
-  const close = useRef<HTMLButtonElement>(null)
-  useScrollLock()
-  // Keep the latest callback without re-running the effect (which would steal focus on every render).
-  const onCloseRef = useRef(onClose)
-  useEffect(() => {
-    onCloseRef.current = onClose
-  })
-  useEffect(() => {
-    close.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCloseRef.current()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
-  return (
-    <div role="dialog" aria-modal="true" aria-label={alt} className="fixed inset-0 z-50 flex flex-col bg-black/90 p-4">
-      <div className="flex justify-end">
-        <Button ref={close} variant="secondary" onClick={onClose}>
-          <XIcon aria-hidden />
-          {t('history.close')}
-        </Button>
-      </div>
-      <img src={url} alt={alt} className="mx-auto mt-3 min-h-0 flex-1 object-contain" />
-    </div>
-  )
-}
 
 export function HistoryCard({ value, onChange, focusId }: {
   value: PatientState
@@ -47,15 +17,7 @@ export function HistoryCard({ value, onChange, focusId }: {
   focusId: number | null
 }) {
   const { t } = useTranslation()
-  const [zoom, setZoom] = useState(false)
-  const [camera, setCamera] = useState(false)
-  const nativeCamera = useRef<HTMLInputElement>(null)
-
-  function openCamera() {
-    if (navigator.mediaDevices?.getUserMedia) setCamera(true)
-    else nativeCamera.current?.click()
-  }
-  const { entries, photo } = value
+  const { entries, photos, booklet } = value
 
   useEffect(() => {
     if (focusId === null) return
@@ -73,66 +35,20 @@ export function HistoryCard({ value, onChange, focusId }: {
     return id
   }
 
-  function setPhoto(file: File | undefined) {
-    if (photo) URL.revokeObjectURL(photo.url)
-    onChange({ photo: file ? { url: URL.createObjectURL(file), name: file.name } : null })
-  }
-
   return (
     <Card>
       <CardContent>
         <h2 className="text-lg font-bold">{t('history.title')}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{t('history.hint')}</p>
 
-        {/* Booklet photo: shown next to the list so the pharmacist can transcribe it. */}
+        {/* Booklet pages: read automatically, and shown so the pharmacist can check or type the doses. */}
         <div className="mt-4">
-          {photo ? (
-            <div className="space-y-2">
-              <button
-                type="button"
-                onClick={() => setZoom(true)}
-                className="group relative block w-full overflow-hidden rounded-lg border bg-muted outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                aria-label={t('history.zoom')}
-              >
-                <img src={photo.url} alt={t('history.photoAlt')} className="mx-auto max-h-60 object-contain" />
-                <span className="absolute right-2 bottom-2 flex items-center gap-1 rounded-md bg-background/90 px-2 py-1 text-sm font-bold">
-                  <ZoomInIcon aria-hidden className="size-4" />
-                  {t('history.zoom')}
-                </span>
-              </button>
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" onClick={openCamera}>
-                  <CameraIcon aria-hidden />
-                  {t('history.retake')}
-                </Button>
-                <label className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'has-focus-visible:ring-3 has-focus-visible:ring-ring/50')}>
-                  <input type="file" accept="image/*" className="sr-only" onChange={e => setPhoto(e.target.files?.[0])} />
-                  <ImageUpIcon aria-hidden />
-                  {t('history.photoChange')}
-                </label>
-                <Button variant="ghost" size="sm" onClick={() => setPhoto(undefined)}>
-                  <Trash2Icon aria-hidden />
-                  {t('history.remove')}
-                </Button>
-                <span className="ml-auto truncate text-sm text-muted-foreground">{photo.name}</span>
-              </div>
-            </div>
-          ) : (
-            <div className="rounded-lg border-2 border-dashed p-4">
-              <div className="grid grid-cols-2 gap-2">
-                <Button variant="outline" className="h-auto flex-col gap-1.5 py-3" onClick={openCamera}>
-                  <CameraIcon aria-hidden className="size-7" />
-                  {t('history.takePhoto')}
-                </Button>
-                <label className={cn(buttonVariants({ variant: 'outline' }), 'h-auto flex-col gap-1.5 py-3 has-focus-visible:ring-3 has-focus-visible:ring-ring/50')}>
-                  <input type="file" accept="image/*" className="sr-only" onChange={e => setPhoto(e.target.files?.[0])} />
-                  <ImageUpIcon aria-hidden className="size-7" />
-                  {t('history.choosePhoto')}
-                </label>
-              </div>
-              <p className="mt-3 text-sm text-muted-foreground">{t('history.photoHint')}</p>
-            </div>
-          )}
+          <BookletUpload
+            photos={photos}
+            onPhotos={p => onChange({ photos: p })}
+            result={booklet}
+            onResult={r => onChange({ booklet: r })}
+          />
         </div>
 
         <div className="mt-4">
@@ -208,26 +124,6 @@ export function HistoryCard({ value, onChange, focusId }: {
           </Button>
         </div>
       </CardContent>
-      <input
-        ref={nativeCamera}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        className="sr-only"
-        tabIndex={-1}
-        aria-hidden
-        onChange={e => setPhoto(e.target.files?.[0])}
-      />
-      {camera && (
-        <CameraCapture
-          onCapture={file => {
-            setPhoto(file)
-            setCamera(false)
-          }}
-          onClose={() => setCamera(false)}
-        />
-      )}
-      {zoom && photo && <PhotoViewer url={photo.url} alt={t('history.photoAlt')} onClose={() => setZoom(false)} />}
     </Card>
   )
 }
