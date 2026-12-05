@@ -370,6 +370,100 @@ function EntryRow({ e, decision, problem, editing, onDecide, onEdit }: {
   )
 }
 
+/** The birth date the booklet gives once checked: the pharmacist's, else a certain reading, else none. */
+function birthdateOf(result: BookletResult, review: BookletReview) {
+  if (review.birthdate !== undefined) return review.birthdate
+  return result.birthdate.confidence === 'high' ? result.birthdate.value : null
+}
+
+/**
+ * The birth date gives the exact age at every dose (dT interval: 24 or 25 at the last dose changes 10 vs 20 years).
+ * A certain reading is used as is; an uncertain one only once the pharmacist confirms or corrects it.
+ */
+function BirthdateRow({ result, review, onChange }: {
+  result: BookletResult
+  review: BookletReview
+  onChange: (birthdate: string | null | undefined) => void
+}) {
+  const { t } = useTranslation()
+  const birth = result.birthdate
+  const [editing, setEditing] = useState(false)
+  const [value, setValue] = useState(review.birthdate ?? birth.value ?? '')
+  const sure = birth.confidence === 'high'
+  const decided = review.birthdate !== undefined
+  const shown = birthdateOf(result, review) ?? (decided ? null : birth.value)
+
+  return (
+    <>
+      <dt className="text-muted-foreground">{t('booklet.list.birthdate')}</dt>
+      <dd>
+        <span className="font-bold">
+          {shown ? formatBookletDate(shown, 'Day') : birth.raw && !decided ? `„${birth.raw}“` : t('booklet.list.birthdateMissing')}
+        </span>
+        {decided ? (
+          <span className="ml-1.5 text-status-ok">({t(review.birthdate ? 'booklet.review.confirmed' : 'booklet.review.left')})</span>
+        ) : (
+          !sure && (birth.value || birth.raw) && <span className="ml-1.5 text-status-doc">({t('booklet.list.check')})</span>
+        )}
+        {(!sure || decided) && !editing && (
+          <span className="ml-2 inline-flex flex-wrap gap-1 align-middle">
+            {!decided && birth.value && (
+              <Button size="sm" variant="outline" onClick={() => onChange(birth.value)}>
+                <CheckIcon aria-hidden />
+                {t('booklet.review.confirm')}
+              </Button>
+            )}
+            {decided ? (
+              <Button size="sm" variant="ghost" onClick={() => onChange(undefined)}>
+                <Undo2Icon aria-hidden />
+                {t('booklet.review.undo')}
+              </Button>
+            ) : (
+              <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
+                <PencilIcon aria-hidden />
+                {t('booklet.review.change')}
+              </Button>
+            )}
+          </span>
+        )}
+        {editing && (
+          <span className="mt-1 flex flex-wrap items-center gap-2">
+            <Input
+              type="date"
+              className="w-44"
+              max={REFERENCE_DATE}
+              aria-label={t('booklet.list.birthdate')}
+              value={value}
+              onChange={e => setValue(e.target.value)}
+            />
+            <Button
+              size="sm"
+              disabled={!value || value > REFERENCE_DATE}
+              onClick={() => {
+                onChange(value)
+                setEditing(false)
+              }}
+            >
+              {t('booklet.review.save')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                onChange(null)
+                setEditing(false)
+              }}
+            >
+              {t('booklet.review.birthUnknown')}
+            </Button>
+          </span>
+        )}
+        {!sure && !decided && <span className="block text-sm text-muted-foreground">{t('booklet.review.birthHint')}</span>}
+      </dd>
+    </>
+  )
+}
+
 /** Entries that block first (booklet order), then the other uncertain ones, then the certain ones. */
 function reviewOrder(entries: BookletEntry[]) {
   const rank = (e: BookletEntry) => (e.impact === 'ImpactsResult' ? 0 : e.confidence === 'NeedsReview' ? 1 : 2)
@@ -387,8 +481,8 @@ export function BookletEntries({ result, review, onReview, onApply }: {
   result: BookletResult
   review: BookletReview
   onReview: (r: BookletReview) => void
-  /** Doses per core vaccine, ready for the counter history. */
-  onApply: (doses: CounterDose[]) => void
+  /** Doses per core vaccine, ready for the counter history, and the checked birth date (null: none). */
+  onApply: (doses: CounterDose[], birthdate: string | null) => void
 }) {
   const { t } = useTranslation()
   const [editing, setEditing] = useState<string | null>(null)
@@ -400,7 +494,6 @@ export function BookletEntries({ result, review, onReview, onApply }: {
   const open = entries.filter(e => blocks(e, review))
   const noImpact = entries.filter(e => e.confidence === 'NeedsReview' && e.impact !== 'ImpactsResult' && !review.decisions[e.id] && usable(asRead(e)))
   const problems = new Map(review.applied?.problems.map(p => [p.entryId, p.code]) ?? [])
-  const birth = result.birthdate
 
   async function apply(next: BookletReview) {
     const mine = ++seq.current
@@ -408,7 +501,7 @@ export function BookletEntries({ result, review, onReview, onApply }: {
     setFailed(false)
     try {
       const res = await confirmBooklet({
-        birthdate: birth.confidence === 'high' ? birth.value : null,
+        birthdate: birthdateOf(result, next),
         entries: result.entries.map(e => {
           const d = next.decisions[e.id] ?? asRead(e)
           return {
@@ -425,7 +518,7 @@ export function BookletEntries({ result, review, onReview, onApply }: {
         }),
       })
       if (mine !== seq.current) return
-      onApply(res.counter)
+      onApply(res.counter, birthdateOf(result, next))
       onReview({ ...next, applied: { doses: res.counter.length, problems: res.problems } })
     } catch {
       if (mine === seq.current) setFailed(true)
@@ -435,13 +528,16 @@ export function BookletEntries({ result, review, onReview, onApply }: {
   }
 
   function decide(next: Record<string, EntryDecision>) {
-    const r = { ...review, decisions: next }
+    update({ ...review, decisions: next })
+  }
+
+  function update(r: BookletReview) {
     if (!review.applied) return onReview(r)
     // Once taken over, every correction recalculates at once (R5.5). If a blocking entry is open again (undo), the
     // booklet stops counting until it is decided (R5.7).
     if (result.entries.some(e => blocks(e, r))) {
       seq.current++
-      onApply([])
+      onApply([], null)
       onReview({ ...r, applied: null })
     } else {
       onReview(r)
@@ -463,17 +559,7 @@ export function BookletEntries({ result, review, onReview, onApply }: {
       </h3>
 
       <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
-        <dt className="text-muted-foreground">{t('booklet.list.birthdate')}</dt>
-        <dd className="font-bold">
-          {birth.value
-            ? formatBookletDate(birth.value, 'Day')
-            : birth.raw
-              ? `„${birth.raw}“`
-              : t('booklet.list.birthdateMissing')}
-          {(birth.value || birth.raw) && birth.confidence !== 'high' && (
-            <span className="ml-1.5 font-normal text-status-doc">({t('booklet.list.check')})</span>
-          )}
-        </dd>
+        <BirthdateRow result={result} review={review} onChange={b => update({ ...review, birthdate: b })} />
         {result.missingVaccines.length > 0 && (
           <>
             <dt className="text-muted-foreground">{t('booklet.list.noEntry')}</dt>

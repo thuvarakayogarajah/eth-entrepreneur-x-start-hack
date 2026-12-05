@@ -26,7 +26,10 @@
     "yes": "Yes",
     "no": "No",
     "notAsked": "Not asked yet",
-    "dtpPrimary": "Primary series diphtheria/tetanus complete (at least 3 doses)"
+    "dtpPrimary": "Primary series diphtheria/tetanus complete (at least 3 doses)",
+    "birthdate": "Born {{d}} (from the booklet)",
+    "birthdateMismatch": "Birth date {{d}} from the booklet does not match the age and is not used. According to the booklet:",
+    "useAge": "Use age {{a}}"
   },
   "history": {
     "title": "Vaccination history",
@@ -159,7 +162,9 @@
         "DATE_IN_FUTURE": "Not used: date is in the future.",
         "DATE_BEFORE_BIRTH": "Not used: date before birth.",
         "other": "Not used."
-      }
+      },
+      "birthUnknown": "Unknown",
+      "birthHint": "With the birth date the age at every dose is exact (e.g. tetanus interval). Please check in the booklet."
     }
   },
   "results": {
@@ -262,6 +267,7 @@
     "due": "due",
     "notdue": "not due yet",
     "ageAtDose": "Last dose {{l}}, {{e}} full years ago: age at that dose {{g1}} or {{g2}}",
+    "ageAtDoseBirth": "Last dose {{l}}, born {{b}}: aged {{g}} at this dose",
     "bandChild": "under 16",
     "bandYoung": "16–24",
     "bandAdult": "25–64",

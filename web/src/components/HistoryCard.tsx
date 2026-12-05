@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { REFERENCE_DATE, VACCINES, type HistoryEntry, type Vaccine } from '@/lib/rules'
 import { EMPTY_REVIEW, type CounterDose } from '@/lib/bookletApi'
-import { newEntryId, type PatientState } from '@/lib/patient'
+import { ageOn, newEntryId, type PatientState } from '@/lib/patient'
 
 export function HistoryCard({ value, onChange, focusId }: {
   value: PatientState
@@ -56,14 +56,21 @@ export function HistoryCard({ value, onChange, focusId }: {
             onPhotos={p => onChange({ photos: p })}
             result={booklet}
             // A new reading (or changed pages) starts a new review; doses from the old one no longer count.
-            onResult={r => onChange({ booklet: r, review: EMPTY_REVIEW, entries: entries.filter(e => !e.src) })}
+            onResult={r => onChange({ booklet: r, review: EMPTY_REVIEW, entries: entries.filter(e => !e.src), birthdate: null })}
           >
             {booklet && (
               <BookletEntries
                 result={booklet}
                 review={review}
                 onReview={r => onChange({ review: r })}
-                onApply={doses => onChange({ entries: fromBooklet(doses) })}
+                onApply={(doses, birthdate) =>
+                  onChange({
+                    entries: fromBooklet(doses),
+                    birthdate,
+                    // An empty age is filled from the booklet; an entered one is never overwritten.
+                    ...(value.age === '' && birthdate ? { age: String(ageOn(birthdate)) } : {}),
+                  })
+                }
               />
             )}
           </BookletUpload>

@@ -21,7 +21,7 @@ public static class AssessEndpoints
 
     private static Results<Ok<AssessResponse>, ValidationProblem> Assess(AssessRequest req, RulesEngine engine, RulesOptions options)
     {
-        var errors = Counter.Validate(req);
+        var errors = Counter.Validate(req, options.Today);
         if (errors.Count > 0) return TypedResults.ValidationProblem(errors);
         return TypedResults.Ok(Counter.Assess(engine, req, options.Today));
     }

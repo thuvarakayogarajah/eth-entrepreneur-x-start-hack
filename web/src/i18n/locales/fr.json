@@ -26,7 +26,10 @@
     "yes": "Oui",
     "no": "Non",
     "notAsked": "Pas encore demandé",
-    "dtpPrimary": "Primovaccination diphtérie/tétanos complète (au moins 3 doses)"
+    "dtpPrimary": "Primovaccination diphtérie/tétanos complète (au moins 3 doses)",
+    "birthdate": "Né·e le {{d}} (selon le carnet)",
+    "birthdateMismatch": "La date de naissance {{d}} du carnet ne correspond pas à l’âge et n’est pas utilisée. Selon le carnet :",
+    "useAge": "Reprendre l’âge {{a}}"
   },
   "history": {
     "title": "Historique vaccinal",
@@ -159,7 +162,9 @@
         "DATE_IN_FUTURE": "Non utilisée : date dans le futur.",
         "DATE_BEFORE_BIRTH": "Non utilisée : date avant la naissance.",
         "other": "Non utilisée."
-      }
+      },
+      "birthUnknown": "Inconnue",
+      "birthHint": "Avec la date de naissance, l’âge à chaque dose est exact (p. ex. intervalle tétanos). Veuillez vérifier dans le carnet."
     }
   },
   "results": {
@@ -262,6 +267,7 @@
     "due": "à faire",
     "notdue": "pas encore nécessaire",
     "ageAtDose": "Dernière dose {{l}}, il y a {{e}} années complètes : âge lors de cette dose {{g1}} ou {{g2}} ans",
+    "ageAtDoseBirth": "Dernière dose {{l}}, né·e le {{b}} : âge lors de cette dose {{g}} ans",
     "bandChild": "moins de 16 ans",
     "bandYoung": "16–24 ans",
     "bandAdult": "25–64 ans",

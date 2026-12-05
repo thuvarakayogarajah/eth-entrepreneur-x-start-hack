@@ -31,7 +31,7 @@ public class CounterJsonTests
     public void Response_writes_the_same()
     {
         var req = JsonSerializer.Deserialize(Request, CounterJson.Default.AssessRequest)!;
-        Assert.Empty(Counter.Validate(req));
+        Assert.Empty(Counter.Validate(req, TestData.Today));
         var response = Counter.Assess(TestData.Engine, req, TestData.Today);
 
         var generated = JsonNode.Parse(JsonSerializer.Serialize(response, CounterJson.Default.AssessResponse));
@@ -44,8 +44,20 @@ public class CounterJsonTests
     public void Invalid_request_is_rejected()
     {
         var req = JsonSerializer.Deserialize(Request, CounterJson.Default.AssessRequest)! with { Age = 0, None = ["polio"] };
-        var errors = Counter.Validate(req);
+        var errors = Counter.Validate(req, TestData.Today);
         Assert.Contains("age", errors.Keys);
         Assert.Contains("vaccine", errors.Keys);
+    }
+
+    [Theory]
+    [InlineData("1992-03-14", 34, true)]
+    [InlineData("1992-12-06", 33, true)]  // birthday tomorrow
+    [InlineData("1992-12-05", 34, true)]  // birthday today
+    [InlineData("1992-03-14", 35, false)]
+    [InlineData("2027-01-01", 1, false)]  // in the future
+    public void Birthdate_must_match_the_age(string birthdate, int age, bool ok)
+    {
+        var req = JsonSerializer.Deserialize(Request, CounterJson.Default.AssessRequest)! with { Age = age, Birthdate = DateOnly.Parse(birthdate) };
+        Assert.Equal(ok, !Counter.Validate(req, TestData.Today).ContainsKey("birthdate"));
     }
 }

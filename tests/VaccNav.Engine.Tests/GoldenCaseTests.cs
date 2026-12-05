@@ -27,6 +27,7 @@ public class GoldenCaseTests
     public sealed class CasePerson
     {
         public int Age { get; set; }
+        public DateOnly? Birthdate { get; set; }
         public string Canton { get; set; } = "";
         public bool? Pregnant { get; set; }
         public bool? Immunodeficient { get; set; }
@@ -74,7 +75,8 @@ public class GoldenCaseTests
     {
         Assert.False(string.IsNullOrEmpty(id));
         var p = c.Person;
-        var person = new Person(p.Age, p.Canton, p.Pregnant == true, p.Immunodeficient == true, p.Chronic == true, p.DtpPrimary == true);
+        var person = new Person(p.Age, p.Canton, p.Pregnant == true, p.Immunodeficient == true, p.Chronic == true, p.DtpPrimary == true,
+            p.Birthdate);
         var open = new[]
             {
                 (RiskFlags.Pregnant, p.Pregnant), (RiskFlags.Immunodeficient, p.Immunodeficient), (RiskFlags.Chronic, p.Chronic),

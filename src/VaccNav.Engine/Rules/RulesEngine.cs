@@ -74,13 +74,17 @@ public sealed class RulesEngine(RuleData data)
                     return Stop("r.dtpPrimary", Status.Doctor, data.Cite("dtp.senior"), data.Cite("national.primaryCatchUp"));
                 }
                 // The interval depends on the age when the last dose was given, not on today's age.
-                // Without a birth date, that age is one of two values.
+                // With the birth date that age is exact; without it, it is one of two values.
                 var elapsed = FullYearsBetween(l, today);
-                int[] ageAtDose = [age - elapsed - 1, age - elapsed];
+                int[] ageAtDose = p.Birthdate is { } born
+                    ? [AgeOn(born, l), AgeOn(born, l)]
+                    : [age - elapsed - 1, age - elapsed];
                 var bands = ageAtDose.Select(DtpBand).ToArray();
                 Cites("dtp.interval");
                 calc.Add(M("k.age", ("a", age)));
-                calc.Add(M("k.ageAtDose", ("l", Iso(l)), ("e", elapsed), ("g1", ageAtDose[0]), ("g2", ageAtDose[1])));
+                calc.Add(p.Birthdate is { } b
+                    ? M("k.ageAtDoseBirth", ("l", Iso(l)), ("b", Iso(b)), ("g", ageAtDose[0]))
+                    : M("k.ageAtDose", ("l", Iso(l)), ("e", elapsed), ("g1", ageAtDose[0]), ("g2", ageAtDose[1])));
                 if (bands[0] != bands[1])
                 {
                     reasons.Add(M("r.tdAmbiguous", ("g1", ageAtDose[0]), ("g2", ageAtDose[1]), ("b1", $"k.band{bands[0]}"), ("b2", $"k.band{bands[1]}")));
@@ -286,7 +290,10 @@ public sealed class RulesEngine(RuleData data)
         var label =
             k is "r.norule" or "r.covidRisk" or "r.pRisk" or "r.zRisk" or "r.rsvRisk" ? Label.NoRule
             : k == "r.nogrp" ? Label.NotApplicable
-            : k is "r.fcatch" or "r.fstart" or "r.fdose2" or "r.fdose3" or "r.z0" or "r.z1" or "r.p0" or "r.rsv0" ? Label.CatchUp
+            // A series still to complete: catch-up when the missing dose is due; when it is still in the future the
+            // person is up to date for now (R3: "the next dose of an ongoing series is in the future").
+            : k is "r.fcatch" or "r.fstart" or "r.fdose2" or "r.fdose3" or "r.z0" or "r.z1" or "r.p0" or "r.rsv0"
+                ? r.Status == Status.Due ? Label.CatchUp : Label.UpToDate
             : r.Status == Status.Due ? Label.Booster
             : r.Status == Status.NotDue ? Label.UpToDate
             : r.Status == Status.Doctor ? Label.Doctor
@@ -399,6 +406,9 @@ public sealed class RulesEngine(RuleData data)
         new(key, ps.ToDictionary(x => x.Name, x => x.Value));
 
     private static string Iso(DateOnly d) => d.ToString("yyyy-MM-dd");
+
+    /// <summary>Age in full years on a given day (a birthday on 29 February counts from 1 March in other years).</summary>
+    public static int AgeOn(DateOnly birth, DateOnly day) => FullYearsBetween(birth, day);
 
     private static int FullYearsBetween(DateOnly from, DateOnly to)
     {

@@ -21,6 +21,8 @@ export type PatientState = {
   booklet: BookletResult | null
   /** The pharmacist's check of that reading; reset with it. */
   review: BookletReview
+  /** Birth date from the confirmed booklet (yyyy-mm-dd), null when none. */
+  birthdate: string | null
 }
 
 export const EMPTY_PATIENT: PatientState = {
@@ -35,12 +37,23 @@ export const EMPTY_PATIENT: PatientState = {
   photos: [],
   booklet: null,
   review: EMPTY_REVIEW,
+  birthdate: null,
 }
 
 export function ageError(age: string): 'err.age' | null {
   const n = Number(age)
   return age === '' || !Number.isInteger(n) || n < 1 || n > 120 ? 'err.age' : null
 }
+
+/** Age in full years on a day (ISO dates), counted like the engine. */
+export function ageOn(birth: string, day: string = REFERENCE_DATE) {
+  const [by, bm, bd] = birth.split('-').map(Number)
+  const [y, m, d] = day.split('-').map(Number)
+  return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0)
+}
+
+/** The booklet's birth date is used only while it matches the age entered (the engine checks this too). */
+export const birthdateFits = (s: PatientState) => !!s.birthdate && ageOn(s.birthdate) === Number(s.age)
 
 /** The request for the rules engine. Unanswered risk checks stay null: the engine asks instead of assuming. */
 export function toRequest(s: PatientState, canton: string): AssessRequest {
@@ -54,6 +67,7 @@ export function toRequest(s: PatientState, canton: string): AssessRequest {
     noRecord: s.noRecord,
     entries: validEntries(s.entries).map(e => ({ vaccine: e.v, date: e.d, dose: e.n })),
     none: s.none,
+    birthdate: birthdateFits(s) ? s.birthdate : null,
   }
 }
 

@@ -94,6 +94,8 @@ export type AssessRequest = {
   noRecord: boolean
   entries: { vaccine: Vaccine; date: string; dose: number | null }[]
   none: Vaccine[]
+  /** From the confirmed booklet; gives the exact age at each dose. Must match `age`. */
+  birthdate: string | null
 }
 
 export type AssessResponse = { referenceDate: string; results: Assessment[]; questions: RiskFlag[]; stops: Msg[] }

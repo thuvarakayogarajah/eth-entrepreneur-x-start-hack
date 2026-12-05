@@ -26,7 +26,10 @@
     "yes": "Sì",
     "no": "No",
     "notAsked": "Non ancora chiesto",
-    "dtpPrimary": "Ciclo di base difterite/tetano completo (almeno 3 dosi)"
+    "dtpPrimary": "Ciclo di base difterite/tetano completo (almeno 3 dosi)",
+    "birthdate": "Nato/a il {{d}} (dal libretto)",
+    "birthdateMismatch": "La data di nascita {{d}} del libretto non corrisponde all’età e non viene usata. Secondo il libretto:",
+    "useAge": "Usare l’età {{a}}"
   },
   "history": {
     "title": "Storia vaccinale",
@@ -159,7 +162,9 @@
         "DATE_IN_FUTURE": "Non utilizzata: data nel futuro.",
         "DATE_BEFORE_BIRTH": "Non utilizzata: data prima della nascita.",
         "other": "Non utilizzata."
-      }
+      },
+      "birthUnknown": "Sconosciuta",
+      "birthHint": "Con la data di nascita l’età a ogni dose è esatta (p. es. intervallo antitetanico). Verificare nel libretto."
     }
   },
   "results": {
@@ -262,6 +267,7 @@
     "due": "da fare",
     "notdue": "non ancora necessario",
     "ageAtDose": "Ultima dose {{l}}, {{e}} anni completi fa: età a quella dose {{g1}} o {{g2}} anni",
+    "ageAtDoseBirth": "Ultima dose {{l}}, nato/a il {{b}}: età a questa dose {{g}} anni",
     "bandChild": "sotto i 16 anni",
     "bandYoung": "16–24 anni",
     "bandAdult": "25–64 anni",

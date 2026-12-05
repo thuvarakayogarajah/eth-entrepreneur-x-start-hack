@@ -325,6 +325,13 @@
             "items": {
               "type": "string"
             }
+          },
+          "birthdate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
           }
         }
       },
