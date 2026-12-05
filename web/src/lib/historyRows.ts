@@ -7,6 +7,8 @@ export type HistoryRow = {
   rec: VaccineHistory
   /** Confirmed as never given (0 doses). */
   none: boolean
+  /** "Vaccinated" was chosen (a record other than 0 doses), even while its fields are still empty. */
+  vaccinated: boolean
   /** The recommendation for this vaccine says "information missing": something must be entered. */
   needed: boolean
 }
@@ -14,7 +16,7 @@ export type HistoryRow = {
 export function historyRows(h: History, missing: readonly Vaccine[]): HistoryRow[] {
   return VACCINES.map(v => {
     const rec = h[v] ?? EMPTY_RECORD
-    return { v, rec, none: rec.count === 0, needed: missing.includes(v) }
+    return { v, rec, none: rec.count === 0, vaccinated: !!h[v] && rec.count !== 0, needed: missing.includes(v) }
   })
 }
 

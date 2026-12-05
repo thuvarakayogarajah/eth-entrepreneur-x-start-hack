@@ -26,3 +26,11 @@ test('only history gaps mark a vaccine in the history, not open risk questions',
   expect(needsHistory(a('missing', ['r.ask', 'r.ask']))).toBe(false)
   expect(needsHistory(a('booster', ['r.td']))).toBe(false)
 })
+
+test('"vaccinated" stays chosen while the dose count is being retyped (empty)', () => {
+  const rows = historyRows({ influenza: { last: '', count: null, first: '' }, rsv: { last: '', count: 0, first: '' } }, [])
+  const by = Object.fromEntries(rows.map(r => [r.v, r]))
+  expect(by.influenza.vaccinated).toBe(true)
+  expect(by.rsv.vaccinated).toBe(false)
+  expect(by.covid19.vaccinated).toBe(false)
+})

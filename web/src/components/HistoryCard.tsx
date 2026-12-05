@@ -142,12 +142,11 @@ export function HistoryCard({ value, onChange, focus, missing }: {
         {/* One block per vaccine: vaccinated or not; if vaccinated, only the last dose and how many doses
             (the engine needs nothing else, except the first TBE dose when there are exactly two). */}
         <ul className="mt-5 space-y-2">
-          {historyRows(history, missing).map(({ v, rec, none, needed }) => {
+          {historyRows(history, missing).map(({ v, rec, none, vaccinated, needed }) => {
             const name = t(`vaccine.${v}`)
             const future = (d: string) => !!d && d > REFERENCE_DATE
             const set = (patch: Partial<VaccineHistory>) => setRecord(v, { ...rec, ...patch })
             // Nothing chosen yet: ask "vaccinated or not" first; the date and dose count only follow "vaccinated".
-            const vaccinated = (rec.count ?? 0) > 0 || !!rec.last
             const count = rec.count ?? 1
             return (
               <li key={v} className={cn('rounded-lg border p-3', needed && 'border-l-4 border-l-status-unk bg-status-unk-bg/40')}>
@@ -213,15 +212,22 @@ export function HistoryCard({ value, onChange, focus, missing }: {
                       >
                         <MinusIcon aria-hidden />
                       </Button>
+                      {/* Plain text field (numeric keyboard on phones): no browser spin arrows next to our -/+. */}
                       <Input
                         id={`count-${v}`}
-                        type="number"
+                        type="text"
                         inputMode="numeric"
-                        min={1}
-                        max={MAX_DOSES}
+                        pattern="[0-9]*"
+                        autoComplete="off"
                         className="w-12 text-center"
-                        value={count}
-                        onChange={ev => set({ count: ev.target.value === '' ? 1 : stepCount(Math.round(Number(ev.target.value)), 0) })}
+                        value={rec.count ?? ''}
+                        onFocus={ev => ev.currentTarget.select()}
+                        onChange={ev => {
+                          // Empty while retyping; back to 1 if left empty.
+                          const digits = ev.target.value.replace(/\D/g, '')
+                          set({ count: digits === '' ? null : stepCount(Number(digits), 0) })
+                        }}
+                        onBlur={() => rec.count === null && set({ count: 1 })}
                       />
                       <Button
                         variant="outline"
