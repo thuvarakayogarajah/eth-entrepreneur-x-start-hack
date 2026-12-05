@@ -6,6 +6,7 @@
 //   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b
 //   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:8b --second-model glm-ocr --only B1,B2
 //   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b --no-second-pass
+//   dotnet run scripts/booklet-benchmark.cs -- --model qwen3-vl:4b --second-pass-all   (read every row twice, for comparison)
 // Writes artifacts/benchmark/<model>-<time>.json (git-ignored). All data is fictional.
 #:project ../src/VaccNav.Booklet/VaccNav.Booklet.csproj
 #:property PublishAot=false
@@ -29,6 +30,7 @@ string Arg(string name, string? fallback = null)
 var model = Arg("--model", "qwen3-vl:4b");
 var secondModel = Arg("--second-model");
 var secondPass = !args.Contains("--no-second-pass");
+var secondPassAll = args.Contains("--second-pass-all");
 var only = Arg("--only").Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
 var baseUrl = Arg("--url", "http://localhost:11434");
 
@@ -38,7 +40,7 @@ var truthDir = Path.Combine(root, "tests", "VaccNav.Booklet.Tests", "GroundTruth
 if (!Directory.Exists(photosDir) || !Directory.Exists(truthDir)) { Console.Error.WriteLine("Run from the repo root."); return 1; }
 
 var ollama = new OllamaOptions { BaseUrl = baseUrl, Model = model, FallbackModel = null, SecondPassModel = secondModel.Length > 0 ? secondModel : null };
-var options = new BookletOptions { SecondPass = secondPass, Today = new DateOnly(2026, 12, 5) };
+var options = new BookletOptions { SecondPass = secondPass, SecondPassOnlyUncertain = !secondPassAll, Today = new DateOnly(2026, 12, 5) };
 var client = new OllamaApiClient(new HttpClient { BaseAddress = new Uri(baseUrl), Timeout = TimeSpan.FromMinutes(10) });
 
 var (running, installed) = await OllamaVisionReader.ProbeAsync(client, CancellationToken.None);
@@ -51,9 +53,9 @@ var primary = new OllamaVisionReader(client, ollama, model, null, gate, NullLogg
 IVisionReader? secondary = ollama.SecondPassModel is { } sm ? new OllamaVisionReader(client, ollama, sm, null, gate, NullLogger.Instance) : null;
 var catalog = ProductCatalog.Load(Path.Combine(root, "data", "booklet", "products.csv"));
 var pipeline = new BookletPipeline(new BookletReaders(primary, secondary),
-    new BookletAnalyzer(catalog, new CoreVaccineFingerprint(), options), options, TimeProvider.System);
+    new BookletAnalyzer(catalog, new CoreVaccineFingerprint(), options), catalog, options, TimeProvider.System);
 
-Console.WriteLine($"Model {model}{(secondary is null ? "" : " + " + secondModel)}, second pass {(secondPass ? "on" : "off")}");
+Console.WriteLine($"Model {model}{(secondary is null ? "" : " + " + secondModel)}, second pass {(!secondPass ? "off" : secondPassAll ? "all rows" : "uncertain rows")}");
 Console.WriteLine();
 Console.WriteLine("Booklet  Rows  Found  Date  Antigens  Dose  Auto  AutoOK  Review  Extra   Time");
 

@@ -1,16 +1,18 @@
 using System.Diagnostics;
 using VaccNav.Booklet.Analysis;
 using VaccNav.Booklet.Imaging;
+using VaccNav.Booklet.Normalize;
 using VaccNav.Booklet.Reading;
 
 namespace VaccNav.Booklet;
 
 /// <summary>
 /// Photos in, <see cref="BookletResult"/> out. Stateless: images live only in memory for the duration of the call.
-/// 1) prepare and split pages, 2) read each page, 3) read each row again from an enlarged crop (parallel),
+/// 1) prepare and split pages, 2) read each page, 3) read uncertain rows again from an enlarged crop (parallel),
 /// 4) fixed-logic analysis (normalise, consensus, plausibility, impact).
 /// </summary>
-public sealed class BookletPipeline(BookletReaders readers, BookletAnalyzer analyzer, BookletOptions options, TimeProvider time)
+public sealed class BookletPipeline(
+    BookletReaders readers, BookletAnalyzer analyzer, ProductCatalog catalog, BookletOptions options, TimeProvider time)
 {
     public DateOnly Today => options.Today ?? DateOnly.FromDateTime(time.GetLocalNow().Date);
 
@@ -59,6 +61,8 @@ public sealed class BookletPipeline(BookletReaders readers, BookletAnalyzer anal
         string dataUrl;
         using (var small = ImagePrep.Fit(crop, 900)) dataUrl = ImagePrep.ToDataUrl(small);
         if (!options.SecondPass) return new RowRead(first, null, dataUrl);
+        if (options.SecondPassOnlyUncertain && RowInterpreter.TrustedAfterOneReading(first, catalog, Today))
+            return new RowRead(first, null, dataUrl);
 
         var reader = readers.Secondary ?? readers.Primary;
         var second = await reader.ReadRowAsync(ImagePrep.ToJpeg(crop), ct);

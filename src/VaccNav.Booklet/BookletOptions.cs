@@ -13,6 +13,8 @@ public sealed class OllamaOptions
     public int TimeoutSeconds { get; set; } = 180;
     /// <summary>How long Ollama keeps the model loaded after a request.</summary>
     public string KeepAlive { get; set; } = "30m";
+    /// <summary>Load the model(s) into Ollama at startup, so the first booklet does not wait for it.</summary>
+    public bool WarmUp { get; set; } = true;
     public int NumCtx { get; set; } = 8192;
 }
 
@@ -21,6 +23,11 @@ public sealed class BookletOptions
 {
     /// <summary>Read every row a second time from an enlarged crop and compare (consensus). Slower, safer.</summary>
     public bool SecondPass { get; set; } = true;
+    /// <summary>
+    /// Skip the second reading for rows the analyzer trusts after one reading anyway (printed label, no problem flags).
+    /// Same result, fewer model calls. False: read every row twice.
+    /// </summary>
+    public bool SecondPassOnlyUncertain { get; set; } = true;
     /// <summary>Model calls running at the same time (Ollama also limits this with OLLAMA_NUM_PARALLEL).</summary>
     public int MaxParallel { get; set; } = 2;
     /// <summary>Photo width before splitting into pages.</summary>

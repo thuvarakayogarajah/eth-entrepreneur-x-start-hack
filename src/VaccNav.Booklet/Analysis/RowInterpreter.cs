@@ -70,6 +70,21 @@ public static class RowInterpreter
         return new RowReading(pass, date, product, source, notes, row.Legibility, flags);
     }
 
+    /// <summary>
+    /// True if the row is skipped in the second pass: the product comes from a printed label, the date is day-precise and
+    /// the first reading raises no flag that makes it uncertain. These are the rows the analyzer already accepts after one
+    /// reading (labels never get <see cref="Flags.SinglePass"/>), and the plausibility checks (label EXP, future date,
+    /// short interval…) still run on them. Handwriting, month- or year-only dates and any date, product or legibility
+    /// problem are still read twice. The birthdate is not known yet at this point.
+    /// </summary>
+    public static bool TrustedAfterOneReading(RowTranscript row, ProductCatalog catalog, DateOnly today)
+    {
+        var reading = Interpret("page", row, catalog, null, today);
+        return reading.Source == EntrySource.Label
+            && reading.Date.Precision == DatePrecision.Day
+            && reading.Flags.All(Flags.InfoOnly.Contains);
+    }
+
     private static bool HasQuestionMark(RowTranscript row) =>
         (row.DateRaw?.Contains('?') ?? false) || (row.ProductRaw?.Contains('?') ?? false) ||
         (row.Label?.Brand?.Contains('?') ?? false);
