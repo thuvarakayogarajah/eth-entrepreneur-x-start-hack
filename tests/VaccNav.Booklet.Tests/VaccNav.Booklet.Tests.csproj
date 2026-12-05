@@ -26,6 +26,8 @@
     <None Include="..\..\data\cantons.json;..\..\data\sources.json" LinkBase="data" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\data\rules\passages.json" LinkBase="data\rules" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\VaccNav.Engine.Tests\GoldenCases\booklets.yaml" LinkBase="GoldenCases" CopyToOutputDirectory="PreserveNewest" />
+    <!-- UI texts, to check that every flag has its reason in every language (R4.6). -->
+    <None Include="..\..\web\src\i18n\locales\*.json" LinkBase="locales" CopyToOutputDirectory="PreserveNewest" />
     <!-- Booklet photos: only for local image tests, never shipped. -->
     <None Include="..\..\data\pack\03_Vaccination_booklets\*.jpg" LinkBase="booklets" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

@@ -96,6 +96,13 @@ public class GoldenCaseTests
         }
         foreach (var (vaccine, expect) in c.Expect) Check(byVaccine[vaccine], expect);
 
+        // R4.5: every "I don't know" says where to check (except a question the person answers).
+        foreach (var a in result.Results.Where(a => a.Label is Label.Missing or Label.NoRule && a.Reasons[0].Key != "r.ask"))
+        {
+            Assert.Equal("r.whereToCheck", a.Reasons[^1].Key);
+            Assert.Contains(a.Sources, s => s.Doc == "L01");
+        }
+
         // Every result must rest on a source (a quoted passage or a "where to check" pointer), except "no dose on record".
         foreach (var a in result.Results.Where(a => a.Reasons[0].Key is not ("r.noEntry" or "r.ask" or "r.nodate" or "r.z2")))
         {

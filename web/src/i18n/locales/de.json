@@ -177,7 +177,34 @@
         "other": "Nicht verwendet."
       },
       "birthUnknown": "Unbekannt",
-      "birthHint": "Mit dem Geburtsdatum ist das Alter bei jeder Dosis genau bekannt (z. B. Tetanus-Intervall). Bitte im Büchlein prüfen."
+      "birthHint": "Mit dem Geburtsdatum ist das Alter bei jeder Dosis genau bekannt (z. B. Tetanus-Intervall). Bitte im Büchlein prüfen.",
+      "otherReading": "Andere Lesung",
+      "takeThis": "Diese übernehmen",
+      "whereToCheck": "Unklar? Im Büchlein nachsehen und die Person fragen. Sonst bei der Hausarztpraxis oder der früheren Impfstelle (Stempel im Büchlein) nachfragen."
+    },
+    "flag": {
+      "READINGS_DIFFER": "Zwei Lesungen ergeben Verschiedenes: bitte mit dem Büchlein vergleichen.",
+      "SINGLE_PASS": "Handschrift nur einmal gelesen: bitte mit dem Büchlein vergleichen.",
+      "ILLEGIBLE": "Nicht lesbar.",
+      "PARTLY_ILLEGIBLE": "Teilweise unleserlich.",
+      "DATE_MISSING": "Kein Datum gefunden.",
+      "DATE_AMBIGUOUS": "Das Datum lässt mehrere Lesarten zu; keine wird gewählt.",
+      "DATE_PARTIAL": "Nur Monat oder Jahr lesbar, kein genauer Tag.",
+      "DATE_IN_FUTURE": "Das Datum liegt nach heute: vermutlich falsch gelesen.",
+      "DATE_BEFORE_BIRTH": "Das Datum liegt vor der Geburt: vermutlich falsch gelesen.",
+      "DATE_EQUALS_LABEL_EXP": "Das Datum ist gleich dem Verfalldatum der Etikette (EXP {{exp}}): vermutlich verwechselt.",
+      "DATE_AFTER_LABEL_EXP": "Geimpft nach dem Verfalldatum der Etikette (EXP {{exp}}).",
+      "PRODUCT_UNKNOWN": "Der Name steht nicht in der Produkttabelle und wird nicht geraten.",
+      "PRODUCT_FUZZY": "Der Name ist nur ähnlich wie „{{product}}“ (Schreib- oder Lesefehler?).",
+      "PRODUCT_PARTIAL": "Neben dem erkannten Impfstoff steht ein unbekanntes Wort, das ein weiterer Impfstoff sein könnte.",
+      "LABEL_SUBTITLE_MISMATCH": "Markenname und Untertitel der Etikette passen nicht zusammen.",
+      "LABEL_HANDWRITING_MISMATCH": "Etikette und Handschrift nennen verschiedene Impfstoffe.",
+      "PAGE_HEADER_MISMATCH": "Die Seite heisst „{{header}}“, der Impfstoff passt nicht dazu. Gezählt wird der Impfstoff.",
+      "SHORT_INTERVAL": "Dieselbe Impfung weniger als 14 Tage neben einem anderen Eintrag: doppelt eingetragen oder falsch gelesen?",
+      "SAME_LOT_DIFFERENT_DATES": "Gleiche Charge an verschiedenen Tagen (möglich bei einer Packung mit mehreren Dosen).",
+      "COPIED": "Abgeschrieben, nicht der Originaleintrag.",
+      "PATIENT_REPORTED": "Nur Angabe der Person, ohne Nachweis.",
+      "other": "Bitte mit dem Büchlein vergleichen."
     }
   },
   "results": {
@@ -259,7 +286,8 @@
     "dtpPrimary": "Grundimmunisierung nicht vollständig (weniger als 3 Dosen): Nachholen braucht eine ärztliche Beurteilung.",
     "fdose2": "Grundimmunisierung: zweite Dosis ab {{d}} (1 Monat nach der ersten).",
     "fdose3": "Grundimmunisierung: dritte Dosis zwischen {{d1}} und {{d2}} (6–12 Monate nach der ersten).",
-    "seasonAssumption": "Annahme: die Grippesaison zählt ab 1. September (die Dokumente sagen nur «jährlich»)."
+    "seasonAssumption": "Annahme: die Grippesaison zählt ab 1. September (die Dokumente sagen nur «jährlich»).",
+    "whereToCheck": "Unklar: bei der Hausarztpraxis oder der früheren Impfstelle (Stempel im Büchlein) nachfragen. Fachinformationen: Infovac."
   },
   "c": {
     "ok": "Kanton erlaubt Apotheken-Impfung ab {{m}} Jahren (ohne Rezept).",

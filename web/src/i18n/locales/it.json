@@ -177,7 +177,34 @@
         "other": "Non utilizzata."
       },
       "birthUnknown": "Sconosciuta",
-      "birthHint": "Con la data di nascita l’età a ogni dose è esatta (p. es. intervallo antitetanico). Verificare nel libretto."
+      "birthHint": "Con la data di nascita l’età a ogni dose è esatta (p. es. intervallo antitetanico). Verificare nel libretto.",
+      "otherReading": "Altra lettura",
+      "takeThis": "Usare questa",
+      "whereToCheck": "Non è chiaro? Verificare nel libretto e chiedere alla persona. Altrimenti chiedere allo studio medico o al precedente luogo di vaccinazione (timbro nel libretto)."
+    },
+    "flag": {
+      "READINGS_DIFFER": "Due letture danno risultati diversi: confrontare con il libretto.",
+      "SINGLE_PASS": "Scrittura a mano letta una sola volta: confrontare con il libretto.",
+      "ILLEGIBLE": "Illeggibile.",
+      "PARTLY_ILLEGIBLE": "Parzialmente illeggibile.",
+      "DATE_MISSING": "Nessuna data trovata.",
+      "DATE_AMBIGUOUS": "La data si può leggere in più modi; nessuno viene scelto.",
+      "DATE_PARTIAL": "Leggibili solo mese o anno, non il giorno esatto.",
+      "DATE_IN_FUTURE": "La data è successiva a oggi: probabilmente letta male.",
+      "DATE_BEFORE_BIRTH": "La data è precedente alla nascita: probabilmente letta male.",
+      "DATE_EQUALS_LABEL_EXP": "La data è uguale alla scadenza dell’etichetta (EXP {{exp}}): probabilmente confusa.",
+      "DATE_AFTER_LABEL_EXP": "Vaccinazione dopo la scadenza dell’etichetta (EXP {{exp}}).",
+      "PRODUCT_UNKNOWN": "Il nome non è nella tabella dei prodotti e non viene indovinato.",
+      "PRODUCT_FUZZY": "Il nome è solo simile a «{{product}}» (errore di scrittura o di lettura?).",
+      "PRODUCT_PARTIAL": "Accanto al vaccino riconosciuto c’è una parola sconosciuta che potrebbe essere un altro vaccino.",
+      "LABEL_SUBTITLE_MISMATCH": "Nome commerciale e sottotitolo dell’etichetta non corrispondono.",
+      "LABEL_HANDWRITING_MISMATCH": "Etichetta e scrittura a mano indicano vaccini diversi.",
+      "PAGE_HEADER_MISMATCH": "La pagina si intitola «{{header}}», il vaccino non corrisponde. Conta il vaccino.",
+      "SHORT_INTERVAL": "La stessa vaccinazione a meno di 14 giorni da un’altra voce: inserita due volte o letta male?",
+      "SAME_LOT_DIFFERENT_DATES": "Stesso lotto in giorni diversi (possibile con una confezione multidose).",
+      "COPIED": "Ricopiata, non la voce originale.",
+      "PATIENT_REPORTED": "Solo dichiarazione della persona, senza prova.",
+      "other": "Confrontare con il libretto."
     }
   },
   "results": {
@@ -259,7 +286,8 @@
     "dtpPrimary": "Ciclo di base incompleto (meno di 3 dosi): il recupero richiede una valutazione medica.",
     "fdose2": "Ciclo di base: seconda dose dal {{d}} (1 mese dopo la prima).",
     "fdose3": "Ciclo di base: terza dose tra il {{d1}} e il {{d2}} (6–12 mesi dopo la prima).",
-    "seasonAssumption": "Ipotesi: la stagione influenzale conta dal 1° settembre (i documenti dicono solo «ogni anno»)."
+    "seasonAssumption": "Ipotesi: la stagione influenzale conta dal 1° settembre (i documenti dicono solo «ogni anno»).",
+    "whereToCheck": "Non è chiaro: chiedere allo studio medico o al precedente luogo di vaccinazione (timbro nel libretto). Informazioni specialistiche: Infovac."
   },
   "c": {
     "ok": "Il cantone consente la vaccinazione in farmacia dai {{m}} anni (senza ricetta).",

@@ -58,7 +58,7 @@ public sealed class RuleData
         return new SourceRef(p.Doc, m.Title, m.Version, m.Url, p.Page, p.Passage);
     }
 
-    /// <summary>Where to look it up when the rules do not answer the question.</summary>
+    /// <summary>Where to look it up when the rules do not answer the question (page 0: a web page, no page number).</summary>
     public SourceRef Pointer(string doc, int page)
     {
         var m = sources[doc];

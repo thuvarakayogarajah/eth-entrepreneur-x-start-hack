@@ -3,6 +3,7 @@ import {
   CheckIcon,
   CircleAlertIcon,
   CircleCheckIcon,
+  InfoIcon,
   LightbulbIcon,
   PenLineIcon,
   PencilIcon,
@@ -203,8 +204,32 @@ function EntryEditor({ e, decision, preset, onSave, onCancel }: {
   )
 }
 
-function EntryRow({ e, decision, problem, editing, onDecide, onEdit }: {
+/** Flags that are information only (they never make an entry uncertain; Flags.InfoOnly in the backend). */
+const INFO_FLAGS = ['SAME_LOT_DIFFERENT_DATES', 'COPIED', 'DATE_AFTER_LABEL_EXP']
+
+/** R4.6: why the entry is flagged, one sentence per flag, in the order of the list. */
+function FlagReasons({ e, header }: { e: BookletEntry; header: string | null }) {
+  const { t } = useTranslation()
+  if (e.flags.length === 0) return null
+  const params = { exp: e.label?.exp ?? '', header: header ?? '', product: e.product ?? '' }
+  return (
+    <ul className="mt-1.5 space-y-0.5 text-sm">
+      {[...e.flags]
+        .sort((a, b) => Number(INFO_FLAGS.includes(a)) - Number(INFO_FLAGS.includes(b)))
+        .map(f => (
+          <li key={f} className={cn('flex items-start gap-1.5', INFO_FLAGS.includes(f) ? 'text-muted-foreground' : 'text-status-doc')}>
+            <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+            {t(`booklet.flag.${f}`, { ...params, defaultValue: t('booklet.flag.other') })}
+          </li>
+        ))}
+    </ul>
+  )
+}
+
+function EntryRow({ e, header, decision, problem, editing, onDecide, onEdit }: {
   e: BookletEntry
+  /** Printed header of the entry's page, for the page-header hint. */
+  header: string | null
   decision: EntryDecision | undefined
   /** Why the confirmed entry could not be used (from the backend's checks). */
   problem: string | undefined
@@ -284,6 +309,42 @@ function EntryRow({ e, decision, problem, editing, onDecide, onEdit }: {
         )}
         {decision?.changed && current.product && <span className="text-muted-foreground">({current.product})</span>}
       </div>
+
+      {/* R4.6: the reason for every flag, while the entry is still to be checked. */}
+      {(open || editing) && <FlagReasons e={e} header={header} />}
+
+      {/* R4.1: the other reading, as read, to take over with one click. */}
+      {open && !editing &&
+        e.alternatives.map(alt => (
+          <div key={alt.pass} className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm">
+            <span className="text-muted-foreground">{t('booklet.review.otherReading')}:</span>
+            <span className="font-bold">
+              <DateCell date={alt.date} decision={{ ...asRead(e), date: alt.date.value, precision: alt.date.precision }} />
+            </span>
+            <span>
+              · {alt.product ?? t('booklet.list.unmapped')}
+              {alt.antigens.length > 0 && ` (${alt.antigens.map(a => t(`antigen.${a}`, { defaultValue: a })).join(', ')})`}
+            </span>
+            {alt.date.value && alt.antigens.length > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  onDecide({
+                    include: true,
+                    date: alt.date.value,
+                    precision: alt.date.precision,
+                    antigens: alt.antigens,
+                    product: alt.product,
+                    changed: true,
+                  })
+                }
+              >
+                {t('booklet.review.takeThis')}
+              </Button>
+            )}
+          </div>
+        ))}
 
       {/* Unknown product: what it might be, by the written name only. Nothing counts until the pharmacist picks it. */}
       {open && !editing && e.suggestions.length > 0 && (
@@ -641,11 +702,18 @@ export function BookletEntries({ result, review, onReview, onApply }: {
               {t('booklet.review.confirmNoImpact', { count: noImpact.length })}
             </Button>
           )}
+          {entries.some(e => e.confidence === 'NeedsReview') && (
+            <p className="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground">
+              <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+              {t('booklet.review.whereToCheck')}
+            </p>
+          )}
           <ul className="mt-2 space-y-2">
             {entries.map(e => (
               <EntryRow
                 key={e.id}
                 e={e}
+                header={result.pages.find(p => p.page === e.page)?.header ?? null}
                 decision={review.decisions[e.id]}
                 problem={problems.get(e.id)}
                 editing={editing === e.id}
