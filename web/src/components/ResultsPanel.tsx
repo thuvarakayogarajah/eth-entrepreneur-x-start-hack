@@ -201,11 +201,12 @@ export function ResultsPanel({ error, results, questions, answers, onAnswer, sto
         const { Icon } = GROUP_STYLE[g]
         return (
           <section key={g} id={`group-${g}`} aria-labelledby={`group-${g}-title`} className="scroll-mt-4">
-            <h3 id={`group-${g}-title`} className="mb-2 flex items-center gap-2 font-bold text-muted-foreground">
-              <Icon aria-hidden className="size-5" />
-              {t(`group.${g}`)} · {items.length}
+            <h3 id={`group-${g}-title`} className="mb-3 flex items-center gap-2.5 text-2xl font-bold">
+              <Icon aria-hidden className="size-7 text-muted-foreground" />
+              {t(`group.${g}`)}
+              <span className="text-muted-foreground">· {items.length}</span>
             </h3>
-            <ul className="grid grid-flow-row-dense gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+            <ul className="grid grid-flow-row-dense gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {items.map(a => (
                 <VaccineCard
                   key={a.v}

@@ -35,7 +35,8 @@
     "useAge": "Alter {{a}} übernehmen",
     "autoimmune": "Autoimmunerkrankung",
     "situations": "Besondere Situation",
-    "situationsHint": "Nur antippen, wenn es zutrifft. Das Ergebnis zeigt, ob die Apotheke handeln darf."
+    "situationsHint": "Nur antippen, wenn es zutrifft. Das Ergebnis zeigt, ob die Apotheke handeln darf.",
+    "hasRecord": "Impfausweis vorhanden"
   },
   "history": {
     "title": "Impfgeschichte",
@@ -63,7 +64,8 @@
     "needDate": "Datum der letzten Dosis eintragen.",
     "notVaccinated": "Nicht geimpft",
     "vaccinated": "Geimpft",
-    "fromBooklet": "aus dem Büchlein"
+    "fromBooklet": "aus dem Büchlein",
+    "orManual": "oder von Hand eintragen"
   },
   "results": {
     "title": "Ergebnis für alle Impfungen",

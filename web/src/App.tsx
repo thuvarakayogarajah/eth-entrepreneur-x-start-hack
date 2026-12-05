@@ -166,7 +166,7 @@ function App() {
           }} onExample={loadExample} />
         </main>
       ) : (
-        <main className={cn('mx-auto px-4 py-6 sm:px-6 print:hidden', step === 'overview' ? 'max-w-7xl' : 'max-w-3xl')}>
+        <main className={cn('mx-auto px-4 py-6 sm:px-6 print:hidden', { person: 'max-w-4xl', history: 'max-w-6xl', questions: 'max-w-3xl', overview: 'max-w-7xl' }[step])}>
           <Stepper steps={steps} current={step} onGo={go} />
           <h1 id="step-title" tabIndex={-1} className="sr-only">
             {t(`steps.${step}`)}

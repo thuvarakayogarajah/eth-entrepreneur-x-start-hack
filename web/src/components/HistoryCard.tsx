@@ -79,7 +79,14 @@ export function HistoryCard({ value, onChange, focus, missing }: {
 
         {/* One block per vaccine: vaccinated or not; if vaccinated, only the last dose and how many doses
             (the engine needs nothing else, except the first TBE dose when there are exactly two). */}
-        <ul className="mt-5 space-y-2">
+        {/* Or type it in: the same history, without a photo. */}
+        <div className="mt-6 flex items-center gap-3 text-sm font-bold text-muted-foreground">
+          <span aria-hidden className="h-px flex-1 bg-border" />
+          {t('history.orManual')}
+          <span aria-hidden className="h-px flex-1 bg-border" />
+        </div>
+
+        <ul className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
           {historyRows(history, missing).map(({ v, rec, none, vaccinated, needed }) => {
             const name = t(`vaccine.${v}`)
             const future = (d: string) => !!d && d > REFERENCE_DATE

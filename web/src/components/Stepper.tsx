@@ -10,7 +10,7 @@ export function Stepper({ steps, current, onGo }: { steps: Step[]; current: Scre
   const at = steps.indexOf(current as Step)
   return (
     <nav aria-label={t('steps.label')}>
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-2">
+      <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2">
         {steps.map((s, i) => {
           const isCurrent = s === current
           const done = at > i

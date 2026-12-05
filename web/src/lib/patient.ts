@@ -16,7 +16,8 @@ export type PatientState = {
   autoimmune: boolean | null
   /** Special situations ticked at the counter (e.g. tetanus after an injury). */
   situations: Situation[]
-  noRecord: boolean
+  /** Vaccination record present? true = no record (doctor needed), false = has one, null = not asked yet. */
+  noRecord: boolean | null
   /** Per vaccine: last dose date and number of doses (0 = confirmed never vaccinated), typed or from the booklet. */
   history: History
   /** Booklet pages in page order (memory only). */
@@ -37,7 +38,7 @@ export const EMPTY_PATIENT: PatientState = {
   dtpPrimary: null,
   autoimmune: null,
   situations: [],
-  noRecord: false,
+  noRecord: null,
   history: {},
   photos: [],
   booklet: null,
@@ -71,7 +72,7 @@ export function toRequest(s: PatientState, canton: string): AssessRequest {
     dtpPrimary: s.dtpPrimary,
     autoimmune: s.autoimmune,
     situations: s.situations,
-    noRecord: s.noRecord,
+    noRecord: s.noRecord === true,
     entries: toEntries(s.history),
     none: noneOf(s.history),
     birthdate: birthdateFits(s) ? s.birthdate : null,

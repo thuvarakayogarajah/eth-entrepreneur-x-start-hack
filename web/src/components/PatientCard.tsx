@@ -1,7 +1,7 @@
-import { BookOpenIcon, CircleAlertIcon, FileXIcon, MinusIcon, PlusIcon, TriangleAlertIcon } from 'lucide-react'
+import { BookOpenIcon, CircleAlertIcon, MinusIcon, PlusIcon, TriangleAlertIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { RiskQuestion } from '@/components/RiskQuestion'
+import { RiskQuestion, YesNoQuestion } from '@/components/RiskQuestion'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -38,10 +38,10 @@ export function PatientCard({ value, onChange, extraChecks = [] }: {
       <CardContent>
         <h2 className="text-lg font-bold">{t('patient.title')}</h2>
 
-        <label htmlFor="age" className="mt-3 block text-sm font-bold">
+        <label htmlFor="age" className="mt-3 block text-center text-sm font-bold">
           {t('patient.age')}
         </label>
-        <div className="mt-1.5 flex items-center gap-2">
+        <div className="mt-1.5 flex items-center justify-center gap-2">
           <Button variant="outline" className="size-14 shrink-0" aria-label={t('patient.decrease')} onClick={() => step(-1)}>
             <MinusIcon aria-hidden className="size-6" />
           </Button>
@@ -100,22 +100,18 @@ export function PatientCard({ value, onChange, extraChecks = [] }: {
 
         <fieldset className="mt-5">
           <legend className="text-sm font-bold">{t('patient.checks')}</legend>
-          <div className="mt-2 space-y-2">
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {[...PERSON_CHECKS, ...extraChecks].map(f => (
               <RiskQuestion key={f} idPrefix="pc" flag={f} value={value[f]} onChange={v => onChange({ [f]: v })} />
             ))}
-            <button
-              type="button"
-              aria-pressed={value.noRecord}
-              onClick={() => onChange({ noRecord: !value.noRecord })}
-              className={cn(
-                'flex min-h-12 w-full items-center gap-3 rounded-lg border-2 px-3 py-2 text-left font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                value.noRecord ? 'border-status-doc bg-status-doc-bg text-status-doc' : 'border-border bg-background hover:bg-muted',
-              )}
-            >
-              <FileXIcon aria-hidden className="size-5 shrink-0" />
-              {t('patient.noRecord')}
-            </button>
+            <YesNoQuestion
+              id="pc-record"
+              label="patient.hasRecord"
+              Icon={BookOpenIcon}
+              value={value.noRecord === null ? null : !value.noRecord}
+              onChange={v => onChange({ noRecord: v === null ? null : !v })}
+              caution={false}
+            />
           </div>
         </fieldset>
 
@@ -123,7 +119,7 @@ export function PatientCard({ value, onChange, extraChecks = [] }: {
         <fieldset className="mt-5">
           <legend className="text-sm font-bold">{t('patient.situations')}</legend>
           <p className="text-xs text-muted-foreground">{t('patient.situationsHint')}</p>
-          <div className="mt-2 grid gap-2">
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {SITUATIONS.map(s => {
               const on = value.situations.includes(s)
               return (

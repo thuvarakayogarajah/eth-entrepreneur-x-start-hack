@@ -20,10 +20,24 @@ export function RiskQuestion({ flag, value, onChange, idPrefix }: {
   onChange: (v: boolean | null) => void
   idPrefix: string
 }) {
+  const { label, Icon } = RISK_META[flag]
+  return <YesNoQuestion id={`${idPrefix}-${flag}`} label={label} Icon={Icon} value={value} onChange={onChange} caution={true} />
+}
+
+/**
+ * A yes / no question. `caution` is the answer that calls for care (shown in the doctor colour): "yes" for a risk,
+ * "no" for "vaccination record present?".
+ */
+export function YesNoQuestion({ id, label, Icon, value, onChange, caution }: {
+  id: string
+  label: string
+  Icon: LucideIcon
+  value: boolean | null
+  onChange: (v: boolean | null) => void
+  caution: boolean
+}) {
   const { t } = useTranslation()
   const { play } = useSound()
-  const { label, Icon } = RISK_META[flag]
-  const labelId = `${idPrefix}-${flag}`
   const option = (answer: boolean) => {
     const on = value === answer
     return (
@@ -37,7 +51,7 @@ export function RiskQuestion({ flag, value, onChange, idPrefix }: {
         className={cn(
           'min-h-11 min-w-14 rounded-md px-3 text-sm font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
           on
-            ? answer
+            ? answer === caution
               ? 'bg-status-doc text-white dark:text-black'
               : 'bg-primary text-primary-foreground'
             : 'text-foreground hover:bg-muted',
@@ -51,15 +65,15 @@ export function RiskQuestion({ flag, value, onChange, idPrefix }: {
     <div
       className={cn(
         'flex items-center gap-3 rounded-lg border-2 py-1.5 pr-1.5 pl-3',
-        value === null ? 'border-dashed border-status-unk' : value ? 'border-status-doc bg-status-doc-bg' : 'border-border',
+        value === null ? 'border-dashed border-status-unk' : value === caution ? 'border-status-doc bg-status-doc-bg' : 'border-border',
       )}
     >
       <Icon aria-hidden className="size-5 shrink-0" />
-      <span id={labelId} className="mr-auto font-bold">
+      <span id={id} className="mr-auto font-bold">
         {t(label)}
         {value === null && <span className="block text-xs font-normal text-muted-foreground">{t('patient.notAsked')}</span>}
       </span>
-      <div role="group" aria-labelledby={labelId} className="flex gap-1 rounded-lg border bg-background p-0.5">
+      <div role="group" aria-labelledby={id} className="flex gap-1 rounded-lg border bg-background p-0.5">
         {option(true)}
         {option(false)}
       </div>

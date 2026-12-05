@@ -35,7 +35,8 @@
     "useAge": "Usare l’età {{a}}",
     "autoimmune": "Malattia autoimmune",
     "situations": "Situazione particolare",
-    "situationsHint": "Selezionare solo se pertinente. Il risultato indica se la farmacia può agire."
+    "situationsHint": "Selezionare solo se pertinente. Il risultato indica se la farmacia può agire.",
+    "hasRecord": "Libretto delle vaccinazioni disponibile"
   },
   "history": {
     "title": "Storia vaccinale",
@@ -63,7 +64,8 @@
     "needDate": "Inserire la data dell’ultima dose.",
     "notVaccinated": "Non vaccinato",
     "vaccinated": "Vaccinato",
-    "fromBooklet": "dal libretto"
+    "fromBooklet": "dal libretto",
+    "orManual": "oppure inserire a mano"
   },
   "results": {
     "title": "Risultato per tutti i vaccini",

@@ -35,7 +35,8 @@
     "useAge": "Use age {{a}}",
     "autoimmune": "Autoimmune disease",
     "situations": "Special situation",
-    "situationsHint": "Tap only if it applies. The result shows whether the pharmacy may act."
+    "situationsHint": "Tap only if it applies. The result shows whether the pharmacy may act.",
+    "hasRecord": "Vaccination record available"
   },
   "history": {
     "title": "Vaccination history",
@@ -63,7 +64,8 @@
     "needDate": "Enter the date of the last dose.",
     "notVaccinated": "Not vaccinated",
     "vaccinated": "Vaccinated",
-    "fromBooklet": "from the booklet"
+    "fromBooklet": "from the booklet",
+    "orManual": "or enter by hand"
   },
   "results": {
     "title": "Results for all vaccines",
