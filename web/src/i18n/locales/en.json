@@ -31,7 +31,7 @@
   },
   "history": {
     "title": "Vaccination history",
-    "hint": "For each vaccine, enter only the last dose and the number of doses, by hand or from a photo of the booklet. Highlighted vaccines are still needed for the recommendation.",
+    "hint": "For each vaccine, choose “Vaccinated” or “Not vaccinated”; if vaccinated, enter only the last dose and the number of doses (by hand or from a photo of the booklet). Highlighted vaccines are still needed for the recommendation.",
     "add": "Enter last dose",
     "vaccine": "Vaccine",
     "date": "Date",
@@ -44,8 +44,7 @@
     "photoAlt": "Photo of the vaccination booklet",
     "zoom": "Enlarge photo",
     "close": "Close",
-    "none": "Never vaccinated",
-    "noneConfirmed": "Confirmed: never vaccinated",
+    "noneConfirmed": "Confirmed: not vaccinated",
     "doseShort": "No.",
     "takePhoto": "Take photo",
     "choosePhoto": "Choose photo",
@@ -57,7 +56,9 @@
     "count": "Number of doses",
     "firstDose": "Date of the 1st dose",
     "firstDoseHint": "Needed for the 3rd dose (6–12 months after the first).",
-    "needDate": "Enter the date of the last dose."
+    "needDate": "Enter the date of the last dose.",
+    "notVaccinated": "Not vaccinated",
+    "vaccinated": "Vaccinated"
   },
   "results": {
     "title": "Results for all vaccines",

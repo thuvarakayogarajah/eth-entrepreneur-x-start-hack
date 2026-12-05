@@ -17,3 +17,12 @@ test('rows say what the results still need and what was confirmed as never given
   expect(by.rsv.none).toBe(true)
   expect(by.rsv.needed).toBe(false)
 })
+
+test('only history gaps mark a vaccine in the history, not open risk questions', async () => {
+  const { needsHistory } = await import('./historyRows')
+  const a = (label: string, keys: string[]) => ({ label, reasons: keys.map(key => ({ key })) }) as never
+  expect(needsHistory(a('missing', ['r.noEntry']))).toBe(true)
+  expect(needsHistory(a('missing', ['r.nodate']))).toBe(true)
+  expect(needsHistory(a('missing', ['r.ask', 'r.ask']))).toBe(false)
+  expect(needsHistory(a('booster', ['r.td']))).toBe(false)
+})

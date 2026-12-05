@@ -11,7 +11,8 @@ import { ResultsPanel } from '@/components/ResultsPanel'
 import { Button } from '@/components/ui/button'
 import { PERSON_CHECKS, REFERENCE_DATE, RISK_FLAGS, type Vaccine } from '@/lib/rules'
 import { formatDate } from '@/lib/messages'
-import { EMPTY_RECORD, noneOf } from '@/lib/history'
+import { EMPTY_RECORD, noneOf, VACCINATED } from '@/lib/history'
+import { needsHistory } from '@/lib/historyRows'
 import { EMPTY_PATIENT, ageError, toRequest, type PatientState } from '@/lib/patient'
 import { rose } from '@/lib/soundEvents'
 import { useAssessment } from '@/lib/useAssessment'
@@ -81,7 +82,7 @@ function App() {
 
   function addDose(v: Vaccine) {
     const rec = patient.history[v]
-    if (!rec || rec.count === 0) update({ history: { ...patient.history, [v]: { ...EMPTY_RECORD } } })
+    if (!rec || !rec.count) update({ history: { ...patient.history, [v]: { ...VACCINATED } } })
     setFocus(f => ({ v, k: (f?.k ?? 0) + 1 }))
   }
 
@@ -99,9 +100,9 @@ function App() {
       dtpPrimary: true,
       noRecord: false,
       history: {
-        dtp_booster: { last: '2014-05-10', count: null, first: '' },
+        dtp_booster: { last: '2014-05-10', count: 1, first: '' },
         tbe: { last: '2019-03-02', count: 3, first: '' },
-        influenza: { last: '2025-10-20', count: null, first: '' },
+        influenza: { last: '2025-10-20', count: 1, first: '' },
       },
     })
     if (!canton) chooseCanton('ZH')
@@ -142,7 +143,7 @@ function App() {
       <main className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
         <div className="space-y-5">
           <PatientCard value={patient} onChange={update} extraChecks={extraChecks} />
-          <HistoryCard value={patient} onChange={update} focus={focus} missing={results.filter(r => r.label === 'missing').map(r => r.v)} />
+          <HistoryCard value={patient} onChange={update} focus={focus} missing={results.filter(needsHistory).map(r => r.v)} />
         </div>
         <ResultsPanel
           error={assessment.error}

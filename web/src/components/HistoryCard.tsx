@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { BanIcon, CameraIcon, CircleAlertIcon, CircleHelpIcon, ImageUpIcon, Trash2Icon, Undo2Icon, XIcon, ZoomInIcon } from 'lucide-react'
+import { BanIcon, CameraIcon, CircleAlertIcon, CircleHelpIcon, ImageUpIcon, MinusIcon, PlusIcon, SyringeIcon, Trash2Icon, Undo2Icon, XIcon, ZoomInIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { CameraCapture } from '@/components/CameraCapture'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { needsFirstDate, type VaccineHistory } from '@/lib/history'
+import { EMPTY_RECORD, MAX_DOSES, needsFirstDate, stepCount, VACCINATED, type VaccineHistory } from '@/lib/history'
 import { historyRows } from '@/lib/historyRows'
 import { REFERENCE_DATE, type Vaccine } from '@/lib/rules'
 import type { PatientState } from '@/lib/patient'
@@ -139,14 +139,16 @@ export function HistoryCard({ value, onChange, focus, missing }: {
           )}
         </div>
 
-        {/* One block per vaccine: only the last dose and how many doses; the engine needs nothing else
-            (except the first TBE dose when there are exactly two). */}
+        {/* One block per vaccine: vaccinated or not; if vaccinated, only the last dose and how many doses
+            (the engine needs nothing else, except the first TBE dose when there are exactly two). */}
         <ul className="mt-5 space-y-2">
           {historyRows(history, missing).map(({ v, rec, none, needed }) => {
             const name = t(`vaccine.${v}`)
             const future = (d: string) => !!d && d > REFERENCE_DATE
             const set = (patch: Partial<VaccineHistory>) => setRecord(v, { ...rec, ...patch })
-            const filled = !!rec.last || rec.count !== null
+            // Nothing chosen yet: ask "vaccinated or not" first; the date and dose count only follow "vaccinated".
+            const vaccinated = (rec.count ?? 0) > 0 || !!rec.last
+            const count = rec.count ?? 1
             return (
               <li key={v} className={cn('rounded-lg border p-3', needed && 'border-l-4 border-l-status-unk bg-status-unk-bg/40')}>
                 <div className="flex items-start gap-2">
@@ -159,30 +161,38 @@ export function HistoryCard({ value, onChange, focus, missing }: {
                       </span>
                     )}
                   </span>
-                  {!none && !filled && (
-                    <Button variant="ghost" size="sm" className="shrink-0" onClick={() => set({ last: '', count: 0, first: '' })}>
-                      <BanIcon aria-hidden />
-                      {t('history.none')}
-                    </Button>
-                  )}
-                  {filled && !none && (
-                    <Button variant="ghost" size="icon" className="shrink-0" aria-label={`${t('history.remove')}: ${name}`} onClick={() => setRecord(v, null)}>
-                      <XIcon aria-hidden />
+                  {(vaccinated || none) && (
+                    <Button variant="ghost" size="sm" className="shrink-0" aria-label={`${t('app.undo')}: ${name}`} onClick={() => setRecord(v, null)}>
+                      <Undo2Icon aria-hidden />
+                      {t('app.undo')}
                     </Button>
                   )}
                 </div>
 
                 {none ? (
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                  <p className="mt-2 flex items-center gap-2 text-sm font-bold">
                     <BanIcon aria-hidden className="size-4 text-muted-foreground" />
-                    <span className="font-bold">{t('history.noneConfirmed')}</span>
-                    <Button variant="ghost" size="sm" onClick={() => setRecord(v, null)}>
-                      <Undo2Icon aria-hidden />
-                      {t('app.undo')}
+                    {t('history.noneConfirmed')}
+                  </p>
+                ) : !vaccinated ? (
+                  <div role="group" aria-label={name} className="mt-2 grid grid-cols-2 gap-2">
+                    <Button variant="outline" onClick={() => setRecord(v, { ...EMPTY_RECORD, count: 0 })}>
+                      <BanIcon aria-hidden />
+                      {t('history.notVaccinated')}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setRecord(v, { ...VACCINATED })
+                        requestAnimationFrame(() => document.getElementById(`last-${v}`)?.focus())
+                      }}
+                    >
+                      <SyringeIcon aria-hidden />
+                      {t('history.vaccinated')}
                     </Button>
                   </div>
                 ) : (
-                  <div className="mt-2 grid grid-cols-[minmax(0,1fr)_7rem] gap-x-2 gap-y-1">
+                  <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1">
                     <label htmlFor={`last-${v}`} className="text-xs font-bold text-muted-foreground">{t('history.lastDose')}</label>
                     <label htmlFor={`count-${v}`} className="text-xs font-bold text-muted-foreground">{t('history.count')}</label>
                     <Input
@@ -193,16 +203,36 @@ export function HistoryCard({ value, onChange, focus, missing }: {
                       value={rec.last}
                       onChange={ev => set({ last: ev.target.value })}
                     />
-                    <Input
-                      id={`count-${v}`}
-                      type="number"
-                      inputMode="numeric"
-                      min={0}
-                      max={10}
-                      placeholder={t('history.optional')}
-                      value={rec.count ?? ''}
-                      onChange={ev => set({ count: ev.target.value === '' ? null : Math.max(0, Math.round(Number(ev.target.value))) })}
-                    />
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        aria-label={`${t('history.count')} −1`}
+                        disabled={count <= 1}
+                        onClick={() => set({ count: stepCount(rec.count, -1) })}
+                      >
+                        <MinusIcon aria-hidden />
+                      </Button>
+                      <Input
+                        id={`count-${v}`}
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        max={MAX_DOSES}
+                        className="w-12 text-center"
+                        value={count}
+                        onChange={ev => set({ count: ev.target.value === '' ? 1 : stepCount(Math.round(Number(ev.target.value)), 0) })}
+                      />
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        aria-label={`${t('history.count')} +1`}
+                        disabled={count >= MAX_DOSES}
+                        onClick={() => set({ count: stepCount(rec.count, 1) })}
+                      >
+                        <PlusIcon aria-hidden />
+                      </Button>
+                    </div>
                     {needsFirstDate(v, rec) && (
                       <div className="col-span-2 mt-2">
                         <label htmlFor={`first-${v}`} className="text-xs font-bold text-muted-foreground">{t('history.firstDose')}</label>
@@ -224,9 +254,7 @@ export function HistoryCard({ value, onChange, focus, missing }: {
                         {t('err.date')}
                       </p>
                     )}
-                    {!rec.last && (rec.count ?? 0) > 0 && (
-                      <p className="col-span-2 mt-1 text-sm font-bold text-status-unk">{t('history.needDate')}</p>
-                    )}
+                    {!rec.last && <p className="col-span-2 mt-1 text-sm font-bold text-status-unk">{t('history.needDate')}</p>}
                   </div>
                 )}
               </li>

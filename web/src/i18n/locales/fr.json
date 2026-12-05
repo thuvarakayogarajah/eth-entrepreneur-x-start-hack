@@ -31,7 +31,7 @@
   },
   "history": {
     "title": "Historique vaccinal",
-    "hint": "Pour chaque vaccin, saisir seulement la dernière dose et le nombre de doses, à la main ou depuis la photo du carnet. Les vaccins marqués manquent encore pour la recommandation.",
+    "hint": "Pour chaque vaccin, choisir « Vacciné » ou « Non vacciné » ; si vacciné, saisir seulement la dernière dose et le nombre de doses (à la main ou depuis la photo du carnet). Les vaccins marqués manquent encore pour la recommandation.",
     "add": "Saisir la dernière dose",
     "vaccine": "Vaccin",
     "date": "Date",
@@ -44,8 +44,7 @@
     "photoAlt": "Photo du carnet de vaccination",
     "zoom": "Agrandir la photo",
     "close": "Fermer",
-    "none": "Jamais vacciné",
-    "noneConfirmed": "Confirmé : jamais vacciné",
+    "noneConfirmed": "Confirmé : non vacciné",
     "doseShort": "N°",
     "takePhoto": "Prendre une photo",
     "choosePhoto": "Choisir une photo",
@@ -57,7 +56,9 @@
     "count": "Nombre de doses",
     "firstDose": "Date de la 1re dose",
     "firstDoseHint": "Nécessaire pour la 3e dose (6–12 mois après la première).",
-    "needDate": "Saisir la date de la dernière dose."
+    "needDate": "Saisir la date de la dernière dose.",
+    "notVaccinated": "Non vacciné",
+    "vaccinated": "Vacciné"
   },
   "results": {
     "title": "Résultat pour tous les vaccins",

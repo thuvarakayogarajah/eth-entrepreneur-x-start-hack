@@ -31,7 +31,7 @@
   },
   "history": {
     "title": "Storia vaccinale",
-    "hint": "Per ogni vaccino, inserire solo l’ultima dose e il numero di dosi, a mano o dalla foto del libretto. I vaccini evidenziati servono ancora per la raccomandazione.",
+    "hint": "Per ogni vaccino scegliere «Vaccinato» o «Non vaccinato»; se vaccinato, inserire solo l’ultima dose e il numero di dosi (a mano o dalla foto del libretto). I vaccini evidenziati servono ancora per la raccomandazione.",
     "add": "Inserire l’ultima dose",
     "vaccine": "Vaccino",
     "date": "Data",
@@ -44,8 +44,7 @@
     "photoAlt": "Foto del libretto vaccinale",
     "zoom": "Ingrandisci la foto",
     "close": "Chiudi",
-    "none": "Mai vaccinato",
-    "noneConfirmed": "Confermato: mai vaccinato",
+    "noneConfirmed": "Confermato: non vaccinato",
     "doseShort": "N.",
     "takePhoto": "Scatta una foto",
     "choosePhoto": "Scegli una foto",
@@ -57,7 +56,9 @@
     "count": "Numero di dosi",
     "firstDose": "Data della 1a dose",
     "firstDoseHint": "Necessaria per la 3a dose (6–12 mesi dopo la prima).",
-    "needDate": "Inserire la data dell’ultima dose."
+    "needDate": "Inserire la data dell’ultima dose.",
+    "notVaccinated": "Non vaccinato",
+    "vaccinated": "Vaccinato"
   },
   "results": {
     "title": "Risultato per tutti i vaccini",

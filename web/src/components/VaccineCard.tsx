@@ -133,7 +133,7 @@ export function VaccineCard({ a, canton, open, onToggle, onAddDose, noneConfirme
               </Button>
               <Button variant="outline" onClick={() => onNone(true)}>
                 <BanIcon aria-hidden />
-                {t('history.none')}
+                {t('history.notVaccinated')}
               </Button>
             </div>
           )}

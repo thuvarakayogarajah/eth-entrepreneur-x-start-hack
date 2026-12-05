@@ -30,3 +30,12 @@ test('0 doses means confirmed never vaccinated, and sends no entry', () => {
   expect(noneOf(h)).toEqual(['pneumococcal'])
   expect(toEntries(h)).toEqual([])
 })
+
+test('"vaccinated" starts at 1 dose; the stepper stays between 1 and 10 (0 is "not vaccinated")', async () => {
+  const { VACCINATED, stepCount } = await import('./history')
+  expect(VACCINATED).toEqual({ last: '', count: 1, first: '' })
+  expect(stepCount(1, -1)).toBe(1)
+  expect(stepCount(1, 1)).toBe(2)
+  expect(stepCount(10, 1)).toBe(10)
+  expect(stepCount(null, 1)).toBe(2)
+})
