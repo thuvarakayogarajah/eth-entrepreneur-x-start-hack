@@ -20,7 +20,7 @@ export function Backdrop() {
             src={`${import.meta.env.BASE_URL}brand/deco/${g.src}-${t}.png`}
             alt=""
             draggable={false}
-            className={`germ-float absolute select-none ${t === 'light' ? 'drop-shadow-[0_20px_40px_rgb(110_100_220/0.22)] dark:hidden' : 'hidden opacity-55 dark:block'} ${g.className}`}
+            className={`germ-float absolute select-none ${t === 'light' ? 'dark:hidden' : 'hidden opacity-70 dark:block'} ${g.className}`}
           />
         )),
       )}
