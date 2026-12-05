@@ -11,8 +11,7 @@
     "cleared": "Données effacées.",
     "undo": "Annuler",
     "loadExample": "Charger un exemple",
-    "sound": "Sons",
-    "theme": "Affichage"
+    "sound": "Sons"
   },
   "patient": {
     "title": "Personne",
@@ -516,8 +515,7 @@
     "tetanusNoPrimary": "Prophylaxie antitétanique après une blessure : primovaccination incomplète. Un médecin est nécessaire."
   },
   "theme": {
-    "system": "Automatique",
-    "light": "Clair",
-    "dark": "Sombre"
+    "toLight": "Affichage clair",
+    "toDark": "Affichage sombre"
   }
 }

@@ -11,8 +11,7 @@
     "cleared": "Dati cancellati.",
     "undo": "Annulla",
     "loadExample": "Carica un esempio",
-    "sound": "Suoni",
-    "theme": "Aspetto"
+    "sound": "Suoni"
   },
   "patient": {
     "title": "Persona",
@@ -516,8 +515,7 @@
     "tetanusNoPrimary": "Profilassi antitetanica dopo una ferita: vaccinazione di base incompleta. Serve un medico."
   },
   "theme": {
-    "system": "Automatico",
-    "light": "Chiaro",
-    "dark": "Scuro"
+    "toLight": "Modalità chiara",
+    "toDark": "Modalità scura"
   }
 }

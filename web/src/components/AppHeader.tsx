@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { MapPinIcon, MonitorIcon, MoonIcon, RotateCcwIcon, SunIcon, SyringeIcon, UserPlusIcon, Volume2Icon, VolumeXIcon } from 'lucide-react'
+import { MapPinIcon, MoonIcon, RotateCcwIcon, SunIcon, SyringeIcon, UserPlusIcon, Volume2Icon, VolumeXIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { CantonFlag } from '@/components/CantonPicker'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { languages } from '@/i18n'
-import { applyTheme, nextTheme, readThemePref, writeThemePref, type ThemePref } from '@/lib/theme'
+import { applyTheme, currentTheme, nextTheme, writeThemePref, type Theme } from '@/lib/theme'
 import { useSound } from '@/lib/useSound'
 import { cn } from '@/lib/utils'
 
@@ -37,9 +37,10 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo 
   const { t, i18n } = useTranslation()
   const sound = useSound()
   const SoundIcon = sound.enabled ? Volume2Icon : VolumeXIcon
-  const [theme, setTheme] = useState<ThemePref>(readThemePref)
-  const ThemeIcon = { system: MonitorIcon, light: SunIcon, dark: MoonIcon }[theme]
-  const cycleTheme = () => {
+  const [theme, setTheme] = useState<Theme>(currentTheme)
+  // The icon shows what a click switches to.
+  const ThemeIcon = theme === 'dark' ? SunIcon : MoonIcon
+  const toggleTheme = () => {
     const next = nextTheme(theme)
     setTheme(next)
     writeThemePref(next)
@@ -99,14 +100,14 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo 
           </Button>
         )}
 
-        {/* Theme, icon only, top right. Cycles automatic (device setting) -> light -> dark; the tooltip names the mode. */}
+        {/* Light / dark, icon only, top right. */}
         <Button
           variant="outline"
           size="icon"
           className="size-10"
-          aria-label={`${t('app.theme')}: ${t(`theme.${theme}`)}`}
-          title={`${t('app.theme')}: ${t(`theme.${theme}`)}`}
-          onClick={cycleTheme}
+          aria-label={t(theme === 'dark' ? 'theme.toLight' : 'theme.toDark')}
+          title={t(theme === 'dark' ? 'theme.toLight' : 'theme.toDark')}
+          onClick={toggleTheme}
         >
           <ThemeIcon aria-hidden />
         </Button>

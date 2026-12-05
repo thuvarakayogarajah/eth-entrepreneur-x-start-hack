@@ -1,42 +1,35 @@
-// Light / dark mode. "system" follows the device setting; the choice is remembered on this device
-// (a UI preference, not patient data). Printing always uses the light palette (index.css).
-export const THEMES = ['system', 'light', 'dark'] as const
-export type ThemePref = (typeof THEMES)[number]
+// Light / dark mode, switched with one button. Until someone chooses, the device setting decides the start;
+// the choice is then remembered on this device (a UI preference, not patient data). Printing always uses the
+// light palette (index.css).
+export type Theme = 'light' | 'dark'
 
 const KEY = 'vaccnav.theme'
 
-export function readThemePref(storage: Pick<Storage, 'getItem'> = localStorage): ThemePref {
+/** The remembered choice, or null when none was made (or storage is unavailable). */
+export function readThemePref(storage: Pick<Storage, 'getItem'> = localStorage): Theme | null {
   try {
     const v = storage.getItem(KEY)
-    return (THEMES as readonly string[]).includes(v ?? '') ? (v as ThemePref) : 'system'
+    return v === 'light' || v === 'dark' ? v : null
   } catch {
-    return 'system'
+    return null
   }
 }
 
-export function writeThemePref(pref: ThemePref, storage: Pick<Storage, 'setItem'> = localStorage) {
+export function writeThemePref(theme: Theme, storage: Pick<Storage, 'setItem'> = localStorage) {
   try {
-    storage.setItem(KEY, pref)
+    storage.setItem(KEY, theme)
   } catch {
     // Storage unavailable: the choice simply is not remembered.
   }
 }
 
-export const isDark = (pref: ThemePref, systemDark: boolean) => pref === 'dark' || (pref === 'system' && systemDark)
+export const initialTheme = (stored: Theme | null, systemDark: boolean): Theme => stored ?? (systemDark ? 'dark' : 'light')
 
-export const nextTheme = (pref: ThemePref): ThemePref => THEMES[(THEMES.indexOf(pref) + 1) % THEMES.length]
+export const nextTheme = (theme: Theme): Theme => (theme === 'dark' ? 'light' : 'dark')
 
-const media = () => window.matchMedia('(prefers-color-scheme: dark)')
+export const currentTheme = () => initialTheme(readThemePref(), window.matchMedia('(prefers-color-scheme: dark)').matches)
 
-/** Put the .dark class (shadcn) on <html> for this choice. */
-export function applyTheme(pref: ThemePref) {
-  document.documentElement.classList.toggle('dark', isDark(pref, media().matches))
-}
-
-/** Re-apply when the device setting changes (matters for "system"). Returns an unsubscribe function. */
-export function followSystem(getPref: () => ThemePref) {
-  const m = media()
-  const on = () => applyTheme(getPref())
-  m.addEventListener('change', on)
-  return () => m.removeEventListener('change', on)
+/** Put the .dark class (shadcn) on <html>. */
+export function applyTheme(theme: Theme) {
+  document.documentElement.classList.toggle('dark', theme === 'dark')
 }

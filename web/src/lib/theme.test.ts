@@ -1,19 +1,19 @@
 import { expect, test } from 'vitest'
 
-import { isDark, nextTheme, readThemePref, writeThemePref } from './theme'
+import { initialTheme, nextTheme, readThemePref, writeThemePref } from './theme'
 
-test('stored choice: light, dark or system (default system, also when storage fails or holds junk)', () => {
-  expect(readThemePref({ getItem: () => null })).toBe('system')
+test('stored choice: light or dark; nothing (or junk, or blocked storage) means not chosen yet', () => {
+  expect(readThemePref({ getItem: () => null })).toBeNull()
   expect(readThemePref({ getItem: () => 'dark' })).toBe('dark')
   expect(readThemePref({ getItem: () => 'light' })).toBe('light')
-  expect(readThemePref({ getItem: () => 'purple' })).toBe('system')
+  expect(readThemePref({ getItem: () => 'system' })).toBeNull()
   expect(
     readThemePref({
       getItem: () => {
         throw new Error('blocked')
       },
     }),
-  ).toBe('system')
+  ).toBeNull()
   const store: Record<string, string> = {}
   writeThemePref('dark', { setItem: (k, v) => (store[k] = v) })
   expect(store['vaccnav.theme']).toBe('dark')
@@ -26,15 +26,14 @@ test('stored choice: light, dark or system (default system, also when storage fa
   ).not.toThrow()
 })
 
-test('system follows the device; light and dark override it', () => {
-  expect(isDark('system', true)).toBe(true)
-  expect(isDark('system', false)).toBe(false)
-  expect(isDark('light', true)).toBe(false)
-  expect(isDark('dark', false)).toBe(true)
+test('before any choice the device setting decides the start; a choice wins afterwards', () => {
+  expect(initialTheme(null, true)).toBe('dark')
+  expect(initialTheme(null, false)).toBe('light')
+  expect(initialTheme('light', true)).toBe('light')
+  expect(initialTheme('dark', false)).toBe('dark')
 })
 
-test('the header button cycles system -> light -> dark -> system', () => {
-  expect(nextTheme('system')).toBe('light')
+test('the button toggles between light and dark only', () => {
   expect(nextTheme('light')).toBe('dark')
-  expect(nextTheme('dark')).toBe('system')
+  expect(nextTheme('dark')).toBe('light')
 })

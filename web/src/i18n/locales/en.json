@@ -11,8 +11,7 @@
     "cleared": "Patient data cleared.",
     "undo": "Undo",
     "loadExample": "Load example",
-    "sound": "Sounds",
-    "theme": "Appearance"
+    "sound": "Sounds"
   },
   "patient": {
     "title": "Patient",
@@ -516,8 +515,7 @@
     "tetanusNoPrimary": "Tetanus prophylaxis after an injury: primary series not complete. A doctor is needed."
   },
   "theme": {
-    "system": "Automatic",
-    "light": "Light",
-    "dark": "Dark"
+    "toLight": "Light mode",
+    "toDark": "Dark mode"
   }
 }
