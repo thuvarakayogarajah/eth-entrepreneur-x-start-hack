@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { CameraIcon, CircleAlertIcon, ImageUpIcon, LoaderCircleIcon, LockIcon, PlusIcon, ScanTextIcon, XIcon, ZoomInIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { BookletEntries } from '@/components/BookletEntries'
 import { CameraCapture } from '@/components/CameraCapture'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { BookletReadError, bookletStatus, readBooklet, type BookletResult, type ReadError } from '@/lib/bookletApi'
@@ -64,11 +63,13 @@ type Reader = 'checking' | 'ready' | 'unavailable'
  * Mounted once per patient (keyed by the parent), so "New patient" also clears messages and stops a running read.
  * Photos stay in this browser's memory and go only to the backend on this device when "Read booklet" is pressed.
  */
-export function BookletUpload({ photos, onPhotos, result, onResult }: {
+export function BookletUpload({ photos, onPhotos, result, onResult, children }: {
   photos: BookletPhoto[]
   onPhotos: (photos: BookletPhoto[]) => void
   result: BookletResult | null
   onResult: (r: BookletResult | null) => void
+  /** What to show for the reading (the review list), once read. */
+  children?: ReactNode
 }) {
   const { t } = useTranslation()
   const [camera, setCamera] = useState(false)
@@ -268,7 +269,7 @@ export function BookletUpload({ photos, onPhotos, result, onResult }: {
       </div>
 
       {/* Outside the live region: the summary above is announced, the full list is not read out. */}
-      {result && !reading && <BookletEntries result={result} />}
+      {result && !reading && children}
 
       <p className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
         <LockIcon aria-hidden className="size-4 shrink-0" />

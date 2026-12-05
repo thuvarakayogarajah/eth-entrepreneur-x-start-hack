@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using OllamaSharp;
 using VaccNav.Booklet;
 using VaccNav.Booklet.Imaging;
+using VaccNav.Booklet.Normalize;
 using VaccNav.Booklet.Reading;
 
 namespace VaccNav.Api;
@@ -27,6 +28,10 @@ public static class BookletEndpoints
         group.MapPost("/confirm", Confirm)
             .WithName("ConfirmBooklet")
             .WithSummary("Entries as confirmed by the pharmacist in, clean vaccination history out.");
+
+        group.MapGet("/products", (ProductCatalog catalog) => catalog.Choices())
+            .WithName("GetBookletProducts")
+            .WithSummary("The vaccines of the product table, one per antigen set, for \"Change vaccine\" in the review.");
 
         return group;
     }

@@ -24,7 +24,10 @@ Date rules: Swiss order day.month.year. Two-digit years take the century that pu
 Product rules: exact match on word groups after folding case/accents/punctuation ("DiTe Per" = "DiTePer"), several
 matches combine ("DiTePer + Polio"). Fuzzy only if nothing matched exactly, only words of 5+ letters, similarity ≥ 0.8 and
 clearly better than any other antigen set → `PRODUCT_FUZZY`, must be confirmed. Unknown words next to a match
-(`DTPa-lPV`) → `PRODUCT_PARTIAL`. No match → no antigens, "information missing". The page header never assigns antigens.
+(`DTPa-lPV`) → `PRODUCT_PARTIAL`. No match → no antigens, "information missing". The page header never assigns antigens. For an
+unrecognised name the entry carries up to three `suggestions` (a cut-off word that starts a known spelling, "Dukor.." →
+Dukoral, or similarity ≥ 0.6, one per antigen set). They are only offered in the review as one-click choices; the entry
+stays unmapped and blocking until the pharmacist picks one, changes it or leaves it out.
 
 ## API (stateless)
 
@@ -32,7 +35,8 @@ clearly better than any other antigen set → `PRODUCT_FUZZY`, must be confirmed
 |---|---|
 | `GET /api/booklet/status` | Ollama running? model installed? The UI offers manual entry when not |
 | `POST /api/booklet/read` | multipart `photos` (up to 10 of 15 MB each, JPG/PNG/WebP, in page order; PDF and HEIC are turned into JPEG pages in the browser, sent directly they get 415 `unsupported_format`) → `BookletResult` with row crops as `data:` URLs. 503 `reader_unavailable` → manual entry |
-| `POST /api/booklet/confirm` | entries as confirmed/corrected in the review screen → `VaccinationHistory` (one dose per antigen) + problems (missing date, unknown antigen, future date…) |
+| `POST /api/booklet/confirm` | entries as confirmed/corrected in the review screen → `VaccinationHistory` (one dose per antigen), `counter` (the same doses per core vaccine, which the UI puts into the counter history; other vaccines such as cholera are not in it) + problems (missing date, unknown antigen, future date…) |
+| `GET /api/booklet/products` | one choice per antigen set of the product table, for "Change vaccine" in the review |
 
 The frontend holds the state between the two calls; the backend stores nothing.
 

@@ -88,6 +88,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/booklet/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The vaccines of the product table, one per antigen set, for "Change vaccine" in the review. */
+        get: operations["GetBookletProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -159,6 +176,7 @@ export interface components {
             flags: string[];
             impact: components["schemas"]["Impact"];
             alternatives: components["schemas"]["EntryAlternative"][];
+            suggestions: components["schemas"]["ProductSuggestion"][];
             crop: null | string;
         };
         BookletPage: {
@@ -223,7 +241,17 @@ export interface components {
         };
         ConfirmResult: {
             history: components["schemas"]["VaccinationHistory"];
+            counter: components["schemas"]["CounterDose"][];
             problems: components["schemas"]["ConfirmProblem"][];
+        };
+        CounterDose: {
+            vaccine: string;
+            /** Format: date */
+            date: string;
+            precision: components["schemas"]["DatePrecision"];
+            /** Format: int32 */
+            doseNumber: null | number | string;
+            entryId: string;
         };
         Coverage: {
             key: string;
@@ -304,6 +332,10 @@ export interface components {
             ok: null | boolean;
             msgs: components["schemas"]["Msg"][];
             sources: components["schemas"]["CantonSource"][];
+        };
+        ProductSuggestion: {
+            product: string;
+            antigens: string[];
         };
         /** @enum {unknown} */
         Provenance: "Original" | "Copied" | "PatientReported";
@@ -447,6 +479,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConfirmResult"];
+                };
+            };
+        };
+    };
+    GetBookletProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductSuggestion"][];
                 };
             };
         };

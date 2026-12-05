@@ -46,7 +46,8 @@
     "takePhoto": "Take photo",
     "choosePhoto": "Choose photo",
     "capture": "Capture",
-    "cameraFailed": "Camera not available or not allowed. Please choose a photo instead."
+    "cameraFailed": "Camera not available or not allowed. Please choose a photo instead.",
+    "fromBooklet": "from the booklet"
   },
   "booklet": {
     "chooseFiles": "Choose files",
@@ -115,6 +116,49 @@
       "provenance": {
         "Copied": "copied from another record",
         "PatientReported": "reported by the person"
+      }
+    },
+    "review": {
+      "confirm": "Correct",
+      "change": "Change",
+      "leaveOut": "Leave out",
+      "undo": "Undo",
+      "confirmed": "Confirmed",
+      "changed": "Corrected",
+      "left": "Left out",
+      "suggest": "Did it mean:",
+      "suggestHint": "Only a suggestion based on the written name. Please check the booklet or ask the person.",
+      "date": "Date",
+      "vaccine": "Vaccine",
+      "chooseVaccine": "Choose vaccine",
+      "partialDate": "The booklet only says {{d}}.",
+      "productsFailed": "Vaccine list not available. Is the app still running?",
+      "save": "Save",
+      "cancel": "Cancel",
+      "cropAlt": "Crop from the booklet, page {{page}}, row {{row}}",
+      "cannotConfirm": "Date or vaccine missing: please change or leave out.",
+      "confirmNoImpact_one": "Confirm {{count}} entry that does not affect the result",
+      "confirmNoImpact_other": "Confirm {{count}} entries that do not affect the result",
+      "open_one": "{{count}} entry that affects the result still needs checking. Only then does the booklet count.",
+      "open_other": "{{count}} entries that affect the result still need checking. Only then does the booklet count.",
+      "apply": "Use for the assessment",
+      "applying": "Taking over …",
+      "applied_one": "{{count}} dose from the booklet counts for the result. Further corrections are recalculated at once.",
+      "applied_other": "{{count}} doses from the booklet count for the result. Further corrections are recalculated at once.",
+      "notUsed_one": "{{count}} entry could not be used (see above).",
+      "notUsed_other": "{{count}} entries could not be used (see above).",
+      "error": "Could not be taken over. Is the app still running?",
+      "impact": {
+        "ImpactsResult": "affects the result",
+        "NoImpact": "does not change the result"
+      },
+      "problem": {
+        "DATE_MISSING": "Not used: date missing.",
+        "ANTIGENS_MISSING": "Not used: vaccine unknown.",
+        "ANTIGEN_UNKNOWN": "Not used: vaccine unknown.",
+        "DATE_IN_FUTURE": "Not used: date is in the future.",
+        "DATE_BEFORE_BIRTH": "Not used: date before birth.",
+        "other": "Not used."
       }
     }
   },

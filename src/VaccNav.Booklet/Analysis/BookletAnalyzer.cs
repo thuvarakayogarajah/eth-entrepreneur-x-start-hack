@@ -48,7 +48,7 @@ public sealed partial class BookletAnalyzer(ProductCatalog catalog, IHistoryEval
         {
             var uncertain = d.Flags.Any(f => !Flags.InfoOnly.Contains(f));
             var impact = uncertain ? ImpactOf(d, drafts, birth.Value, today) : Impact.None;
-            entries.Add(d.ToEntry(uncertain ? EntryConfidence.NeedsReview : EntryConfidence.High, impact));
+            entries.Add(d.ToEntry(uncertain ? EntryConfidence.NeedsReview : EntryConfidence.High, impact, Suggestions(d)));
         }
 
         var queue = entries.Where(e => e.Impact == Impact.ImpactsResult).Select(e => e.Id).ToList();
@@ -104,7 +104,7 @@ public sealed partial class BookletAnalyzer(ProductCatalog catalog, IHistoryEval
                 yield return Other.Product.Antigens;
         }
 
-        public BookletEntry ToEntry(EntryConfidence confidence, Impact impact)
+        public BookletEntry ToEntry(EntryConfidence confidence, Impact impact, IReadOnlyList<ProductSuggestion> suggestions)
         {
             var alternatives = new List<EntryAlternative>();
             if (Other is not null && !SameReading(Primary, Other))
@@ -126,8 +126,18 @@ public sealed partial class BookletAnalyzer(ProductCatalog catalog, IHistoryEval
                 Flags.Order(StringComparer.Ordinal).ToList(),
                 impact,
                 alternatives,
+                suggestions,
                 Crop);
         }
+    }
+
+    /// <summary>Suggestions only when neither reading recognised the product; from the handwriting, else the label.</summary>
+    private IReadOnlyList<ProductSuggestion> Suggestions(Draft d)
+    {
+        if (d.Primary.Product.Kind != MatchKind.None || (d.Other is { } o && o.Product.Kind != MatchKind.None)) return [];
+        var label = d.Transcript.Label is { } l ? $"{l.Brand} {l.Subtitle}" : null;
+        var fromHand = catalog.Suggest(d.Transcript.ProductRaw);
+        return fromHand.Count > 0 ? fromHand : catalog.Suggest(label);
     }
 
     private static EntryDate ToDate(RowReading r) => new(r.Date.Value, r.Date.Precision, r.Date.Candidates, r.Date.Raw);

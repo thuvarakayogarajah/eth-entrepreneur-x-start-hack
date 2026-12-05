@@ -46,7 +46,8 @@
     "takePhoto": "Prendre une photo",
     "choosePhoto": "Choisir une photo",
     "capture": "Déclencher",
-    "cameraFailed": "Caméra indisponible ou non autorisée. Veuillez choisir une photo."
+    "cameraFailed": "Caméra indisponible ou non autorisée. Veuillez choisir une photo.",
+    "fromBooklet": "du carnet"
   },
   "booklet": {
     "chooseFiles": "Choisir des fichiers",
@@ -115,6 +116,49 @@
       "provenance": {
         "Copied": "recopié",
         "PatientReported": "selon la personne"
+      }
+    },
+    "review": {
+      "confirm": "Correct",
+      "change": "Modifier",
+      "leaveOut": "Écarter",
+      "undo": "Annuler",
+      "confirmed": "Confirmé",
+      "changed": "Corrigé",
+      "left": "Écarté",
+      "suggest": "S'agit-il de :",
+      "suggestHint": "Simple suggestion d'après le nom écrit. Veuillez vérifier dans le carnet ou auprès de la personne.",
+      "date": "Date",
+      "vaccine": "Vaccin",
+      "chooseVaccine": "Choisir le vaccin",
+      "partialDate": "Le carnet indique seulement {{d}}.",
+      "productsFailed": "Liste des vaccins indisponible. Le programme est-il toujours lancé ?",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "cropAlt": "Extrait du carnet, page {{page}}, ligne {{row}}",
+      "cannotConfirm": "Date ou vaccin manquant : veuillez modifier ou écarter.",
+      "confirmNoImpact_one": "Confirmer {{count}} entrée sans effet sur le résultat",
+      "confirmNoImpact_other": "Confirmer {{count}} entrées sans effet sur le résultat",
+      "open_one": "Encore {{count}} entrée à vérifier, qui influence le résultat. Le carnet ne compte qu'ensuite.",
+      "open_other": "Encore {{count}} entrées à vérifier, qui influencent le résultat. Le carnet ne compte qu'ensuite.",
+      "apply": "Reprendre pour l'évaluation",
+      "applying": "Reprise en cours …",
+      "applied_one": "{{count}} dose du carnet compte pour le résultat. Les corrections suivantes sont recalculées immédiatement.",
+      "applied_other": "{{count}} doses du carnet comptent pour le résultat. Les corrections suivantes sont recalculées immédiatement.",
+      "notUsed_one": "{{count}} entrée n'a pas pu être utilisée (voir ci-dessus).",
+      "notUsed_other": "{{count}} entrées n'ont pas pu être utilisées (voir ci-dessus).",
+      "error": "Reprise impossible. Le programme est-il toujours lancé ?",
+      "impact": {
+        "ImpactsResult": "influence le résultat",
+        "NoImpact": "ne change pas le résultat"
+      },
+      "problem": {
+        "DATE_MISSING": "Non utilisée : date manquante.",
+        "ANTIGENS_MISSING": "Non utilisée : vaccin inconnu.",
+        "ANTIGEN_UNKNOWN": "Non utilisée : vaccin inconnu.",
+        "DATE_IN_FUTURE": "Non utilisée : date dans le futur.",
+        "DATE_BEFORE_BIRTH": "Non utilisée : date avant la naissance.",
+        "other": "Non utilisée."
       }
     }
   },
