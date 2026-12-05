@@ -4,21 +4,25 @@
 
 :root {
     --primary-2: oklch(0.5 0.13 262);
-    --glass-bg: oklch(1 0 0 / 0.26);
-    --glass-highlight: oklch(1 0 0 / 0.75);
+    /* Cards: a faint lavender tint rather than plain white, so the page is not washed out. */
+    --glass-bg: oklch(0.97 0.025 280 / 0.3);
+    --glass-highlight: oklch(1 0 0 / 0.6);
     --glass-edge: oklch(0.55 0.05 250 / 0.28);
     --glass-shadow: 0 12px 32px -14px oklch(0.35 0.07 230 / 0.28), 0 2px 6px -2px oklch(0.35 0.07 230 / 0.10);
     --glass-blur: blur(26px) saturate(185%);
     --backdrop:
-        radial-gradient(70rem 45rem at -10% -10%, oklch(0.88 0.07 255 / 0.8), transparent 60%),
-        radial-gradient(60rem 45rem at 110% 0%, oklch(0.88 0.08 295 / 0.7), transparent 60%),
-        radial-gradient(70rem 50rem at 40% 120%, oklch(0.9 0.06 220 / 0.7), transparent 60%),
-        oklch(0.965 0.016 275);
+        /* More colour, less white: periwinkle, lilac, powder blue and a soft pink glow over a lavender base. */
+        radial-gradient(70rem 45rem at -10% -10%, oklch(0.83 0.09 255 / 0.85), transparent 60%),
+        radial-gradient(60rem 45rem at 110% 0%, oklch(0.84 0.1 300 / 0.8), transparent 60%),
+        radial-gradient(45rem 35rem at 50% 40%, oklch(0.9 0.05 280 / 0.6), transparent 65%),
+        radial-gradient(42rem 34rem at 95% 75%, oklch(0.87 0.07 340 / 0.45), transparent 65%),
+        radial-gradient(70rem 50rem at 30% 120%, oklch(0.86 0.07 220 / 0.75), transparent 60%),
+        oklch(0.925 0.03 278);
     --pattern-ink: oklch(0.45 0.09 275);
     --pattern-strength: 0.13;
     --card: var(--glass-bg);
     --popover: oklch(1 0 0 / 0.86);
-    --muted: oklch(1 0 0 / 0.32);
+    --muted: oklch(0.98 0.02 280 / 0.4);
 }
 .dark {
     --primary-2: oklch(0.72 0.12 280);
