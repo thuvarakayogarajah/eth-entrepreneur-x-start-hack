@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.StaticFiles;
 using VaccNav.Api;
 using VaccNav.Booklet;
 using VaccNav.Engine.History;
@@ -37,7 +38,10 @@ if (app.Environment.IsDevelopment())
 
 // Built frontend is served from wwwroot in the published exe; in dev the Vite server proxies /api here.
 app.UseDefaultFiles();
-app.UseStaticFiles();
+// .glb (the 3D germ models) is not in ASP.NET's default MIME table; without it the files are not served.
+var contentTypes = new FileExtensionContentTypeProvider();
+contentTypes.Mappings[".glb"] = "model/gltf-binary";
+app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = contentTypes });
 
 var api = app.MapGroup("/api");
 api.MapGet("/health", () => Results.Ok(new { status = "ok" }))
