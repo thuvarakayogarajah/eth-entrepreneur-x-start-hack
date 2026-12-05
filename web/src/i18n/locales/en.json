@@ -55,7 +55,20 @@
   "booklet": {
     "chooseFiles": "Choose files",
     "formats": "JPG, PNG, HEIC or PDF, several pages at once (up to {{n}}). You can also drag files here.",
-    "pages": "Booklet pages",
+    "pages": {
+      "Unreadable": "Page {{page}} (photo {{photo}}{{side}}) could not be read.",
+      "TimedOut": "Page {{page}} (photo {{photo}}{{side}}) was not finished in time.",
+      "side": {
+        "left": ", left",
+        "right": ", right"
+      },
+      "hint": "What is on this page is unknown: if a vaccination is missing there, the result would differ. Photograph and read the page again, or enter its entries by hand below.",
+      "accept_one": "Continue without this page",
+      "accept_other": "Continue without these {{count}} pages",
+      "accepted_one": "Confirmed: continuing without this page. Its entries are missing from the result.",
+      "accepted_other": "Confirmed: continuing without these {{count}} pages. Their entries are missing from the result.",
+      "open": "Not all pages were read: read them again first, or deliberately continue without them."
+    },
     "photoN": "page {{n}}",
     "removePage": "Remove page",
     "addPhoto": "Photo",
@@ -64,7 +77,7 @@
     "read_other": "Read booklet ({{count}} pages)",
     "reading_one": "Reading 1 page …",
     "reading_other": "Reading {{count}} pages …",
-    "readingHint": "This usually takes 10–20 seconds.",
+    "readingHint": "This usually takes 10–20 seconds, at most 45. Whatever has been read by then is shown.",
     "converting": "Preparing pages …",
     "unavailable": "Automatic reading is not available on this device. Please type the doses you see.",
     "summary_one": "1 entry found on {{pages}} pages.",

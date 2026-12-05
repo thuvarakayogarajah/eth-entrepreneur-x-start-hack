@@ -190,6 +190,7 @@ export interface components {
             header: null | string;
             /** Format: int32 */
             rows: number | string;
+            status?: components["schemas"]["PageStatus"];
         };
         BookletResult: {
             birthdate: components["schemas"]["BirthdateReading"];
@@ -330,6 +331,11 @@ export interface components {
             key: string;
             params?: null | Record<string, never>;
         };
+        /**
+         * @default Read
+         * @enum {unknown}
+         */
+        PageStatus: "Read" | "Unreadable" | "TimedOut";
         PharmacyDecision: {
             ok: null | boolean;
             msgs: components["schemas"]["Msg"][];
