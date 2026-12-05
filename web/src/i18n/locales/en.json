@@ -11,7 +11,9 @@
     "cleared": "Patient data cleared.",
     "undo": "Undo",
     "loadExample": "Load example",
-    "sound": "Sounds"
+    "sound": "Sounds",
+    "soundOn": "Sounds on (click to turn off)",
+    "soundOff": "Sounds off (click to turn on)"
   },
   "patient": {
     "title": "Patient",

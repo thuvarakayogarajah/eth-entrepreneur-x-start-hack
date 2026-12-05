@@ -11,7 +11,9 @@
     "cleared": "Données effacées.",
     "undo": "Annuler",
     "loadExample": "Charger un exemple",
-    "sound": "Sons"
+    "sound": "Sons",
+    "soundOn": "Sons activés (cliquer pour couper)",
+    "soundOff": "Sons coupés (cliquer pour activer)"
   },
   "patient": {
     "title": "Personne",

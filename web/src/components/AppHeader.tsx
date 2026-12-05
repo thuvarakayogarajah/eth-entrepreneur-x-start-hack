@@ -1,29 +1,34 @@
 import { useState } from 'react'
-import { MapPinIcon, MoonIcon, RotateCcwIcon, SunIcon, SyringeIcon, UserPlusIcon, Volume2Icon, VolumeXIcon } from 'lucide-react'
+import { GlobeIcon, MapPinIcon, MoonIcon, RotateCcwIcon, SunIcon, SyringeIcon, UserPlusIcon, Volume2Icon, VolumeXIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { CantonFlag } from '@/components/CantonPicker'
 import { Button } from '@/components/ui/button'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { languages } from '@/i18n'
 import { applyTheme, currentTheme, nextTheme, writeThemePref, type Theme } from '@/lib/theme'
 import { useSound } from '@/lib/useSound'
 import { cn } from '@/lib/utils'
 
+/** Language names in their own language, so a person can find theirs whatever is shown now. */
+const LANGUAGE_NAMES: Record<string, string> = { de: 'Deutsch', fr: 'Français', en: 'English', it: 'Italiano' }
+
 export function LanguageSwitch({ value, onChange, label }: { value: string; onChange: (l: string) => void; label: string }) {
   return (
-    <ToggleGroup type="single" variant="outline" aria-label={label} value={value} onValueChange={l => l && onChange(l)}>
-      {languages.map(l => (
-        <ToggleGroupItem
-          key={l}
-          value={l}
-          lang={l}
-          className="font-bold data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
-        >
-          {l.toUpperCase()}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger aria-label={label} title={label} className="h-10 gap-2 font-bold">
+        <GlobeIcon aria-hidden className="size-4 opacity-70" />
+        <SelectValue>{value.toUpperCase()}</SelectValue>
+      </SelectTrigger>
+      <SelectContent align="end">
+        {languages.map(l => (
+          <SelectItem key={l} value={l} lang={l}>
+            <span className="w-7 font-bold">{l.toUpperCase()}</span>
+            {LANGUAGE_NAMES[l]}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }
 
@@ -83,11 +88,6 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo 
 
         <LanguageSwitch value={i18n.language} onChange={l => i18n.changeLanguage(l)} label={t('app.language')} />
 
-        <Button variant="outline" aria-pressed={sound.enabled} onClick={() => sound.setEnabled(!sound.enabled)}>
-          <SoundIcon aria-hidden />
-          {t('app.sound')}
-        </Button>
-
         {canUndo ? (
           <Button variant="secondary" onClick={onUndo} aria-live="polite">
             <RotateCcwIcon aria-hidden />
@@ -100,7 +100,18 @@ export function AppHeader({ canton, onPickCanton, onNewPatient, canUndo, onUndo 
           </Button>
         )}
 
-        {/* Light / dark, icon only, top right. */}
+        {/* Sound and light / dark: icon only, top right corner. */}
+        <Button
+          variant="outline"
+          size="icon"
+          className="size-10"
+          aria-pressed={sound.enabled}
+          aria-label={t('app.sound')}
+          title={t(sound.enabled ? 'app.soundOn' : 'app.soundOff')}
+          onClick={() => sound.setEnabled(!sound.enabled)}
+        >
+          <SoundIcon aria-hidden />
+        </Button>
         <Button
           variant="outline"
           size="icon"

@@ -11,7 +11,9 @@
     "cleared": "Angaben gelöscht.",
     "undo": "Rückgängig",
     "loadExample": "Beispiel laden",
-    "sound": "Töne"
+    "sound": "Töne",
+    "soundOn": "Töne an (klicken zum Ausschalten)",
+    "soundOff": "Töne aus (klicken zum Einschalten)"
   },
   "patient": {
     "title": "Person",

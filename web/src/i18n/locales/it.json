@@ -11,7 +11,9 @@
     "cleared": "Dati cancellati.",
     "undo": "Annulla",
     "loadExample": "Carica un esempio",
-    "sound": "Suoni"
+    "sound": "Suoni",
+    "soundOn": "Suoni attivi (clic per disattivare)",
+    "soundOff": "Suoni disattivati (clic per attivare)"
   },
   "patient": {
     "title": "Persona",
