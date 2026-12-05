@@ -55,7 +55,20 @@
   "booklet": {
     "chooseFiles": "Dateien wählen",
     "formats": "JPG, PNG, HEIC oder PDF, mehrere Seiten auf einmal (bis {{n}}). Dateien können auch hierher gezogen werden.",
-    "pages": "Seiten des Büchleins",
+    "pages": {
+      "Unreadable": "Seite {{page}} (Foto {{photo}}{{side}}) konnte nicht gelesen werden.",
+      "TimedOut": "Seite {{page}} (Foto {{photo}}{{side}}) wurde in der Zeit nicht fertig gelesen.",
+      "side": {
+        "left": ", links",
+        "right": ", rechts"
+      },
+      "hint": "Was auf dieser Seite steht, ist unbekannt: Fehlt dort eine Impfung, sähe das Ergebnis anders aus. Seite nochmals fotografieren und lesen, oder ihre Einträge unten von Hand erfassen.",
+      "accept_one": "Ohne diese Seite weiter",
+      "accept_other": "Ohne diese {{count}} Seiten weiter",
+      "accepted_one": "Bestätigt: weiter ohne diese Seite. Ihre Einträge fehlen im Ergebnis.",
+      "accepted_other": "Bestätigt: weiter ohne diese {{count}} Seiten. Ihre Einträge fehlen im Ergebnis.",
+      "open": "Nicht alle Seiten wurden gelesen: erst nochmals lesen oder bewusst ohne sie weiter."
+    },
     "photoN": "Seite {{n}}",
     "removePage": "Seite entfernen",
     "addPhoto": "Foto",
@@ -64,7 +77,7 @@
     "read_other": "Büchlein lesen ({{count}} Seiten)",
     "reading_one": "1 Seite wird gelesen …",
     "reading_other": "{{count}} Seiten werden gelesen …",
-    "readingHint": "Das dauert meist 10–20 Sekunden.",
+    "readingHint": "Das dauert meist 10–20 Sekunden, höchstens 45. Was bis dann gelesen ist, wird angezeigt.",
     "converting": "Seiten werden vorbereitet …",
     "unavailable": "Automatisches Lesen ist auf diesem Gerät nicht verfügbar. Bitte die Dosen von Hand eintragen.",
     "summary_one": "1 Eintrag auf {{pages}} Seiten gefunden.",

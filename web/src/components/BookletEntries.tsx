@@ -44,6 +44,8 @@ function asRead(e: BookletEntry): EntryDecision {
   return { include: true, date: e.date.value, precision: e.date.precision, antigens: e.antigens, product: e.product, changed: false }
 }
 
+const SHOWN_ABOVE = ['BIRTHDATE_UNCERTAIN', 'PAGE_UNREADABLE', 'READ_TIMEOUT']
+
 /** Can this be counted? Needs a date and at least one antigen. */
 const usable = (d: EntryDecision) => !!d.date && d.antigens.length > 0
 
@@ -464,6 +466,40 @@ function BirthdateRow({ result, review, onChange }: {
   )
 }
 
+type BookletPage = BookletResult['pages'][number]
+
+/** Pages not read: what is on them is unknown, so the booklet counts only once the pharmacist accepts the gap. */
+const notRead = (result: BookletResult) => result.pages.filter(p => p.status !== 'Read')
+const pagesBlock = (result: BookletResult, review: BookletReview) => notRead(result).length > 0 && !review.pagesAccepted
+
+function PagesNotRead({ pages, accepted, onAccept }: { pages: BookletPage[]; accepted: boolean; onAccept: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <div className={cn('mt-2 rounded-lg border p-2.5 text-sm', accepted ? 'bg-muted' : 'border-status-doc/60 bg-status-doc-bg/40')}>
+      <ul className="space-y-1">
+        {pages.map(p => (
+          <li key={p.page} className="flex items-start gap-1.5 font-bold text-status-doc">
+            <CircleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+            {t(`booklet.pages.${p.status}`, {
+              page: p.page,
+              photo: p.photo,
+              side: p.side === 'single' ? '' : t(`booklet.pages.side.${p.side}`, { defaultValue: '' }),
+            })}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1">{t('booklet.pages.hint')}</p>
+      {accepted ? (
+        <p className="mt-1 text-muted-foreground">{t('booklet.pages.accepted', { count: pages.length })}</p>
+      ) : (
+        <Button size="sm" variant="outline" className="mt-2" onClick={onAccept}>
+          {t('booklet.pages.accept', { count: pages.length })}
+        </Button>
+      )}
+    </div>
+  )
+}
+
 /** Entries that block first (booklet order), then the other uncertain ones, then the certain ones. */
 function reviewOrder(entries: BookletEntry[]) {
   const rank = (e: BookletEntry) => (e.impact === 'ImpactsResult' ? 0 : e.confidence === 'NeedsReview' ? 1 : 2)
@@ -492,6 +528,8 @@ export function BookletEntries({ result, review, onReview, onApply }: {
 
   const entries = reviewOrder(result.entries)
   const open = entries.filter(e => blocks(e, review))
+  const missingPages = notRead(result)
+  const blocked = open.length > 0 || pagesBlock(result, review)
   const noImpact = entries.filter(e => e.confidence === 'NeedsReview' && e.impact !== 'ImpactsResult' && !review.decisions[e.id] && usable(asRead(e)))
   const problems = new Map(review.applied?.problems.map(p => [p.entryId, p.code]) ?? [])
 
@@ -535,7 +573,7 @@ export function BookletEntries({ result, review, onReview, onApply }: {
     if (!review.applied) return onReview(r)
     // Once taken over, every correction recalculates at once (R5.5). If a blocking entry is open again (undo), the
     // booklet stops counting until it is decided (R5.7).
-    if (result.entries.some(e => blocks(e, r))) {
+    if (result.entries.some(e => blocks(e, r)) || pagesBlock(result, r)) {
       seq.current++
       onApply([], null)
       onReview({ ...r, applied: null })
@@ -568,10 +606,14 @@ export function BookletEntries({ result, review, onReview, onApply }: {
         )}
       </dl>
 
-      {/* The birthdate warning is already shown next to the birthdate. */}
-      {result.warnings.some(w => w !== 'BIRTHDATE_UNCERTAIN') && (
+      {missingPages.length > 0 && (
+        <PagesNotRead pages={missingPages} accepted={!!review.pagesAccepted} onAccept={() => update({ ...review, pagesAccepted: true })} />
+      )}
+
+      {/* Birth date and pages not read are shown above. */}
+      {result.warnings.some(w => !SHOWN_ABOVE.includes(w)) && (
         <ul className="mt-2 space-y-1 text-sm text-status-doc">
-          {result.warnings.filter(w => w !== 'BIRTHDATE_UNCERTAIN').map((w, i) => (
+          {result.warnings.filter(w => !SHOWN_ABOVE.includes(w)).map((w, i) => (
             <li key={i} className="flex items-start gap-1.5">
               <CircleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
               {w}
@@ -617,10 +659,10 @@ export function BookletEntries({ result, review, onReview, onApply }: {
 
       {/* R5.7: the booklet counts only when every entry that changes the result has been decided. */}
       <div className="mt-3 rounded-lg border bg-card p-3" aria-live="polite">
-        {open.length > 0 ? (
+        {blocked ? (
           <p className="flex items-start gap-1.5 text-sm font-bold text-status-doc">
             <CircleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-            {t('booklet.review.open', { count: open.length })}
+            {open.length > 0 ? t('booklet.review.open', { count: open.length }) : t('booklet.pages.open')}
           </p>
         ) : review.applied ? (
           <p className="flex items-start gap-1.5 text-sm">
@@ -630,7 +672,7 @@ export function BookletEntries({ result, review, onReview, onApply }: {
           </p>
         ) : null}
         {!review.applied && entries.length > 0 && (
-          <Button className="mt-2 w-full" disabled={open.length > 0 || busy} onClick={() => void apply(review)}>
+          <Button className="mt-2 w-full" disabled={blocked || busy} onClick={() => void apply(review)}>
             {busy ? t('booklet.review.applying') : t('booklet.review.apply')}
           </Button>
         )}

@@ -55,7 +55,20 @@
   "booklet": {
     "chooseFiles": "Scegli file",
     "formats": "JPG, PNG, HEIC o PDF, più pagine alla volta (fino a {{n}}). Puoi anche trascinare i file qui.",
-    "pages": "Pagine del libretto",
+    "pages": {
+      "Unreadable": "Non è stato possibile leggere la pagina {{page}} (foto {{photo}}{{side}}).",
+      "TimedOut": "La pagina {{page}} (foto {{photo}}{{side}}) non è stata letta in tempo.",
+      "side": {
+        "left": ", sinistra",
+        "right": ", destra"
+      },
+      "hint": "Il contenuto di questa pagina è sconosciuto: se lì manca una vaccinazione, il risultato sarebbe diverso. Fotografare e rileggere la pagina, oppure inserire le sue voci a mano qui sotto.",
+      "accept_one": "Continuare senza questa pagina",
+      "accept_other": "Continuare senza queste {{count}} pagine",
+      "accepted_one": "Confermato: si continua senza questa pagina. Le sue voci mancano nel risultato.",
+      "accepted_other": "Confermato: si continua senza queste {{count}} pagine. Le loro voci mancano nel risultato.",
+      "open": "Non tutte le pagine sono state lette: rileggerle prima, oppure continuare consapevolmente senza di esse."
+    },
     "photoN": "pagina {{n}}",
     "removePage": "Rimuovi pagina",
     "addPhoto": "Foto",
@@ -64,7 +77,7 @@
     "read_other": "Leggi libretto ({{count}} pagine)",
     "reading_one": "Lettura di 1 pagina …",
     "reading_other": "Lettura di {{count}} pagine …",
-    "readingHint": "Di solito richiede 10–20 secondi.",
+    "readingHint": "Di solito richiede 10–20 secondi, al massimo 45. Quanto letto fino ad allora viene mostrato.",
     "converting": "Preparazione delle pagine …",
     "unavailable": "La lettura automatica non è disponibile su questo dispositivo. Inserisci le dosi a mano.",
     "summary_one": "1 voce trovata su {{pages}} pagine.",

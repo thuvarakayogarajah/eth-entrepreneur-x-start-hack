@@ -55,7 +55,20 @@
   "booklet": {
     "chooseFiles": "Choisir des fichiers",
     "formats": "JPG, PNG, HEIC ou PDF, plusieurs pages à la fois (jusqu’à {{n}}). Vous pouvez aussi glisser les fichiers ici.",
-    "pages": "Pages du carnet",
+    "pages": {
+      "Unreadable": "La page {{page}} (photo {{photo}}{{side}}) n’a pas pu être lue.",
+      "TimedOut": "La page {{page}} (photo {{photo}}{{side}}) n’a pas été lue à temps.",
+      "side": {
+        "left": ", gauche",
+        "right": ", droite"
+      },
+      "hint": "Le contenu de cette page est inconnu : s’il y manque une vaccination, le résultat serait différent. Photographier et relire la page, ou saisir ses entrées à la main ci-dessous.",
+      "accept_one": "Continuer sans cette page",
+      "accept_other": "Continuer sans ces {{count}} pages",
+      "accepted_one": "Confirmé : on continue sans cette page. Ses entrées manquent dans le résultat.",
+      "accepted_other": "Confirmé : on continue sans ces {{count}} pages. Leurs entrées manquent dans le résultat.",
+      "open": "Toutes les pages n’ont pas été lues : les relire d’abord, ou continuer sciemment sans elles."
+    },
     "photoN": "page {{n}}",
     "removePage": "Retirer la page",
     "addPhoto": "Photo",
@@ -64,7 +77,7 @@
     "read_other": "Lire le carnet ({{count}} pages)",
     "reading_one": "Lecture de 1 page …",
     "reading_other": "Lecture de {{count}} pages …",
-    "readingHint": "Cela prend en général 10 à 20 secondes.",
+    "readingHint": "Cela prend en général 10 à 20 secondes, au plus 45. Ce qui a été lu d’ici là est affiché.",
     "converting": "Préparation des pages …",
     "unavailable": "La lecture automatique n’est pas disponible sur cet appareil. Veuillez saisir les doses à la main.",
     "summary_one": "1 entrée trouvée sur {{pages}} pages.",

@@ -67,7 +67,13 @@ public static class BookletEndpoints
                     return TypedResults.Problem("PDF and HEIC are converted to images in the app. Please add the file there.",
                         statusCode: 415, title: "unsupported_format");
             }
-            return TypedResults.Ok(await pipeline.ReadAsync(streams, ct));
+            var result = await pipeline.ReadAsync(streams, ct);
+            // R7.6 / R8.4: duration and counts only, never images or anything read.
+            logs.CreateLogger("Booklet").LogInformation(
+                "Booklet read in {Ms} ms: {Pages} pages ({Unreadable} unreadable, {TimedOut} timed out), {Entries} entries, {Review} to review",
+                result.ElapsedMs, result.Pages.Count, result.Pages.Count(p => p.Status == PageStatus.Unreadable),
+                result.Pages.Count(p => p.Status == PageStatus.TimedOut), result.Entries.Count, result.ReviewQueue.Count);
+            return TypedResults.Ok(result);
         }
         catch (InvalidDataException)
         {
