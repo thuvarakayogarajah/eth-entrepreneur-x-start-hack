@@ -1,0 +1,235 @@
+{
+  "sampleRate": 48000,
+  "sounds": [
+    {
+      "id": "tap",
+      "group": "input",
+      "event": "Risk question answered yes/no, toggle switched on",
+      "file": "tap.wav",
+      "bytes": 11564,
+      "ms": 120,
+      "peakDb": -26,
+      "rmsDb": -37.8
+    },
+    {
+      "id": "tap-off",
+      "group": "input",
+      "event": "Answer cleared, toggle switched off",
+      "file": "tap-off.wav",
+      "bytes": 11564,
+      "ms": 120,
+      "peakDb": -28,
+      "rmsDb": -40.7
+    },
+    {
+      "id": "expand",
+      "group": "input",
+      "event": "Row opened: reasons, \"Show calculation\", sources",
+      "file": "expand.wav",
+      "bytes": 15404,
+      "ms": 160,
+      "peakDb": -28,
+      "rmsDb": -40.1
+    },
+    {
+      "id": "collapse",
+      "group": "input",
+      "event": "Row closed",
+      "file": "collapse.wav",
+      "bytes": 15404,
+      "ms": 160,
+      "peakDb": -29,
+      "rmsDb": -41.2
+    },
+    {
+      "id": "confirm",
+      "group": "feedback",
+      "event": "Canton chosen, example loaded, booklet entry confirmed",
+      "file": "confirm.wav",
+      "bytes": 68044,
+      "ms": 708,
+      "peakDb": -20,
+      "rmsDb": -33.1
+    },
+    {
+      "id": "shutter",
+      "group": "feedback",
+      "event": "Booklet photo taken with the camera",
+      "file": "shutter.wav",
+      "bytes": 11858,
+      "ms": 123,
+      "peakDb": -18.7,
+      "rmsDb": -38.9
+    },
+    {
+      "id": "attach",
+      "group": "feedback",
+      "event": "Booklet photo added (camera or file)",
+      "file": "attach.wav",
+      "bytes": 75718,
+      "ms": 788,
+      "peakDb": -21,
+      "rmsDb": -36.4
+    },
+    {
+      "id": "scan-start",
+      "group": "feedback",
+      "event": "Booklet reading started (local model)",
+      "file": "scan-start.wav",
+      "bytes": 72680,
+      "ms": 757,
+      "peakDb": -24,
+      "rmsDb": -37.2
+    },
+    {
+      "id": "scan-done",
+      "group": "feedback",
+      "event": "Booklet read: entries ready to review",
+      "file": "scan-done.wav",
+      "bytes": 104476,
+      "ms": 1088,
+      "peakDb": -18,
+      "rmsDb": -32.4
+    },
+    {
+      "id": "attention",
+      "group": "feedback",
+      "event": "Something needs the pharmacist: unclear booklet entry, new follow-up question",
+      "file": "attention.wav",
+      "bytes": 79000,
+      "ms": 822,
+      "peakDb": -20,
+      "rmsDb": -32.7
+    },
+    {
+      "id": "error",
+      "group": "feedback",
+      "event": "Could not do it: camera blocked, engine/reader not reachable, unreadable photo",
+      "file": "error.wav",
+      "bytes": 81274,
+      "ms": 846,
+      "peakDb": -21,
+      "rmsDb": -32.2
+    },
+    {
+      "id": "print",
+      "group": "feedback",
+      "event": "Patient sheet sent to print",
+      "file": "print.wav",
+      "bytes": 81674,
+      "ms": 850,
+      "peakDb": -21,
+      "rmsDb": -33.5
+    },
+    {
+      "id": "present",
+      "group": "moment",
+      "event": "Screen turned to the patient (patient view or 3D view opens)",
+      "file": "present.wav",
+      "bytes": 140256,
+      "ms": 1461,
+      "peakDb": -17,
+      "rmsDb": -34.3
+    },
+    {
+      "id": "dismiss",
+      "group": "moment",
+      "event": "Back to the pharmacist screen",
+      "file": "dismiss.wav",
+      "bytes": 76270,
+      "ms": 794,
+      "peakDb": -21,
+      "rmsDb": -34
+    },
+    {
+      "id": "clear",
+      "group": "moment",
+      "event": "\"New patient\": all data of the previous person removed from the screen",
+      "file": "clear.wav",
+      "bytes": 114936,
+      "ms": 1197,
+      "peakDb": -18,
+      "rmsDb": -34.1
+    },
+    {
+      "id": "undo",
+      "group": "moment",
+      "event": "Undo \"New patient\" (data restored)",
+      "file": "undo.wav",
+      "bytes": 87562,
+      "ms": 912,
+      "peakDb": -20,
+      "rmsDb": -34.3
+    },
+    {
+      "id": "dock-0",
+      "group": "story",
+      "event": "Antibody 1 of 6 docks onto the germ (rising scale)",
+      "file": "dock-0.wav",
+      "bytes": 58834,
+      "ms": 612,
+      "peakDb": -22.3,
+      "rmsDb": -39.4
+    },
+    {
+      "id": "dock-1",
+      "group": "story",
+      "event": "Antibody 2 of 6 docks onto the germ (rising scale)",
+      "file": "dock-1.wav",
+      "bytes": 61384,
+      "ms": 639,
+      "peakDb": -22,
+      "rmsDb": -41.2
+    },
+    {
+      "id": "dock-2",
+      "group": "story",
+      "event": "Antibody 3 of 6 docks onto the germ (rising scale)",
+      "file": "dock-2.wav",
+      "bytes": 61774,
+      "ms": 643,
+      "peakDb": -22,
+      "rmsDb": -36.9
+    },
+    {
+      "id": "dock-3",
+      "group": "story",
+      "event": "Antibody 4 of 6 docks onto the germ (rising scale)",
+      "file": "dock-3.wav",
+      "bytes": 44650,
+      "ms": 465,
+      "peakDb": -22.7,
+      "rmsDb": -42.2
+    },
+    {
+      "id": "dock-4",
+      "group": "story",
+      "event": "Antibody 5 of 6 docks onto the germ (rising scale)",
+      "file": "dock-4.wav",
+      "bytes": 50464,
+      "ms": 525,
+      "peakDb": -22,
+      "rmsDb": -38.5
+    },
+    {
+      "id": "dock-5",
+      "group": "story",
+      "event": "Antibody 6 of 6 docks onto the germ (rising scale)",
+      "file": "dock-5.wav",
+      "bytes": 46176,
+      "ms": 481,
+      "peakDb": -22.2,
+      "rmsDb": -36.2
+    },
+    {
+      "id": "resolve",
+      "group": "story",
+      "event": "Protection story ends (all antibodies docked)",
+      "file": "resolve.wav",
+      "bytes": 148056,
+      "ms": 1542,
+      "peakDb": -19,
+      "rmsDb": -32.9
+    }
+  ]
+}
