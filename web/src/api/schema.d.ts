@@ -158,6 +158,8 @@ export interface components {
             none: string[];
             /** Format: date */
             birthdate?: null | string;
+            autoimmune?: null | boolean;
+            situations?: null | string[];
         };
         AssessResponse: {
             /** Format: date */
@@ -165,6 +167,7 @@ export interface components {
             results: components["schemas"]["Assessment"][];
             questions: string[];
             stops: components["schemas"]["Msg"][];
+            situations: components["schemas"]["SituationResult"][];
         };
         BirthdateReading: {
             /** Format: date */
@@ -387,6 +390,13 @@ export interface components {
             rows: number | string;
             /** Format: int32 */
             rowsRead: number | string;
+        };
+        SituationResult: {
+            id: string;
+            ok: null | boolean;
+            reasons: components["schemas"]["Msg"][];
+            sources: components["schemas"]["SourceRef"][];
+            canton: components["schemas"]["CantonSource"][];
         };
         SourceRef: {
             doc: string;

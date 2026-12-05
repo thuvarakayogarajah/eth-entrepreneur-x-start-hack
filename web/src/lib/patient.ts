@@ -1,6 +1,6 @@
 import { EMPTY_REVIEW, type BookletResult, type BookletReview } from '@/lib/bookletApi'
 import type { BookletPhoto } from '@/lib/bookletFiles'
-import { REFERENCE_DATE, RISK_FLAGS, type AssessRequest, type HistoryEntry, type RiskFlag, type Vaccine } from '@/lib/rules'
+import { REFERENCE_DATE, RISK_FLAGS, type AssessRequest, type HistoryEntry, type RiskFlag, type Situation, type Vaccine } from '@/lib/rules'
 
 /** Everything about the current patient. Lives in memory only and is cleared with "New patient". */
 export type PatientState = {
@@ -11,6 +11,10 @@ export type PatientState = {
   chronic: boolean | null
   /** Primary diphtheria/tetanus series complete? Asked by the engine only when fewer than 3 doses are documented. */
   dtpPrimary: boolean | null
+  /** Autoimmune disease? Asked by the engine only in cantons that exclude it from pharmacy vaccination. */
+  autoimmune: boolean | null
+  /** Special situations ticked at the counter (e.g. tetanus after an injury). */
+  situations: Situation[]
   noRecord: boolean
   entries: HistoryEntry[]
   /** Vaccines the pharmacist confirmed were never given. */
@@ -31,6 +35,8 @@ export const EMPTY_PATIENT: PatientState = {
   immunodeficient: null,
   chronic: null,
   dtpPrimary: null,
+  autoimmune: null,
+  situations: [],
   noRecord: false,
   entries: [],
   none: [],
@@ -64,6 +70,8 @@ export function toRequest(s: PatientState, canton: string): AssessRequest {
     immunodeficient: s.immunodeficient,
     chronic: s.chronic,
     dtpPrimary: s.dtpPrimary,
+    autoimmune: s.autoimmune,
+    situations: s.situations,
     noRecord: s.noRecord,
     entries: validEntries(s.entries).map(e => ({ vaccine: e.v, date: e.d, dose: e.n })),
     none: s.none,

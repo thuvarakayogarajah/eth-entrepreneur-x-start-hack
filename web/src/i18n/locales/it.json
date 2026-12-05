@@ -29,7 +29,10 @@
     "dtpPrimary": "Ciclo di base difterite/tetano completo (almeno 3 dosi)",
     "birthdate": "Nato/a il {{d}} (dal libretto)",
     "birthdateMismatch": "La data di nascita {{d}} del libretto non corrisponde all’età e non viene usata. Secondo il libretto:",
-    "useAge": "Usare l’età {{a}}"
+    "useAge": "Usare l’età {{a}}",
+    "autoimmune": "Malattia autoimmune",
+    "situations": "Situazione particolare",
+    "situationsHint": "Selezionare solo se pertinente. Il risultato indica se la farmacia può agire."
   },
   "history": {
     "title": "Storia vaccinale",
@@ -231,7 +234,11 @@
     "questions": "Domande che cambiano il risultato",
     "questionsHint": "Chieda alla persona: il risultato si aggiorna subito.",
     "engineDown": "Il motore delle regole non è riuscito ad avviarsi in questo browser. Ricarica la pagina; se non funziona ancora, usa un browser aggiornato.",
-    "nextWindow": "Prossima dose: dal {{d}} al {{d2}}"
+    "nextWindow": "Prossima dose: dal {{d}} al {{d2}}",
+    "situations": "Situazione particolare",
+    "situationPharmacy": "Possibile qui",
+    "situationDoctor": "Serve un medico",
+    "situationAsk": "Domanda aperta"
   },
   "group": {
     "today": "Possibile oggi",
@@ -304,7 +311,9 @@
     "notList": "Non nella lista cantonale: serve il medico.",
     "followUpOk": "Il cantone consente solo dosi successive: consentito perché una prima dose è già stata somministrata.",
     "followUpFirst": "Il cantone consente solo dosi successive: la prima dose deve essere somministrata da un medico.",
-    "differs": "Le fonti divergono: il testo cantonale prevale su pharmaSuisse."
+    "differs": "Le fonti divergono: il testo cantonale prevale su pharmaSuisse.",
+    "autoimmune": "Malattia autoimmune: esclusa dalla vaccinazione in farmacia in questo cantone (condizioni cantonali). Serve un medico.",
+    "live": "Le condizioni cantonali escludono anche i vaccini vivi in farmacia."
   },
   "k": {
     "age": "Età oggi: {{a}} anni",
@@ -331,7 +340,8 @@
     "seasonStart": "Stagione attuale dal {{d}} (ipotesi)",
     "fluThisSeason": "Ultima dose {{l}}: in questa stagione",
     "fluEarlier": "Ultima dose {{l}}: prima di questa stagione",
-    "q_dtpPrimary": "ciclo di base difterite/tetano completo?"
+    "q_dtpPrimary": "ciclo di base difterite/tetano completo?",
+    "q_autoimmune": "malattia autoimmune?"
   },
   "vaccine": {
     "influenza": "Influenza",
@@ -429,5 +439,18 @@
     "check": "Non salvata: consultare il documento di riferimento sulle vaccinazioni coperte.",
     "rsvNotCovered": "Non rimborsato dall’assicurazione di base per le persone non incinte (stato 2026).",
     "rsvNotCoveredShort": "Non rimborsato dall’assicurazione di base"
+  },
+  "situation": {
+    "tetanusInjury": "Ferita: protezione antitetanica",
+    "postExposure": "Dopo un contatto con una persona contagiosa",
+    "live": "Vaccino vivo (p. es. MPR, varicella, febbre gialla)",
+    "mpox": "Vaccinazione contro il mpox"
+  },
+  "s": {
+    "live": "Vaccino vivo: richiede un attento esame medico. Serve un medico.",
+    "postExposure": "Vaccinazione dopo un contatto con una persona contagiosa: prima serve una valutazione medica del rischio. Serve un medico.",
+    "mpox": "Vaccinazione contro il mpox: l'indicazione comprende la consulenza di un medico specializzato. Serve un medico.",
+    "tetanusInjury": "Profilassi antitetanica dopo una ferita: vaccinazione di base completa ({{n}} dosi registrate o confermate), la farmacia può vaccinare senza prescrizione medica.",
+    "tetanusNoPrimary": "Profilassi antitetanica dopo una ferita: vaccinazione di base incompleta. Serve un medico."
   }
 }

@@ -21,6 +21,9 @@ public class GoldenCaseTests
         public Expect? ExpectAll { get; set; }
         public List<string>? Questions { get; set; }
         public List<string>? Stops { get; set; }
+        /// <summary>Special situations ticked at the counter (R6.1) and the expected answer per situation.</summary>
+        public List<string> Situations { get; set; } = [];
+        public Dictionary<string, ExpectSituation> ExpectSituations { get; set; } = [];
         public override string ToString() => Name;
     }
 
@@ -33,6 +36,16 @@ public class GoldenCaseTests
         public bool? Immunodeficient { get; set; }
         public bool? Chronic { get; set; }
         public bool? DtpPrimary { get; set; }
+        /// <summary>Absent = answered "no" (the cases written before R6 assume no risk factors); "null" = not asked yet.</summary>
+        public bool? Autoimmune { get; set; } = false;
+    }
+
+    public sealed class ExpectSituation
+    {
+        /// <summary>pharmacy, doctor or ask.</summary>
+        public string Answer { get; set; } = "";
+        public string? Reason { get; set; }
+        public string? Source { get; set; }
     }
 
     public sealed class CaseEntry
@@ -76,16 +89,16 @@ public class GoldenCaseTests
         Assert.False(string.IsNullOrEmpty(id));
         var p = c.Person;
         var person = new Person(p.Age, p.Canton, p.Pregnant == true, p.Immunodeficient == true, p.Chronic == true, p.DtpPrimary == true,
-            p.Birthdate);
+            p.Birthdate, p.Autoimmune == true);
         var open = new[]
             {
                 (RiskFlags.Pregnant, p.Pregnant), (RiskFlags.Immunodeficient, p.Immunodeficient), (RiskFlags.Chronic, p.Chronic),
-                (RiskFlags.DtpPrimary, p.DtpPrimary),
+                (RiskFlags.DtpPrimary, p.DtpPrimary), (RiskFlags.Autoimmune, p.Autoimmune),
             }
             .Where(x => x.Item2 is null).Select(x => x.Item1).ToList();
         var entries = c.Entries.Select(e => new HistoryEntry(e.Vaccine, e.Date, e.Dose)).ToList();
 
-        var result = TestData.Engine.Assess(person, open, entries, c.None, c.NoRecord, TestData.Today);
+        var result = TestData.Engine.Assess(person, open, entries, c.None, c.NoRecord, TestData.Today, c.Situations);
         var byVaccine = result.Results.ToDictionary(r => r.V);
 
         if (c.Questions is not null) Assert.Equal(c.Questions, result.Questions);
@@ -95,6 +108,17 @@ public class GoldenCaseTests
             foreach (var a in result.Results) Check(a, c.ExpectAll);
         }
         foreach (var (vaccine, expect) in c.Expect) Check(byVaccine[vaccine], expect);
+        Assert.Equal(c.Situations.Count, result.Situations.Count);
+        foreach (var (sid, expect) in c.ExpectSituations)
+        {
+            var s = Assert.Single(result.Situations, s => s.Id == sid);
+            var answer = s.Ok switch { true => "pharmacy", false => "doctor", null => "ask" };
+            Assert.True(expect.Answer == answer, $"{sid}: {answer}, expected {expect.Answer}");
+            if (expect.Reason is not null) Assert.True(expect.Reason == s.Reasons[0].Key, $"{sid}: reason {s.Reasons[0].Key}, expected {expect.Reason}");
+            if (expect.Source is not null) Assert.Contains(s.Sources, x => x.Passage == TestData.Rules.Passage(expect.Source).Passage);
+            // R6.4: every answer for a situation rests on a quoted passage, except a question still to answer.
+            if (s.Ok is not null) Assert.Contains(s.Sources, x => x.Passage is not null);
+        }
 
         // R4.5: every "I don't know" says where to check (except a question the person answers).
         foreach (var a in result.Results.Where(a => a.Label is Label.Missing or Label.NoRule && a.Reasons[0].Key != "r.ask"))

@@ -111,6 +111,7 @@ function App() {
   const results = ready ? (assessment.data?.results ?? []) : []
   const questions = ready ? (assessment.data?.questions ?? []) : []
   const stops = ready ? (assessment.data?.stops ?? []) : []
+  const situations = ready ? (assessment.data?.situations ?? []) : []
   // Extra questions (primary series) appear on the card once asked, so an answer can be changed later.
   const extraChecks = RISK_FLAGS.filter(f => !(PERSON_CHECKS as readonly string[]).includes(f) && (questions.includes(f) || patient[f] !== null))
 
@@ -141,6 +142,7 @@ function App() {
           answers={patient}
           onAnswer={(f, v) => update({ [f]: v })}
           stops={stops}
+          situations={situations}
           canton={canton}
           ready={ready}
           none={patient.none}

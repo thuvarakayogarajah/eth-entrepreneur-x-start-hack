@@ -29,7 +29,10 @@
     "dtpPrimary": "Primary series diphtheria/tetanus complete (at least 3 doses)",
     "birthdate": "Born {{d}} (from the booklet)",
     "birthdateMismatch": "Birth date {{d}} from the booklet does not match the age and is not used. According to the booklet:",
-    "useAge": "Use age {{a}}"
+    "useAge": "Use age {{a}}",
+    "autoimmune": "Autoimmune disease",
+    "situations": "Special situation",
+    "situationsHint": "Tap only if it applies. The result shows whether the pharmacy may act."
   },
   "history": {
     "title": "Vaccination history",
@@ -231,7 +234,11 @@
     "questions": "Questions that change the result",
     "questionsHint": "Ask the person; the result updates immediately.",
     "engineDown": "The rules engine could not start in this browser. Reload the page; if it still fails, use an up-to-date browser.",
-    "nextWindow": "Next dose: {{d}} to {{d2}}"
+    "nextWindow": "Next dose: {{d}} to {{d2}}",
+    "situations": "Special situation",
+    "situationPharmacy": "Possible here",
+    "situationDoctor": "Doctor needed",
+    "situationAsk": "Open question"
   },
   "group": {
     "today": "Give today",
@@ -304,7 +311,9 @@
     "notList": "Not in the cantonal list: doctor needed.",
     "followUpOk": "Canton allows follow-up doses only: allowed because a first dose was already given.",
     "followUpFirst": "Canton allows follow-up doses only: the first dose must be given by a doctor.",
-    "differs": "Sources differ: the cantonal text prevails over pharmaSuisse."
+    "differs": "Sources differ: the cantonal text prevails over pharmaSuisse.",
+    "autoimmune": "Autoimmune disease: excluded from pharmacy vaccination in this canton (cantonal conditions). A doctor is needed.",
+    "live": "The cantonal conditions also exclude live vaccines at the pharmacy."
   },
   "k": {
     "age": "Age today: {{a}}",
@@ -331,7 +340,8 @@
     "seasonStart": "Current season counted from {{d}} (assumption)",
     "fluThisSeason": "Last dose {{l}}: in this season",
     "fluEarlier": "Last dose {{l}}: before this season",
-    "q_dtpPrimary": "primary series diphtheria/tetanus complete?"
+    "q_dtpPrimary": "primary series diphtheria/tetanus complete?",
+    "q_autoimmune": "autoimmune disease?"
   },
   "vaccine": {
     "influenza": "Influenza",
@@ -429,5 +439,18 @@
     "check": "Not stored: check the reference document on insured vaccinations.",
     "rsvNotCovered": "Not covered by basic insurance for non-pregnant persons (as of 2026).",
     "rsvNotCoveredShort": "Not covered by basic insurance"
+  },
+  "situation": {
+    "tetanusInjury": "Injury: tetanus protection",
+    "postExposure": "After contact with an infectious person",
+    "live": "Live vaccine (e.g. MMR, varicella, yellow fever)",
+    "mpox": "Mpox vaccination"
+  },
+  "s": {
+    "live": "Live vaccine: needs a careful medical assessment. A doctor is needed.",
+    "postExposure": "Vaccination after contact with an infectious person: a medical risk assessment is needed first. A doctor is needed.",
+    "mpox": "Mpox vaccination: the indication includes advice from a specialised doctor. A doctor is needed.",
+    "tetanusInjury": "Tetanus prophylaxis after an injury: primary series complete ({{n}} doses recorded or confirmed), the pharmacy may vaccinate without a doctor's order.",
+    "tetanusNoPrimary": "Tetanus prophylaxis after an injury: primary series not complete. A doctor is needed."
   }
 }
