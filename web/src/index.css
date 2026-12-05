@@ -183,6 +183,8 @@
     .patient-sheet, .patient-sheet * { visibility: visible; }
     .patient-sheet { position: absolute; inset: 0 auto auto 0; width: 100%; height: auto; overflow: visible; border: 0; background: #fff; }
     .patient-sheet button { display: none; }
+    /* The germ pictures are buttons on screen (they open the 3D view) but still belong on paper. */
+    .patient-sheet button.germ-button { display: flex; }
     .dark {
         --background: oklch(0.985 0.004 230);
         --foreground: oklch(0.22 0.03 240);

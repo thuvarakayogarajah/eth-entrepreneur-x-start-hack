@@ -214,25 +214,30 @@ export function PatientView({ results, person, canton, rulesVersion, lang, onLan
                           <h3 className="text-2xl font-bold print:text-xl">{t(`vaccine.${a.v}`)}</h3>
                           <p className="mt-2 text-xl leading-relaxed text-foreground print:mt-1 print:text-base">{t(`explainer.${a.v}`)}</p>
                           <p className="mt-2 text-xl leading-relaxed font-bold text-foreground print:mt-1 print:text-base">{t(s.text!)}</p>
-                          <Button
-                            variant="outline"
-                            size="lg"
-                            className="mt-4"
-                            onClick={e => {
-                              opener.current = e.currentTarget
-                              play('present')
-                              setStageFor(a.v)
-                            }}
-                          >
-                            <BoxIcon aria-hidden />
-                            {t('pathogen3d.show')}
-                          </Button>
                         </div>
-                        <div className="flex shrink-0 gap-1">
+                        {/* The germ picture is the button that opens the 3D view: outlined, with a small 3D badge. */}
+                        <button
+                          type="button"
+                          aria-label={`${t('pathogen3d.show')}: ${t(`vaccine.${a.v}`)}`}
+                          title={t('pathogen3d.show')}
+                          onClick={e => {
+                            opener.current = e.currentTarget
+                            play('present')
+                            setStageFor(a.v)
+                          }}
+                          className="germ-button group relative flex shrink-0 gap-1 self-start rounded-2xl border-2 border-current/30 bg-background/60 p-2 transition outline-none hover:border-current hover:bg-background focus-visible:ring-3 focus-visible:ring-ring/50 sm:self-center print:border-0 print:bg-transparent print:p-0 print:ring-0 print:focus-visible:ring-0"
+                        >
                           {PATHOGENS_BY_VACCINE[a.v].map(id => (
-                            <PathogenPoster key={id} id={id} className="size-24 print:size-16" />
+                            <PathogenPoster key={id} id={id} className="size-24 transition-transform group-hover:scale-105 print:size-16" />
                           ))}
-                        </div>
+                          <span
+                            aria-hidden
+                            className="absolute -right-2 -bottom-2 flex items-center gap-1 rounded-full border bg-background px-2 py-0.5 text-sm font-bold text-foreground shadow-sm print:hidden"
+                          >
+                            <BoxIcon className="size-4" />
+                            3D
+                          </span>
+                        </button>
                       </li>
                     ))}
                   </ul>
