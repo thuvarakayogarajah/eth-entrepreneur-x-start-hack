@@ -558,5 +558,8 @@
     "togetherTitle": "Possible en même temps",
     "sideEffects": "Toutes les vaccinations recommandées sont sûres et efficaces. Une réaction au point d’injection (par exemple rougeur, gonflement ou douleur) est fréquente. Les complications graves sont extrêmement rares. Si vous êtes inquiet après la vaccination, demandez à votre pharmacie ou à votre médecin.",
     "sideEffectsTitle": "Effets indésirables possibles"
+  },
+  "dateInput": {
+    "placeholder": "JJ.MM.AAAA"
   }
 }

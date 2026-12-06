@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { CircleAlertIcon, CircleCheckIcon, LoaderCircleIcon, LockIcon, QrCodeIcon, RotateCcwIcon, SmartphoneIcon, WifiIcon, XIcon } from 'lucide-react'
+import { CircleAlertIcon, CircleCheckIcon, LockIcon, QrCodeIcon, RotateCcwIcon, SmartphoneIcon, WifiIcon, XIcon } from 'lucide-react'
 import QRCode from 'qrcode'
 import { useTranslation } from 'react-i18next'
 
+import { BrandMark } from '@/components/BrandLogo'
 import { Button } from '@/components/ui/button'
 import { analyzeBooklet, type BookletResult } from '@/lib/bookletApi'
 import { startHostSession, type HostState } from '@/lib/pairing'
@@ -87,7 +88,8 @@ export function PhoneScan({ result, onResult, children }: {
             ) : status === 'failed' || status === 'expired' || (status === 'waiting' && !state.url) ? (
               <CircleAlertIcon aria-hidden className="size-20 text-status-doc" />
             ) : (
-              <LoaderCircleIcon aria-hidden className="size-16 animate-spin text-primary" />
+              // Connecting and receiving the photos: our animated emblem (idle loop) instead of a generic spinner.
+              <BrandMark playing className="size-full rounded-xl" />
             )}
           </div>
 

@@ -265,6 +265,8 @@ public class DateParserTests
     [InlineData("210.25", "2025-10-02", "1948-06-11")]
     [InlineData("191.6", "2016-01-19", "1992-03-14")]
     [InlineData("12106.21", "2021-06-12", "1959-08-02")]  // a dot read as "1"
+    [InlineData("2210.92", "1992-10-22", "1959-08-02")]   // a lost dot: 22.10.92
+    [InlineData("113.02", "2002-03-11", "1959-08-02")]    // a lost dot: 11.3.02
     // Written without separators.
     [InlineData("16061992", "1992-06-16", "1992-03-14")]
     [InlineData("160692", "1992-06-16", "1992-03-14")]

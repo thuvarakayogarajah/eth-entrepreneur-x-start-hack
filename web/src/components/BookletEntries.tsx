@@ -14,7 +14,7 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { DateInput } from '@/components/DateInput'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import {
   bookletProducts,
@@ -103,6 +103,8 @@ function EntryEditor({ e, decision, preset, onSave, onCancel }: {
 }) {
   const { t } = useTranslation()
   const [date, setDate] = useState(decision.date ?? '')
+  // Precision of a date typed or picked here (a booklet may give only "2015" or "06.2013"); null = untouched.
+  const [typedPrecision, setTypedPrecision] = useState<DatePrecision | null>(null)
   const [antigens, setAntigens] = useState(preset?.antigens ?? decision.antigens)
   const [product, setProduct] = useState(preset?.product ?? decision.product)
   const [choices, setChoices] = useState<ProductChoice[] | null>(null)
@@ -130,8 +132,8 @@ function EntryEditor({ e, decision, preset, onSave, onCancel }: {
 
   const future = date > REFERENCE_DATE
   const ok = !!date && !future && antigens.length > 0
-  // An untouched partial date ("06.2013") stays as precise as the booklet; a typed date is a day.
-  const precision: DatePrecision | null = date === decision.date ? decision.precision : 'Day'
+  // An untouched partial date ("06.2013") stays as precise as the booklet; a typed date is as precise as typed.
+  const precision: DatePrecision | null = typedPrecision ?? (date === decision.date ? decision.precision : 'Day')
 
   return (
     <div className="mt-2 grid gap-2 rounded-md bg-muted/60 p-2 sm:grid-cols-[10rem_minmax(0,1fr)]">
@@ -139,22 +141,29 @@ function EntryEditor({ e, decision, preset, onSave, onCancel }: {
         <label className="text-sm text-muted-foreground" htmlFor={`rev-date-${e.id}`}>
           {t('booklet.review.date')}
         </label>
-        <Input
+        <DateInput
           ref={dateRef}
           id={`rev-date-${e.id}`}
-          type="date"
           max={REFERENCE_DATE}
           value={date}
+          partial
+          precision={precision}
           aria-invalid={future}
-          onChange={ev => setDate(ev.target.value)}
+          onChange={(iso, p) => {
+            setDate(iso)
+            setTypedPrecision(p)
+          }}
         />
-        {decision.precision && decision.precision !== 'Day' && date === decision.date && (
-          <p className="mt-1 text-sm text-muted-foreground">{t('booklet.review.partialDate', { d: formatBookletDate(date, decision.precision) })}</p>
+        {precision && precision !== 'Day' && date && (
+          <p className="mt-1 text-sm text-muted-foreground">{t('booklet.review.partialDate', { d: formatBookletDate(date, precision) })}</p>
         )}
         {e.date.candidates.length > 1 && (
           <div className="mt-1 flex flex-wrap gap-1">
             {e.date.candidates.map(c => (
-              <Button key={c.date} size="sm" variant={date === c.date ? 'default' : 'outline'} onClick={() => setDate(c.date)}>
+              <Button key={c.date} size="sm" variant={date === c.date ? 'default' : 'outline'} onClick={() => {
+                setDate(c.date)
+                setTypedPrecision(c.precision)
+              }}>
                 {formatBookletDate(c.date, c.precision)}
               </Button>
             ))}
@@ -205,7 +214,7 @@ function EntryEditor({ e, decision, preset, onSave, onCancel }: {
 }
 
 /** Flags that are information only (they never make an entry uncertain; Flags.InfoOnly in the backend). */
-const INFO_FLAGS = ['SAME_LOT_DIFFERENT_DATES', 'COPIED', 'DATE_AFTER_LABEL_EXP', 'PRODUCT_FUZZY', 'SINGLE_PASS', 'DATE_CORRECTED', 'DATE_REGROUPED', 'PRODUCT_PARTIAL', 'LABEL_SUBTITLE_MISMATCH', 'PAGE_HEADER_MISMATCH']
+const INFO_FLAGS = ['SAME_LOT_DIFFERENT_DATES', 'COPIED', 'DATE_AFTER_LABEL_EXP', 'PRODUCT_FUZZY', 'SINGLE_PASS', 'DATE_CORRECTED', 'DATE_REGROUPED', 'PRODUCT_PARTIAL', 'LABEL_SUBTITLE_MISMATCH', 'PAGE_HEADER_MISMATCH', 'PARTLY_ILLEGIBLE']
 
 /** R4.6: why the entry is flagged, one sentence per flag, in the order of the list. */
 function FlagReasons({ e, header }: { e: BookletEntry; header: string | null }) {
@@ -512,13 +521,12 @@ function BirthdateRow({ result, review, onChange }: {
         )}
         {editing && (
           <span className="mt-1 flex flex-wrap items-center gap-2">
-            <Input
-              type="date"
+            <DateInput
               className="w-44"
               max={REFERENCE_DATE}
               aria-label={t('booklet.list.birthdate')}
               value={value}
-              onChange={e => setValue(e.target.value)}
+              onChange={setValue}
             />
             <Button
               size="sm"

@@ -3,6 +3,7 @@ import { BanIcon, BookOpenIcon, CircleAlertIcon, MinusIcon, PlusIcon, SyringeIco
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { DateInput } from '@/components/DateInput'
 import { Input } from '@/components/ui/input'
 import { EMPTY_RECORD, MAX_DOSES, needsFirstDate, stepCount, VACCINATED, type History, type VaccineHistory } from '@/lib/history'
 import { historyRows } from '@/lib/historyRows'
@@ -94,13 +95,13 @@ export function HistoryRows({ history, onHistory, only, focus, className }: {
               <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1">
                 <label htmlFor={`last-${v}`} className="text-xs font-bold text-muted-foreground">{t('history.lastDose')}</label>
                 <label htmlFor={`count-${v}`} className="text-xs font-bold text-muted-foreground">{t('history.count')}</label>
-                <Input
+                <DateInput
                   id={`last-${v}`}
-                  type="date"
                   max={REFERENCE_DATE}
                   aria-invalid={future(rec.last)}
                   value={rec.last}
-                  onChange={ev => set({ last: ev.target.value })}
+                  partial
+                  onChange={iso => set({ last: iso })}
                 />
                 <div className="flex items-center gap-1">
                   <Button
@@ -142,14 +143,14 @@ export function HistoryRows({ history, onHistory, only, focus, className }: {
                 {needsFirstDate(v, rec) && (
                   <div className="col-span-2 mt-2">
                     <label htmlFor={`first-${v}`} className="text-xs font-bold text-muted-foreground">{t('history.firstDose')}</label>
-                    <Input
+                    <DateInput
                       id={`first-${v}`}
-                      type="date"
                       max={REFERENCE_DATE}
                       aria-invalid={future(rec.first)}
                       aria-describedby={`first-${v}-hint`}
                       value={rec.first}
-                      onChange={ev => set({ first: ev.target.value })}
+                      partial
+                      onChange={iso => set({ first: iso })}
                     />
                     <p id={`first-${v}-hint`} className="mt-1 text-xs text-muted-foreground">{t('history.firstDoseHint')}</p>
                   </div>

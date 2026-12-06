@@ -65,9 +65,12 @@ public static class Flags
     /// Small inconsistencies in a tidy booklet are not asked either: an extra unknown word next to a known name
     /// (<see cref="ProductPartial"/>), a label subtitle that names other antigens than the brand (the brand counts,
     /// <see cref="LabelSubtitleMismatch"/>), an entry on another vaccine's page (<see cref="PageHeaderMismatch"/>).
+    /// "Partly illegible" (<see cref="PartlyIllegible"/>) is one too: whatever in the row was hard to read and matters
+    /// already has its own flag (date missing, ambiguous or partial; vaccine unknown or partial), so a row whose date and
+    /// vaccine came out clean is not asked again. A row that could not be read at all (<see cref="Illegible"/>) is.
     /// </summary>
     public static readonly IReadOnlySet<string> InfoOnly = new HashSet<string> { SameLotDifferentDates, Copied, DateAfterLabelExp, ProductFuzzy, SinglePass,
-        DateCorrected, DateRegrouped, ProductPartial, LabelSubtitleMismatch, PageHeaderMismatch };
+        DateCorrected, DateRegrouped, ProductPartial, LabelSubtitleMismatch, PageHeaderMismatch, PartlyIllegible };
 }
 
 public sealed record EntryDate(DateOnly? Value, DatePrecision? Precision, IReadOnlyList<DateCandidate> Candidates, string? Raw);

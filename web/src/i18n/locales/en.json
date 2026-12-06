@@ -558,5 +558,8 @@
     "togetherTitle": "Given together",
     "sideEffects": "All recommended vaccinations are safe and effective. A reaction where the injection was given (for example redness, swelling or pain) is common. Serious complications are extremely rare. If you are worried after the vaccination, ask your pharmacist or doctor.",
     "sideEffectsTitle": "Possible side effects"
+  },
+  "dateInput": {
+    "placeholder": "DD.MM.YYYY"
   }
 }

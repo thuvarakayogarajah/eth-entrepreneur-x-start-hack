@@ -57,16 +57,20 @@ public class AnalyzerTests
         // Accepted risk: a clear-looking but misread date (B3 "12.4.99" read as "12.9.99") is not checked.
         var hand = Row(1, "3.4.15", "FSME Immun");
         var label = Row(2, "08.05.2015", null, new LabelTranscript("FSME-Immun 0,5 ml", "Erwachsene", "VR2Q41", "08.2016"));
-        var unclear = Row(3, "12.4.21", "FSME Immun", legibility: Legibility.Partial);
-        var r = Analyze(null, false, Personal("14.03.1992"), Page(4, "FSME", (hand, null), (label, null), (unclear, null)));
-        Assert.All(r.Entries.Take(2), e =>
+        // Decided by the team: "partly illegible" alone is information only. Whatever was hard to read and matters has
+        // its own flag; a row whose date and vaccine came out clean is not asked again.
+        var partly = Row(3, "12.4.21", "FSME Immun", legibility: Legibility.Partial);
+        var unclear = Row(4, "12.?.21", "FSME Immun", legibility: Legibility.Partial);
+        var r = Analyze(null, false, Personal("14.03.1992"), Page(4, "FSME", (hand, null), (label, null), (partly, null), (unclear, null)));
+        Assert.All(r.Entries.Take(3), e =>
         {
             Assert.Contains(Flags.SinglePass, e.Flags);
             Assert.Equal(EntryConfidence.High, e.Confidence);
             Assert.Equal(Impact.None, e.Impact);
         });
-        var asked = r.Entries[2];
-        Assert.Contains(Flags.PartlyIllegible, asked.Flags);
+        Assert.Contains(Flags.PartlyIllegible, r.Entries[2].Flags);
+        var asked = r.Entries[3];
+        Assert.Contains(Flags.DatePartial, asked.Flags);
         Assert.Equal(EntryConfidence.NeedsReview, asked.Confidence);
         Assert.Equal(Impact.ImpactsResult, asked.Impact); // TBE is a core vaccine: the pharmacist must confirm
     }

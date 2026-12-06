@@ -558,5 +558,8 @@
     "togetherTitle": "Gleichzeitig möglich",
     "sideEffects": "Alle empfohlenen Impfungen sind sicher und wirksam. Eine Reaktion an der Einstichstelle (zum Beispiel Rötung, Schwellung oder Schmerz) ist häufig. Schwere Komplikationen sind äusserst selten. Wenn Sie nach der Impfung beunruhigt sind, fragen Sie Ihre Apotheke oder Ihre Ärztin bzw. Ihren Arzt.",
     "sideEffectsTitle": "Mögliche Nebenwirkungen"
+  },
+  "dateInput": {
+    "placeholder": "TT.MM.JJJJ"
   }
 }
