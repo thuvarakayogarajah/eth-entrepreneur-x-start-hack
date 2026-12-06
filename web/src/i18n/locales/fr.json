@@ -2,7 +2,6 @@
   "app": {
     "title": "Helvaxtia",
     "sub": "Assistant de comptoir pour pharmacies",
-    "demo": "DÉMO : règles rédigées à partir des documents officiels, avec une source par réponse, mais pas encore vérifiées par un·e professionnel·le.",
     "footer": "Aucune donnée de patient n’est enregistrée ni envoyée. Date de référence : {{d}}. Règles : {{v}}.",
     "language": "Langue",
     "pharmacyCanton": "Pharmacie à",
@@ -10,7 +9,6 @@
     "newPatient": "Nouvelle personne",
     "cleared": "Données effacées.",
     "undo": "Annuler",
-    "loadExample": "Charger un exemple",
     "sound": "Sons",
     "soundOn": "Sons activés (cliquer pour couper)",
     "soundOff": "Sons coupés (cliquer pour activer)"

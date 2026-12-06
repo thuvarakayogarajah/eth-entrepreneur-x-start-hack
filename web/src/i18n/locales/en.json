@@ -2,7 +2,6 @@
   "app": {
     "title": "Helvaxtia",
     "sub": "Counter assistant for pharmacies",
-    "demo": "DEMO: rules drafted from the official documents, with a source for every answer, but not yet reviewed by a professional.",
     "footer": "No patient data is stored or sent. Reference date: {{d}}. Rules: {{v}}.",
     "language": "Language",
     "pharmacyCanton": "Pharmacy in",
@@ -10,7 +9,6 @@
     "newPatient": "New patient",
     "cleared": "Patient data cleared.",
     "undo": "Undo",
-    "loadExample": "Load example",
     "sound": "Sounds",
     "soundOn": "Sounds on (click to turn off)",
     "soundOff": "Sounds off (click to turn on)"

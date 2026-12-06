@@ -26,7 +26,7 @@ export const SOUND_TRIGGERS: readonly { where: string; sound: SoundId }[] = Obje
   { where: 'RiskQuestion answer cleared', sound: 'tap-off' },
   { where: 'ResultsPanel row opened / VaccineRow calculation shown', sound: 'expand' },
   { where: 'ResultsPanel row closed / VaccineRow calculation hidden', sound: 'collapse' },
-  { where: 'App canton picked, example loaded', sound: 'confirm' },
+  { where: 'App canton picked', sound: 'confirm' },
   { where: 'CameraCapture photo taken', sound: 'shutter' },
   { where: 'HistoryCard photo added', sound: 'attach' },
   { where: 'CameraCapture camera blocked', sound: 'error' },

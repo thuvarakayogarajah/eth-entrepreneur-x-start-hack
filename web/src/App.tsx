@@ -24,7 +24,7 @@ import { cn } from '@/lib/utils'
 import { useSound } from '@/lib/useSound'
 import { canContinue, nextStep, prevStep, visibleSteps, type Screen } from '@/lib/wizard'
 
-const RULES_VERSION = 'DEMO 0.3'
+const RULES_VERSION = '0.3'
 const CANTON_KEY = 'vaccnav.pharmacyCanton'
 const UNDO_MS = 8000
 
@@ -103,24 +103,6 @@ function App() {
     update({ history: { ...patient.history, [v]: { ...EMPTY_RECORD, count: none ? 0 : null } } })
   }
 
-  function loadExample() {
-    play('confirm')
-    update({
-      age: '68',
-      pregnant: false,
-      immunodeficient: false,
-      chronic: false,
-      dtpPrimary: true,
-      noRecord: false,
-      history: {
-        dtp_booster: { last: '2014-05-10', count: 1, first: '' },
-        tbe: { last: '2019-03-02', count: 3, first: '' },
-        influenza: { last: '2025-10-20', count: 1, first: '' },
-      },
-    })
-    if (!canton) chooseCanton('ZH')
-    setScreen('overview')
-  }
 
   const ready = ageError(patient.age) === null
   const request = ready ? JSON.stringify(toRequest(patient, canton)) : null
@@ -162,7 +144,7 @@ function App() {
           <StartScreen canton={canton} onPickCanton={() => setPickerOpen(true)} onStart={() => {
             play('confirm')
             go('person')
-          }} onExample={loadExample} />
+          }} />
         </main>
       ) : (
         <main className={cn('mx-auto px-4 py-6 sm:px-6 print:hidden', { person: 'max-w-4xl', history: 'max-w-6xl', questions: 'max-w-3xl', overview: 'max-w-7xl' }[step])}>

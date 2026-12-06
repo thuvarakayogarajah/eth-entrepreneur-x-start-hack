@@ -1,4 +1,4 @@
-import { ArrowRightIcon, FlaskConicalIcon, LockIcon, MapPinIcon, TriangleAlertIcon } from 'lucide-react'
+import { ArrowRightIcon, LockIcon, MapPinIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { BrandIntro } from '@/components/BrandLogo'
@@ -6,11 +6,10 @@ import { CantonFlag } from '@/components/CantonPicker'
 import { Button } from '@/components/ui/button'
 
 /** First screen: what the tool is, the pharmacy's canton, and Start. Nothing about a patient yet. */
-export function StartScreen({ canton, onPickCanton, onStart, onExample }: {
+export function StartScreen({ canton, onPickCanton, onStart }: {
   canton: string
   onPickCanton: () => void
   onStart: () => void
-  onExample: () => void
 }) {
   const { t } = useTranslation()
   return (
@@ -51,16 +50,7 @@ export function StartScreen({ canton, onPickCanton, onStart, onExample }: {
       </Button>
       {!canton && <p className="mt-2 text-sm text-muted-foreground">{t('start.cantonFirst')}</p>}
 
-      <Button variant="ghost" className="mt-3 text-muted-foreground" onClick={onExample}>
-        <FlaskConicalIcon aria-hidden />
-        {t('app.loadExample')}
-      </Button>
-
-      <p className="mt-10 flex items-start gap-2 text-left text-sm text-status-doc">
-        <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-        {t('app.demo')}
-      </p>
-      <p className="mt-2 flex items-start gap-2 text-left text-sm text-muted-foreground">
+      <p className="mt-10 flex items-start gap-2 text-left text-sm text-muted-foreground">
         <LockIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
         {t('start.privacy')}
       </p>
