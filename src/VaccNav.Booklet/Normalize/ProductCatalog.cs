@@ -44,7 +44,7 @@ public sealed class ProductCatalog
     private static readonly HashSet<string> Noise = new(StringComparer.Ordinal)
     {
         "booster", "rappel", "auffrischung", "richiamo", "reise", "voyage", "viaggio", "travel",
-        "dose", "dosis", "dosi", "lot", "ch", "chb", "charge", "ml", "hochdosis", "high", "haute",
+        "dose", "dosis", "dosi", "lot", "pur", "erw", "erwachsen", "imp", "inj", "injektion", "injection", "iniezione", "ch", "chb", "charge", "ml", "hochdosis", "high", "haute",
         "recopie", "abgeschrieben", "kopie", "copie", "lt", "laut", "pat", "patient", "patientin", "selon", "le", "la", "de", "du",
         "erwachsene", "adulte", "adultes", "adulti", "adult", "kinder", "enfant", "enfants", "bambini",
         "links", "rechts", "gauche", "droit", "droite", "arm", "bras", "im", "sc", "re", "er", "ere", "eme", "e",

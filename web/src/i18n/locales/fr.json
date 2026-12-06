@@ -346,7 +346,7 @@
       "where": "page {{page}}, ligne {{row}}",
       "match": {
         "Partial": "reconnu en partie",
-        "Fuzzy": "nom similaire, à vérifier"
+        "Fuzzy": "lu comme le nom connu le plus proche"
       },
       "source": {
         "Label": "étiquette imprimée",
@@ -421,7 +421,7 @@
       "DATE_EQUALS_LABEL_EXP": "La date est égale à la date de péremption de l’étiquette (EXP {{exp}}) : probablement confondue.",
       "DATE_AFTER_LABEL_EXP": "Vaccin administré après la date de péremption de l’étiquette (EXP {{exp}}).",
       "PRODUCT_UNKNOWN": "Le nom ne figure pas dans la table des produits et n’est pas deviné.",
-      "PRODUCT_FUZZY": "Le nom ressemble seulement à « {{product}} » (faute d’écriture ou de lecture ?).",
+      "PRODUCT_FUZZY": "Lu comme « {{product}} », le nom connu le plus proche.",
       "PRODUCT_PARTIAL": "À côté du vaccin reconnu figure un mot inconnu qui pourrait être un autre vaccin.",
       "LABEL_SUBTITLE_MISMATCH": "Le nom de marque et le sous-titre de l’étiquette ne concordent pas.",
       "LABEL_HANDWRITING_MISMATCH": "L’étiquette et l’écriture manuscrite indiquent des vaccins différents.",

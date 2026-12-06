@@ -346,7 +346,7 @@
       "where": "page {{page}}, row {{row}}",
       "match": {
         "Partial": "partly recognised",
-        "Fuzzy": "similar name, please check"
+        "Fuzzy": "read as the closest known name"
       },
       "source": {
         "Label": "printed label",
@@ -421,7 +421,7 @@
       "DATE_EQUALS_LABEL_EXP": "The date equals the label's expiry date (EXP {{exp}}): probably confused.",
       "DATE_AFTER_LABEL_EXP": "Given after the label's expiry date (EXP {{exp}}).",
       "PRODUCT_UNKNOWN": "The name is not in the product table and is not guessed.",
-      "PRODUCT_FUZZY": "The name is only similar to “{{product}}” (spelling or reading slip?).",
+      "PRODUCT_FUZZY": "Read as “{{product}}”, the closest known name.",
       "PRODUCT_PARTIAL": "Next to the recognised vaccine there is an unknown word that could be another vaccine.",
       "LABEL_SUBTITLE_MISMATCH": "Brand name and subtitle on the label do not match.",
       "LABEL_HANDWRITING_MISMATCH": "Label and handwriting name different vaccines.",

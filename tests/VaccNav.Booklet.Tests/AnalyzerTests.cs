@@ -158,6 +158,18 @@ public class AnalyzerTests
     }
 
     [Fact]
+    public void A_close_name_alone_does_not_make_an_entry_uncertain()
+    {
+        // "tetans" is Tetanus: shown as the closest known name, but nothing to check when the rest is clear.
+        var row = Row(1, "3.5.2020", "tetans");
+        var e = Assert.Single(Analyze(null, true, Personal("14.03.1959"), Page(2, "Tetanus", (row, row))).Entries);
+        Assert.Equal(["tetanus"], e.Antigens);
+        Assert.Contains(Flags.ProductFuzzy, e.Flags);
+        Assert.Equal(EntryConfidence.High, e.Confidence);
+        Assert.Equal(Impact.None, e.Impact);
+    }
+
+    [Fact]
     public void Repaired_dates_are_flagged()
     {
         var r = Analyze(null, true, Personal("14.03.1992"), Page(4, "FSME",

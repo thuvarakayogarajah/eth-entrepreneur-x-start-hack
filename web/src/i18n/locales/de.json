@@ -346,7 +346,7 @@
       "where": "Seite {{page}}, Zeile {{row}}",
       "match": {
         "Partial": "teilweise erkannt",
-        "Fuzzy": "ähnlicher Name, bitte prüfen"
+        "Fuzzy": "als nächstliegender bekannter Name gelesen"
       },
       "source": {
         "Label": "gedrucktes Etikett",
@@ -421,7 +421,7 @@
       "DATE_EQUALS_LABEL_EXP": "Das Datum ist gleich dem Verfalldatum der Etikette (EXP {{exp}}): vermutlich verwechselt.",
       "DATE_AFTER_LABEL_EXP": "Geimpft nach dem Verfalldatum der Etikette (EXP {{exp}}).",
       "PRODUCT_UNKNOWN": "Der Name steht nicht in der Produkttabelle und wird nicht geraten.",
-      "PRODUCT_FUZZY": "Der Name ist nur ähnlich wie „{{product}}“ (Schreib- oder Lesefehler?).",
+      "PRODUCT_FUZZY": "Gelesen als „{{product}}“, der nächstliegende bekannte Name.",
       "PRODUCT_PARTIAL": "Neben dem erkannten Impfstoff steht ein unbekanntes Wort, das ein weiterer Impfstoff sein könnte.",
       "LABEL_SUBTITLE_MISMATCH": "Markenname und Untertitel der Etikette passen nicht zusammen.",
       "LABEL_HANDWRITING_MISMATCH": "Etikette und Handschrift nennen verschiedene Impfstoffe.",

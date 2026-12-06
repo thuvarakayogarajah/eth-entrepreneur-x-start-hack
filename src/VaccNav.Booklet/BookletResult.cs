@@ -56,8 +56,11 @@ public static class Flags
     public const string Copied = "COPIED";
     public const string PatientReported = "PATIENT_REPORTED";
 
-    /// <summary>Flags that are only information and never make an entry uncertain.</summary>
-    public static readonly IReadOnlySet<string> InfoOnly = new HashSet<string> { SameLotDifferentDates, Copied, DateAfterLabelExp };
+    /// <summary>
+    /// Flags that are only information and never make an entry uncertain. A close name (<see cref="ProductFuzzy"/>) is
+    /// one: the reader is usually right about names, only really unsure ones (unmapped) are asked.
+    /// </summary>
+    public static readonly IReadOnlySet<string> InfoOnly = new HashSet<string> { SameLotDifferentDates, Copied, DateAfterLabelExp, ProductFuzzy };
 }
 
 public sealed record EntryDate(DateOnly? Value, DatePrecision? Precision, IReadOnlyList<DateCandidate> Candidates, string? Raw);

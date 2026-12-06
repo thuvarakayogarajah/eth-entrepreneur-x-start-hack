@@ -8,6 +8,8 @@ public class ProductCatalogTests
 
     [Theory]
     [InlineData("Td-pur", "diphtheria tetanus")]
+    [InlineData("dT pur", "diphtheria tetanus")]          // filler words ("pur", "erw") are no unknown vaccine
+    [InlineData("dt erw", "diphtheria tetanus")]
     [InlineData("Td", "diphtheria tetanus")]
     [InlineData("dT", "diphtheria tetanus")]
     [InlineData("Di-Te", "diphtheria tetanus")]
