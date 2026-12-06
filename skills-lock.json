@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "glassmorphism": {
+      "commit": "697155e5384063acea127a01dbea7bfb39a6c83a",
+      "computedHash": "22d5570bf44868c0f50120084c9e4746a7dcd1ab0a6304d57a68855b38c3bfa0",
+      "skillPath": ".claude/skills/glassmorphism/SKILL.md",
+      "source": "ainergiz/design-inspirations",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
