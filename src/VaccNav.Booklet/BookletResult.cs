@@ -38,6 +38,9 @@ public static class Flags
     public const string DateMissing = "DATE_MISSING";
     public const string DateAmbiguous = "DATE_AMBIGUOUS";
     public const string DatePartial = "DATE_PARTIAL";
+    public const string DateCorrected = "DATE_CORRECTED";
+    public const string DateRegrouped = "DATE_REGROUPED";
+    public const string DateApproximate = "DATE_APPROXIMATE";
     public const string DateInFuture = "DATE_IN_FUTURE";
     public const string DateBeforeBirth = "DATE_BEFORE_BIRTH";
     public const string DateEqualsLabelExp = "DATE_EQUALS_LABEL_EXP";

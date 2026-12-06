@@ -157,6 +157,38 @@ public class AnalyzerTests
     }
 
     [Fact]
+    public void Repaired_dates_are_flagged()
+    {
+        var r = Analyze(null, true, Personal("14.03.1992"), Page(4, "FSME",
+            (Row(1, "22.6.OS", "FSME Immun"), null), (Row(2, "ca. 2010", "FSME Immun"), null)));
+        Assert.Contains(Flags.DateCorrected, r.Entries[0].Flags);
+        Assert.Equal(new DateOnly(2005, 6, 22), r.Entries[0].Date.Value);
+        Assert.Contains(Flags.DateApproximate, r.Entries[1].Flags);
+    }
+
+    [Fact]
+    public void A_regrouped_date_always_needs_the_pharmacist_even_if_it_changes_nothing()
+    {
+        // B1 "5.11.93" read as "51.93": the split gives 5.1.93, a real date but not the one written. With a digit lost the
+        // true date need not be among the candidates, so "changes nothing" cannot be shown.
+        var row = Row(3, "51.93", "FSME Immun");
+        var r = Analyze(new TbeAlwaysDue(), true, Personal("14.03.1992"), Page(4, "FSME", (row, row)));
+        var e = Assert.Single(r.Entries);
+        Assert.Contains(Flags.DateRegrouped, e.Flags);
+        Assert.Equal(EntryConfidence.NeedsReview, e.Confidence);
+        Assert.Equal(Impact.ImpactsResult, e.Impact);
+        Assert.Equal([e.Id], r.ReviewQueue);
+    }
+
+    [Fact]
+    public void A_repaired_birthdate_needs_review()
+    {
+        var r = Analyze(null, true, Personal("14.O3.1992"));
+        Assert.Equal(new DateOnly(1992, 3, 14), r.Birthdate.Value);
+        Assert.Equal("needs_review", r.Birthdate.Confidence);
+    }
+
+    [Fact]
     public void Unreadable_birthdate_is_reported()
     {
         var r = Analyze(null, true, Personal("?3.01.1981"));

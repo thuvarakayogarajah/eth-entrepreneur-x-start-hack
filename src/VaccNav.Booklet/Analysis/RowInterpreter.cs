@@ -29,6 +29,9 @@ public static class RowInterpreter
             case DateStatus.Ambiguous: flags.Add(Flags.DateAmbiguous); break;
             case DateStatus.Partial: flags.Add(Flags.DatePartial); break;
         }
+        if (date.Repair == DateRepair.Characters) flags.Add(Flags.DateCorrected);
+        if (date.Repair == DateRepair.Regrouped) flags.Add(Flags.DateRegrouped);
+        if (date.Approximate) flags.Add(Flags.DateApproximate);
 
         var notes = NoteParser.Parse(row.NotesRaw, row.ProductRaw, date.Remainder, row.Label?.Subtitle);
         if (notes.Provenance == Provenance.Copied) flags.Add(Flags.Copied);

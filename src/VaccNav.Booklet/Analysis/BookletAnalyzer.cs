@@ -86,7 +86,8 @@ public sealed partial class BookletAnalyzer(ProductCatalog catalog, IHistoryEval
         var parsed = raws.Select(r => DateParser.Parse(r, null, today)).ToList();
         var values = parsed.Where(p => p.Value is not null).Select(p => p.Value!.Value).Distinct().ToList();
         var first = parsed[0];
-        var ok = values.Count == 1 && parsed.All(p => p.Status == DateStatus.Ok && p.Precision == DatePrecision.Day)
+        var ok = values.Count == 1
+            && parsed.All(p => p.Status == DateStatus.Ok && p.Precision == DatePrecision.Day && p.Repair == DateRepair.None && !p.Approximate)
             && values[0] <= today && values[0] > today.AddYears(-120) && !raws.Any(r => r!.Contains('?'));
         return new BirthdateReading(values.Count == 1 ? values[0] : null, ok ? "high" : "needs_review", first.Raw);
     }
@@ -316,6 +317,9 @@ public sealed partial class BookletAnalyzer(ProductCatalog catalog, IHistoryEval
         var variants = entry.AntigenVariants().ToList();
         var dates = entry.Candidates;
         if (variants.Any(v => v.Count == 0) || dates.Count == 0) return Impact.ImpactsResult; // unknown product or date: cannot enumerate
+        // Digits split without separators may have lost one ("51.93" for 5.11.93): the true date need not be among the
+        // candidates, so they cannot show that the entry does not matter.
+        if (entry.Flags.Contains(Flags.DateRegrouped)) return Impact.ImpactsResult;
 
         var others = all.Where(d => !ReferenceEquals(d, entry)).SelectMany(Doses).ToList();
         var fingerprints = new HashSet<string>(StringComparer.Ordinal)
