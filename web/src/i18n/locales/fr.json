@@ -176,8 +176,15 @@
     "seasonAssumption": "Hypothèse : la saison de grippe compte à partir du 1er septembre (les documents disent seulement « chaque année »).",
     "whereToCheck": "Pas clair : se renseigner auprès du cabinet médical ou du lieu de vaccination précédent (tampon dans le carnet). Informations spécialisées : Infovac.",
     "men0": "Aucune dose enregistrée : rattrapage recommandé jusqu’au 20e anniversaire (MenACWY 1 dose, MenB 2 doses à au moins 1 mois d’intervalle).",
-    "menPrev": "{{n}} dose(s) contre les méningocoques enregistrée(s). Complet dès 11 ans : MenACWY 1 dose et MenB 2 doses. Le sérogroupe de chaque dose est déterminant : vérifier le carnet (nom du produit).",
-    "menAdult": "Plus recommandé en raison de l’âge dès 20 ans. Seulement pour certains facteurs de risque (p. ex. absence de rate, déficit du complément ou médicaments inhibant le complément) ou une exposition (travail en laboratoire, voyage en zone d’endémie) : un médecin les évalue."
+    "menPrev": "{{n}} dose(s) contre les méningocoques enregistrée(s) sans sérogroupe. Complet dès 11 ans : MenACWY 1 dose et MenB 2 doses. Vérifier le carnet (nom du produit) et choisir MenACWY ou MenB dans l’historique.",
+    "menAdult": "Plus recommandé en raison de l’âge dès 20 ans. Seulement pour certains facteurs de risque (p. ex. absence de rate, déficit du complément ou médicaments inhibant le complément) ou une exposition (travail en laboratoire, voyage en zone d’endémie) : un médecin les évalue.",
+    "menAcwyDue": "MenACWY : 1 dose à faire (rattrapage jusqu’au 20e anniversaire).",
+    "menB0": "MenB : 2 doses à faire, à au moins 1 mois d’intervalle (rattrapage jusqu’au 20e anniversaire).",
+    "menB1": "MenB : deuxième dose recommandée dès le {{d1}} (au moins 1 mois après la première).",
+    "menAcwyDone": "MenACWY : complet (1 dose dès 11 ans).",
+    "menBDone": "MenB : complet (2 doses dès 11 ans).",
+    "menDates": "{{n}} doses MenB enregistrées, mais seulement la date de la dernière. Que la dose précédente compte (dès 11 ans, au moins 1 mois d’intervalle) dépend de sa date : saisir la date de la première dose.",
+    "menAge11": "Dose du {{l}} : alors âgé·e de {{g1}} ou {{g2}} ans. Les doses avant le 11e anniversaire ne comptent pas. Vérifier la date de naissance."
   },
   "c": {
     "ok": "Le canton autorise la vaccination en pharmacie dès {{m}} ans (sans ordonnance).",
@@ -218,7 +225,10 @@
     "ageAtDoseBirth": "Dernière dose {{l}}, né·e le {{b}} : âge lors de cette dose {{g}} ans",
     "q_autoimmune": "maladie auto-immune ?",
     "menUntil": "Rattrapage jusqu’au 20e anniversaire : dernier jour {{d}}",
-    "menUntilAge": "Moins de 20 ans : rattrapage possible jusqu’au 20e anniversaire"
+    "menUntilAge": "Moins de 20 ans : rattrapage possible jusqu’au 20e anniversaire",
+    "menAcwy": "MenACWY : {{n}} dose(s) valable(s) dès 11 ans (1 nécessaire)",
+    "menB": "MenB : {{n}} dose(s) valable(s) dès 11 ans, à au moins 1 mois d’intervalle (2 nécessaires)",
+    "menBNext": "MenB dose 1 {{l}} + 1 mois = {{d}}"
   },
   "vaccine": {
     "influenza": "Grippe (influenza)",

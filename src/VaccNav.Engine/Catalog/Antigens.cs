@@ -76,3 +76,22 @@ public static class CoreVaccines
 
     private static IReadOnlySet<string> Set(params string[] ids) => new HashSet<string>(ids, StringComparer.Ordinal);
 }
+
+/// <summary>
+/// Meningococcal serogroups the history keeps apart: ACWY (1 dose) and B (2 doses) are separate series (D01 p. 14),
+/// so the meningococcal count alone cannot say whether a person is complete.
+/// </summary>
+public static class Serogroups
+{
+    public const string Acwy = "acwy";
+    public const string B = "b";
+
+    /// <summary>The serogroup of a meningococcal dose with these antigens; null when it names both or neither (not known).</summary>
+    public static string? For(IEnumerable<string> antigens)
+    {
+        var set = antigens.ToHashSet(StringComparer.Ordinal);
+        var acwy = set.Contains(Antigens.MeningococcalAcwy);
+        var b = set.Contains(Antigens.MeningococcalB);
+        return acwy == b ? null : acwy ? Acwy : B;
+    }
+}

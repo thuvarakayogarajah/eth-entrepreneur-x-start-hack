@@ -155,9 +155,9 @@
 
 # B5 Morand, born 2007-09-30 (19), VD.
 # DTP: 4x Infanrix hexa, DTPa-IPV 2011, Boostrix 04.06.2019 -> aged 11 -> next booster at 25 -> up to date.
-# TBE: no entry -> information missing. Menveo 2019, Bexsero 2026 -> meningococcal: catch-up until the
-# 20th birthday (last day 29.09.2027). Whether ACWY (1 dose) and B (2 doses) are complete depends on the product of each
-# dose, which the dose count does not show -> information missing, check the booklet (never guessed).
+# TBE: no entry -> information missing. Meningococcal: catch-up until the 20th birthday (last day 29.09.2027).
+# Menveo 04.06.2019 = ACWY at 11 -> ACWY complete (1 dose). Bexsero 12.09.2026 = MenB dose 1 at 18 -> the second dose
+# is due from 12.10.2026 (at least 1 month) -> catch-up due today; Vaud does not list meningococcal -> doctor.
 - name: B5 Morand (VD, 19)
   person: { age: 19, birthdate: 2007-09-30, canton: VD, pregnant: false, immunodeficient: false, chronic: false }
   entries:
@@ -167,8 +167,8 @@
     - { vaccine: dtp_booster, date: 2008-10-15 }
     - { vaccine: dtp_booster, date: 2011-10-12 }
     - { vaccine: dtp_booster, date: 2019-06-04 }
-    - { vaccine: meningococcal, date: 2019-06-04 }
-    - { vaccine: meningococcal, date: 2026-09-12, dose: 1 }
+    - { vaccine: meningococcal, date: 2019-06-04, serogroup: acwy }
+    - { vaccine: meningococcal, date: 2026-09-12, dose: 1, serogroup: b }
   expect:
     dtp_booster: { label: uptodate, reason: r.td25 }
     tbe: { label: missing, reason: r.noEntry }
@@ -177,4 +177,4 @@
     herpes_zoster: { label: notapp }
     pneumococcal: { label: notapp }
     rsv: { label: notapp }
-    meningococcal: { label: missing, group: missing, reason: r.menPrev, latest: 2027-09-29 }
+    meningococcal: { label: catchup, group: doctor, reason: r.menB1, next: 2026-10-12, latest: 2027-09-29, pharmacy: false }

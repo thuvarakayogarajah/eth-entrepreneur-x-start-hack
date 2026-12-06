@@ -103,11 +103,16 @@ public sealed record Person(int Age, string Canton, bool Pregnant, bool Immunode
     };
 }
 
-/// <summary>History of one vaccine: no record at all, the last dose, the number of doses and all dose dates (oldest first).</summary>
-public sealed record DoseHistory(bool Unknown, DateOnly? Last, int Doses, IReadOnlyList<DateOnly>? Dates = null);
+/// <summary>
+/// History of one vaccine: no record at all, the last dose, the number of doses, all dose dates (oldest first) and the
+/// entries themselves (newest first; meningococcal needs their serogroups).
+/// </summary>
+public sealed record DoseHistory(bool Unknown, DateOnly? Last, int Doses, IReadOnlyList<DateOnly>? Dates = null,
+    IReadOnlyList<HistoryEntry>? Entries = null);
 
 /// <summary>One documented dose of a core vaccine, as entered at the counter or confirmed from the booklet.</summary>
-public sealed record HistoryEntry(string Vaccine, DateOnly? Date, int? Dose = null);
+/// <param name="Serogroup">Meningococcal only: <see cref="Catalog.Serogroups"/> ("acwy" or "b"); null when not known.</param>
+public sealed record HistoryEntry(string Vaccine, DateOnly? Date, int? Dose = null, string? Serogroup = null);
 
 /// <summary>
 /// Result for one vaccine. Like the CDC's CDSi forecast, the next dose has an earliest date (<see cref="Next"/>) and,

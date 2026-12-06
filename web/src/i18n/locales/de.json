@@ -176,8 +176,15 @@
     "seasonAssumption": "Annahme: die Grippesaison zählt ab 1. September (die Dokumente sagen nur «jährlich»).",
     "whereToCheck": "Unklar: bei der Hausarztpraxis oder der früheren Impfstelle (Stempel im Büchlein) nachfragen. Fachinformationen: Infovac.",
     "men0": "Keine Dosis erfasst: Nachholimpfung bis zum 20. Geburtstag empfohlen (MenACWY 1 Dosis, MenB 2 Dosen im Abstand von mindestens 1 Monat).",
-    "menPrev": "{{n}} Meningokokken-Dosis/Dosen erfasst. Vollständig ab 11 Jahren: MenACWY 1 Dosis und MenB 2 Dosen. Entscheidend ist, gegen welche Serogruppe jede Dosis war: Impfausweis prüfen (Produktname).",
-    "menAdult": "Ab 20 Jahren nicht mehr altersbedingt empfohlen. Nur bei bestimmten Risikofaktoren (z. B. fehlende Milz, Komplementdefekt oder komplementhemmende Medikamente) oder Exposition (Laborarbeit, Reisen in Endemiegebiete): diese beurteilt eine Ärztin oder ein Arzt."
+    "menPrev": "{{n}} Meningokokken-Dosis/Dosen ohne Serogruppe erfasst. Vollständig ab 11 Jahren: MenACWY 1 Dosis und MenB 2 Dosen. Impfausweis prüfen (Produktname) und in der Impfgeschichte MenACWY oder MenB wählen.",
+    "menAdult": "Ab 20 Jahren nicht mehr altersbedingt empfohlen. Nur bei bestimmten Risikofaktoren (z. B. fehlende Milz, Komplementdefekt oder komplementhemmende Medikamente) oder Exposition (Laborarbeit, Reisen in Endemiegebiete): diese beurteilt eine Ärztin oder ein Arzt.",
+    "menAcwyDue": "MenACWY: 1 Dosis fällig (Nachholimpfung bis zum 20. Geburtstag).",
+    "menB0": "MenB: 2 Dosen fällig, mindestens 1 Monat Abstand (Nachholimpfung bis zum 20. Geburtstag).",
+    "menB1": "MenB: zweite Dosis empfohlen ab {{d1}} (mindestens 1 Monat nach der ersten).",
+    "menAcwyDone": "MenACWY: vollständig (1 Dosis ab 11 Jahren).",
+    "menBDone": "MenB: vollständig (2 Dosen ab 11 Jahren).",
+    "menDates": "{{n}} MenB-Dosen erfasst, aber nur das Datum der letzten. Ob die frühere Dosis zählt (ab 11 Jahren, mindestens 1 Monat Abstand), hängt von ihrem Datum ab: Datum der ersten Dosis eingeben.",
+    "menAge11": "Dosis vom {{l}}: damals {{g1}} oder {{g2}} Jahre alt. Dosen vor dem 11. Geburtstag zählen nicht. Geburtsdatum prüfen."
   },
   "c": {
     "ok": "Kanton erlaubt Apotheken-Impfung ab {{m}} Jahren (ohne Rezept).",
@@ -218,7 +225,10 @@
     "ageAtDoseBirth": "Letzte Dosis {{l}}, geboren {{b}}: Alter bei dieser Dosis {{g}} Jahre",
     "q_autoimmune": "Autoimmunerkrankung?",
     "menUntil": "Nachholimpfung bis zum 20. Geburtstag: letzter Tag {{d}}",
-    "menUntilAge": "Unter 20: Nachholimpfung bis zum 20. Geburtstag möglich"
+    "menUntilAge": "Unter 20: Nachholimpfung bis zum 20. Geburtstag möglich",
+    "menAcwy": "MenACWY: {{n}} gültige Dosis/Dosen ab 11 Jahren (1 nötig)",
+    "menB": "MenB: {{n}} gültige Dosis/Dosen ab 11 Jahren, mindestens 1 Monat Abstand (2 nötig)",
+    "menBNext": "MenB Dosis 1 {{l}} + 1 Monat = {{d}}"
   },
   "vaccine": {
     "influenza": "Grippe (Influenza)",

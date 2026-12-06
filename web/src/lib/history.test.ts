@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { needsFirstDate, noneOf, toEntries } from './history'
+import { fromBooklet, needsFirstDate, noneOf, toEntries } from './history'
 
 test('last date and number of doses become one entry (the dose number is the count)', () => {
   expect(toEntries({ influenza: { last: '2025-10-20', count: null, first: '' }, dtp_booster: { last: '2014-05-10', count: 4, first: '' } })).toEqual([
@@ -60,4 +60,15 @@ test('a new reading drops what came from the previous booklet, keeps what was ty
   expect(withoutBooklet({ tbe: { last: '2018-04-01', count: 2, first: '2018-03-01', src: 'booklet' }, influenza: { last: '2025-10-20', count: 1, first: '' } })).toEqual({
     influenza: { last: '2025-10-20', count: 1, first: '' },
   })
+})
+
+test('meningococcal from the booklet keeps each dose with its serogroup (ACWY and B are separate series)', () => {
+  const h = fromBooklet({}, [
+    { vaccine: 'meningococcal', date: '2019-06-04', precision: 'Day', doseNumber: null, entryId: 'a', serogroup: 'acwy' },
+    { vaccine: 'meningococcal', date: '2026-09-12', precision: 'Day', doseNumber: 1, entryId: 'b', serogroup: 'b' },
+  ])
+  expect(toEntries(h)).toEqual([
+    { vaccine: 'meningococcal', date: '2019-06-04', dose: null, serogroup: 'acwy' },
+    { vaccine: 'meningococcal', date: '2026-09-12', dose: 1, serogroup: 'b' },
+  ])
 })

@@ -160,6 +160,7 @@ export interface components {
             /** Format: int32 */
             doseNumber: null | number | string;
             entryId: string;
+            serogroup?: null | string;
         };
         Coverage: {
             key: string;

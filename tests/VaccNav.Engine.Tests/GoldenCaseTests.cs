@@ -55,6 +55,7 @@ public class GoldenCaseTests
         public string Vaccine { get; set; } = "";
         public DateOnly Date { get; set; }
         public int? Dose { get; set; }
+        public string? Serogroup { get; set; }
     }
 
     public sealed class Expect
@@ -98,7 +99,7 @@ public class GoldenCaseTests
                 (RiskFlags.DtpPrimary, p.DtpPrimary), (RiskFlags.Autoimmune, p.Autoimmune),
             }
             .Where(x => x.Item2 is null).Select(x => x.Item1).ToList();
-        var entries = c.Entries.Select(e => new HistoryEntry(e.Vaccine, e.Date, e.Dose)).ToList();
+        var entries = c.Entries.Select(e => new HistoryEntry(e.Vaccine, e.Date, e.Dose, e.Serogroup)).ToList();
 
         var result = TestData.Engine.Assess(person, open, entries, c.None, c.NoRecord, TestData.Today, c.Situations);
         var byVaccine = result.Results.ToDictionary(r => r.V);

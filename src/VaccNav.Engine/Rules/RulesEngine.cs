@@ -62,10 +62,64 @@ public sealed class RulesEngine(RuleData data)
                     reasons.Add(new Msg("r.men0"));
                     return Res(Status.Due, null, until);
                 }
-                // The booklet history counts ACWY and B together, so whether the series is complete (ACWY 1 dose,
-                // B 2 doses, from age 11) cannot be told from the count: never guessed.
-                reasons.Add(M("r.menPrev", ("n", doses)));
-                return Res(Status.Unknown, null, until);
+                // ACWY (1 dose) and B (2 doses, at least 1 month apart) are separate series: a dose whose serogroup is
+                // not known (no product name, "Meningo" only) leaves it open, never guessed.
+                var men = h.Entries ?? [];
+                if (men.Count == 0 || men.Any(e => e.Serogroup is null))
+                {
+                    reasons.Add(M("r.menPrev", ("n", doses)));
+                    return Res(Status.Unknown, null, until);
+                }
+                // Doses before the 11th birthday do not count: the doses are recommended at 11-15 "whether or not
+                // already vaccinated as a toddler" (D01 p. 14). Without the birth date the age at a dose is one of two values.
+                bool? From11(DateOnly d)
+                {
+                    if (p.Birthdate is { } born) return AgeOn(born, d) >= 11;
+                    var y = FullYearsBetween(d, today);
+                    return age - y - 1 >= 11 ? true : age - y < 11 ? false : null;
+                }
+                var unclear = men.Where(e => From11(e.Date!.Value) is null).OrderBy(e => e.Date).FirstOrDefault();
+                if (unclear is { Date: { } ud })
+                {
+                    var y = FullYearsBetween(ud, today);
+                    reasons.Add(M("r.menAge11", ("l", Iso(ud)), ("g1", age - y - 1), ("g2", age - y)));
+                    return Res(Status.Unknown, null, until);
+                }
+                // Counted per serogroup: valid doses from age 11; a MenB dose less than 1 month after the previous one
+                // does not count. The number of doses can be larger than the dated doses (count entered at the counter).
+                (List<DateOnly> Valid, int Total, int Dated) Series(string g, int minMonths)
+                {
+                    var rows = men.Where(e => e.Serogroup == g).OrderBy(e => e.Date).ToList();
+                    var valid = new List<DateOnly>();
+                    foreach (var d in rows.Select(e => e.Date!.Value).Where(d => From11(d) == true))
+                    {
+                        if (valid.Count == 0 || d >= valid[^1].AddMonths(minMonths)) valid.Add(d);
+                    }
+                    var total = rows.Count == 0 ? 0 : Math.Max(rows.Count, rows.Max(e => e.Dose ?? 1));
+                    return (valid, total, rows.Count);
+                }
+                var acwy = Series(Serogroups.Acwy, 0);
+                var menB = Series(Serogroups.B, 1);
+                calc.Add(M("k.menAcwy", ("n", acwy.Valid.Count)));
+                calc.Add(M("k.menB", ("n", menB.Valid.Count)));
+                // ACWY needs one dose and the last dose is the latest, so undated earlier doses never change it.
+                // MenB needs two: with only the last date known, the earlier dose's age and interval are open.
+                if (menB.Valid.Count < 2 && menB.Total > menB.Dated && menB.Valid.Count > 0)
+                {
+                    reasons.Add(M("r.menDates", ("n", menB.Total)));
+                    return Res(Status.Unknown, null, until);
+                }
+                var acwyDue = acwy.Valid.Count == 0;
+                DateOnly? bNext = menB.Valid.Count == 1 ? menB.Valid[0].AddMonths(1) : null;
+                var bDue = menB.Valid.Count == 0 || bNext <= today;
+                if (bNext is { } bn) calc.Add(M("k.menBNext", ("l", Iso(menB.Valid[0])), ("d", Iso(bn))));
+                calc.Add(Verdict(acwyDue || bDue));
+                if (acwyDue) reasons.Add(new Msg("r.menAcwyDue"));
+                if (menB.Valid.Count == 0) reasons.Add(new Msg("r.menB0"));
+                else if (bNext is { } d1) reasons.Add(M("r.menB1", ("d1", Iso(d1))));
+                if (!acwyDue) reasons.Add(new Msg("r.menAcwyDone"));
+                if (menB.Valid.Count >= 2) reasons.Add(new Msg("r.menBDone"));
+                return Res(acwyDue || bDue ? Status.Due : Status.NotDue, bNext, until);
             }
 
             case CoreVaccines.Rsv:
@@ -410,6 +464,7 @@ public sealed class RulesEngine(RuleData data)
             // A series still to complete: catch-up when the missing dose is due; when it is still in the future the
             // person is up to date for now (R3: "the next dose of an ongoing series is in the future").
             : k is "r.fcatch" or "r.fstart" or "r.fdose2" or "r.fdose3" or "r.z0" or "r.z1" or "r.p0" or "r.rsv0" or "r.men0"
+                or "r.menAcwyDue" or "r.menB0" or "r.menB1"
                 ?r.Status == Status.Due ? Label.CatchUp : Label.UpToDate
             : r.Status == Status.Due ? Label.Booster
             : r.Status == Status.NotDue ? Label.UpToDate
@@ -431,7 +486,7 @@ public sealed class RulesEngine(RuleData data)
                 .OrderByDescending(e => e.Date).ToList();
             var doses = rows.Count > 0 ? Math.Max(rows.Count, rows.Max(r => r.Dose ?? 1)) : 0;
             var last = rows.FirstOrDefault()?.Date;
-            var history = new DoseHistory(noRecord, last, doses, rows.Select(r => r.Date!.Value).Order().ToList());
+            var history = new DoseHistory(noRecord, last, doses, rows.Select(r => r.Date!.Value).Order().ToList(), rows);
             var result = Evaluate(v, p, history, today);
             var pharmacy = Pharmacy(v, p, history);
             var label = BookletLabel(v, result);

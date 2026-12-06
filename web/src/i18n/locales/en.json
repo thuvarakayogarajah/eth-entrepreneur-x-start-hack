@@ -176,8 +176,15 @@
     "seasonAssumption": "Assumption: the flu season is counted from 1 September (the documents only say “every year”).",
     "whereToCheck": "Unclear: ask the GP practice or the previous vaccination site (stamp in the booklet). Expert information: Infovac.",
     "men0": "No dose on record: catch-up recommended until the 20th birthday (MenACWY 1 dose, MenB 2 doses at least 1 month apart).",
-    "menPrev": "{{n}} meningococcal dose(s) on record. Complete from age 11: MenACWY 1 dose and MenB 2 doses. Which serogroup each dose covered decides: check the booklet (product name).",
-    "menAdult": "Not recommended by age from 20. Only for specific risk factors (e.g. no spleen, complement deficiency or complement-inhibiting drugs) or exposure (laboratory work, travel to endemic areas): a doctor assesses these."
+    "menPrev": "{{n}} meningococcal dose(s) on record without the serogroup. Complete from age 11: MenACWY 1 dose and MenB 2 doses. Check the booklet (product name) and choose MenACWY or MenB in the history.",
+    "menAdult": "Not recommended by age from 20. Only for specific risk factors (e.g. no spleen, complement deficiency or complement-inhibiting drugs) or exposure (laboratory work, travel to endemic areas): a doctor assesses these.",
+    "menAcwyDue": "MenACWY: 1 dose due (catch-up until the 20th birthday).",
+    "menB0": "MenB: 2 doses due, at least 1 month apart (catch-up until the 20th birthday).",
+    "menB1": "MenB: second dose recommended from {{d1}} (at least 1 month after the first).",
+    "menAcwyDone": "MenACWY: complete (1 dose from age 11).",
+    "menBDone": "MenB: complete (2 doses from age 11).",
+    "menDates": "{{n}} MenB doses on record, but only the date of the last one. Whether the earlier dose counts (from age 11, at least 1 month apart) depends on its date: enter the date of the first dose.",
+    "menAge11": "Dose of {{l}}: aged {{g1}} or {{g2}} then. Doses before the 11th birthday do not count. Check the date of birth."
   },
   "c": {
     "ok": "Canton allows pharmacy vaccination from age {{m}} (no prescription).",
@@ -218,7 +225,10 @@
     "ageAtDoseBirth": "Last dose {{l}}, born {{b}}: aged {{g}} at this dose",
     "q_autoimmune": "autoimmune disease?",
     "menUntil": "Catch-up until the 20th birthday: last day {{d}}",
-    "menUntilAge": "Under 20: catch-up possible until the 20th birthday"
+    "menUntilAge": "Under 20: catch-up possible until the 20th birthday",
+    "menAcwy": "MenACWY: {{n}} valid dose(s) from age 11 (1 needed)",
+    "menB": "MenB: {{n}} valid dose(s) from age 11, at least 1 month apart (2 needed)",
+    "menBNext": "MenB dose 1 {{l}} + 1 month = {{d}}"
   },
   "vaccine": {
     "influenza": "Influenza",

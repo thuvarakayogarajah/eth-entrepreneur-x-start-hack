@@ -13,6 +13,11 @@ export type VaccineHistory = {
   first: string
   /** Taken from the confirmed booklet (replaced or dropped when the booklet is read again). */
   src?: 'booklet'
+  /**
+   * Meningococcal from the booklet: every dose with its serogroup ('acwy' / 'b', null = not known), since ACWY and B
+   * are separate series. Sent as is instead of the summary; dropped when the pharmacist edits the record.
+   */
+  doses?: { date: string; dose: number | null; serogroup: string | null }[]
 }
 export type History = Partial<Record<Vaccine, VaccineHistory>>
 
@@ -32,6 +37,7 @@ export const needsFirstDate = (v: Vaccine, r: VaccineHistory) => v === 'tbe' && 
 export function toEntries(h: History): AssessRequest['entries'] {
   return VACCINES.flatMap(v => {
     const r = h[v]
+    if (r?.doses) return r.doses.filter(d => valid(d.date)).map(d => ({ vaccine: v, date: d.date, dose: d.dose, serogroup: d.serogroup }))
     if (!r || r.count === 0 || !valid(r.last)) return []
     const last = { vaccine: v, date: r.last, dose: r.count }
     return needsFirstDate(v, r) && valid(r.first) && r.first < r.last ? [{ vaccine: v, date: r.first, dose: 1 }, last] : [last]
@@ -57,6 +63,11 @@ export function fromBooklet(h: History, doses: CounterDose[]): History {
       count: Math.max(own.length, ...own.map(d => d.n)),
       first: dates[0],
       src: 'booklet',
+      ...(v === 'meningococcal' && {
+        doses: doses
+          .filter(d => d.vaccine === v && d.date)
+          .map(d => ({ date: d.date, dose: Number(d.doseNumber) || null, serogroup: d.serogroup ?? null })),
+      }),
     }
   }
   return next

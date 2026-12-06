@@ -44,7 +44,8 @@ export function HistoryRows({ history, onHistory, only, focus, className }: {
       {historyRows(history, only).map(({ v, rec, none, vaccinated }) => {
         const name = t(`vaccine.${v}`)
         const future = (d: string) => !!d && d > REFERENCE_DATE
-        const set = (patch: Partial<VaccineHistory>) => setRecord(v, { ...rec, ...patch })
+        // An edit replaces the booklet's dose list with what is typed.
+        const set = (patch: Partial<VaccineHistory>) => setRecord(v, { ...rec, ...patch, doses: undefined })
         // Nothing chosen yet: ask "vaccinated or not" first; the date and dose count only follow "vaccinated".
         const count = rec.count ?? 1
         return (

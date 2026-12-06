@@ -119,11 +119,59 @@
   expect:
     meningococcal: { label: missing, group: missing, reason: r.noEntry }
 
-- name: meningococcal at 19 with one dose -> which serogroup decides, check the booklet
+- name: meningococcal at 19 with one dose of unknown serogroup -> which serogroup decides, check the booklet
   person: { age: 19, canton: BE, pregnant: false, immunodeficient: false, chronic: false }
   entries: [{ vaccine: meningococcal, date: 2019-03-01 }]
   expect:
     meningococcal: { label: missing, group: missing, reason: r.menPrev }
+
+# ACWY and B are counted apart: ACWY 1 dose, B 2 doses at least 1 month apart, each from age 11 (D01 p. 14).
+- name: meningococcal at 17, ACWY at 12 and MenB twice at 12 -> complete
+  person: { age: 17, birthdate: 2009-05-10, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries:
+    - { vaccine: meningococcal, date: 2021-06-01, serogroup: acwy }
+    - { vaccine: meningococcal, date: 2022-01-10, serogroup: b }
+    - { vaccine: meningococcal, date: 2022-03-15, serogroup: b }
+  expect:
+    meningococcal: { label: uptodate, group: done, reason: r.menAcwyDone }
+
+- name: meningococcal at 18, ACWY only as a small child (2012, aged 3 or 4) -> does not count; ACWY and MenB due
+  person: { age: 18, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries: [{ vaccine: meningococcal, date: 2012-05-01, serogroup: acwy }]
+  expect:
+    meningococcal: { label: catchup, group: today, reason: r.menAcwyDue, pharmacy: true }
+
+- name: meningococcal at 16, ACWY at 12, first MenB on 20.11.2026 -> second MenB from 20.12.2026, up to date for now
+  person: { age: 16, birthdate: 2010-03-01, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries:
+    - { vaccine: meningococcal, date: 2022-04-01, serogroup: acwy }
+    - { vaccine: meningococcal, date: 2026-11-20, dose: 1, serogroup: b }
+  expect:
+    meningococcal: { label: uptodate, group: done, reason: r.menB1, next: 2026-12-20 }
+
+- name: meningococcal at 19, MenB doses 15 days apart -> the second does not count; MenB due again from 1 month after the first
+  person: { age: 19, canton: BE, pregnant: false, immunodeficient: false, chronic: false }
+  entries:
+    - { vaccine: meningococcal, date: 2024-01-01, serogroup: acwy }
+    - { vaccine: meningococcal, date: 2025-01-10, serogroup: b }
+    - { vaccine: meningococcal, date: 2025-01-25, serogroup: b }
+  expect:
+    meningococcal: { label: catchup, reason: r.menB1, next: 2025-02-10 }
+
+- name: meningococcal at 18, two MenB doses but only the last date -> the first dose's date decides, information missing
+  person: { age: 18, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries:
+    - { vaccine: meningococcal, date: 2024-05-01, serogroup: acwy }
+    - { vaccine: meningococcal, date: 2024-05-01, dose: 2, serogroup: b }
+  expect:
+    meningococcal: { label: missing, group: missing, reason: r.menDates }
+
+- name: meningococcal at 17 without the birth date, ACWY on 10.12.2019 -> aged 10 or 11 then, unclear whether it counts
+  person: { age: 17, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries:
+    - { vaccine: meningococcal, date: 2019-12-10, serogroup: acwy }
+  expect:
+    meningococcal: { label: missing, group: missing, reason: r.menAge11 }
 
 - name: meningococcal at 20, no risk -> no longer recommended by age
   person: { age: 20, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }

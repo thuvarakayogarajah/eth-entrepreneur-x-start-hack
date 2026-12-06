@@ -187,6 +187,7 @@ export interface components {
             vaccine: string;
             /** Format: date */
             date: null | string;
+            serogroup?: null | string;
             /** Format: int32 */
             dose?: null | number | string;
         };

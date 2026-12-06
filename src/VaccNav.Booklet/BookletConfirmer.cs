@@ -21,7 +21,8 @@ public sealed record ConfirmRequest(DateOnly? Birthdate, IReadOnlyList<Confirmed
 public sealed record ConfirmProblem(string EntryId, string Code);
 
 /// <summary>One confirmed entry as a dose of one of the 8 core vaccines, in the shape of the counter's history.</summary>
-public sealed record CounterDose(string Vaccine, DateOnly Date, DatePrecision Precision, int? DoseNumber, string EntryId);
+public sealed record CounterDose(string Vaccine, DateOnly Date, DatePrecision Precision, int? DoseNumber, string EntryId,
+    string? Serogroup = null);
 
 /// <summary>
 /// Clean history for the rules engine, the same doses per core vaccine (for the counter assessment), and the entries
@@ -56,7 +57,8 @@ public static class BookletConfirmer
             doses.AddRange(e.Antigens.Distinct().Select(a => new HistoryDose(
                 a, e.Date!.Value, e.Precision ?? DatePrecision.Day, e.Product, e.DoseNumber, e.Booster, e.Provenance, e.Id)));
             counter.AddRange(CoreVaccines.For(e.Antigens).Select(v =>
-                new CounterDose(v, e.Date!.Value, e.Precision ?? DatePrecision.Day, e.DoseNumber, e.Id)));
+                new CounterDose(v, e.Date!.Value, e.Precision ?? DatePrecision.Day, e.DoseNumber, e.Id,
+                    v == CoreVaccines.Meningococcal ? Serogroups.For(e.Antigens) : null)));
         }
 
         var ordered = doses.OrderBy(d => d.Antigen, StringComparer.Ordinal).ThenBy(d => d.Date).ToList();
