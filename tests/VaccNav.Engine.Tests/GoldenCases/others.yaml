@@ -98,3 +98,74 @@
   none: [herpes_zoster]
   expect:
     herpes_zoster: { label: catchup, group: today, pharmacy: true, pharmacyReason: c.ok, pharmacyFlag: c.differs }
+
+# Meningococcal (D01 p. 14: ACWY 1 dose and B 2 doses at 11-15; p. 19: catch-up until the 20th birthday;
+# p. 25: from 20 only for specific medical risk factors or exposure, which a doctor assesses; the general
+# "chronic condition" check does not identify them, so it is not asked for meningococcal).
+- name: meningococcal at 17, confirmed never vaccinated -> catch-up until the day before the 20th birthday
+  person: { age: 17, birthdate: 2009-05-10, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  none: [meningococcal]
+  expect:
+    meningococcal: { label: catchup, group: today, latest: 2029-05-09, reason: r.men0, pharmacy: true }
+
+- name: meningococcal at 18 in Vaud, never vaccinated -> catch-up, but not in the cantonal list -> doctor
+  person: { age: 18, canton: VD, pregnant: false, immunodeficient: false, chronic: false }
+  none: [meningococcal]
+  expect:
+    meningococcal: { label: catchup, group: doctor, reason: r.men0, pharmacy: false, pharmacyReason: c.notList }
+
+- name: meningococcal at 18 without any entry -> information missing, never assumed unvaccinated
+  person: { age: 18, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  expect:
+    meningococcal: { label: missing, group: missing, reason: r.noEntry }
+
+- name: meningococcal at 19 with one dose -> which serogroup decides, check the booklet
+  person: { age: 19, canton: BE, pregnant: false, immunodeficient: false, chronic: false }
+  entries: [{ vaccine: meningococcal, date: 2019-03-01 }]
+  expect:
+    meningococcal: { label: missing, group: missing, reason: r.menPrev }
+
+- name: meningococcal at 20, no risk -> no longer recommended by age
+  person: { age: 20, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  expect:
+    meningococcal: { label: notapp, group: done, reason: r.menAdult }
+
+- name: meningococcal at 40 with a chronic condition -> still not by age; the specific risk factors need a doctor
+  person: { age: 40, canton: ZH, pregnant: false, immunodeficient: false, chronic: true }
+  expect:
+    meningococcal: { label: notapp, group: done, reason: r.menAdult }
+
+# Basic insurance (reference document D02, KLV Art. 12a, version of 1 January 2027): age-based indications are
+# answered with the passage; risk-group indications list specific conditions -> check the reference document.
+- name: coverage at 70 in Vaud -> flu, COVID-19, shingles, pneumococcal and TBE covered by age; RSV not covered
+  person: { age: 70, canton: VD, pregnant: false, immunodeficient: false, chronic: false }
+  expect:
+    influenza: { coverage: cov.flu65 }
+    covid19: { coverage: cov.covid65 }
+    herpes_zoster: { coverage: cov.zoster65 }
+    pneumococcal: { coverage: cov.pneumo65 }
+    tbe: { coverage: cov.tbe }
+    dtp_booster: { coverage: cov.dtp }
+    meningococcal: { coverage: cov.check }
+    rsv: { coverage: cov.rsvNotCovered }
+
+- name: coverage at 55 with a chronic condition -> risk-group indications are not answered, check the reference document
+  person: { age: 55, canton: ZH, pregnant: false, immunodeficient: false, chronic: true }
+  expect:
+    influenza: { coverage: cov.check }
+    covid19: { coverage: cov.check }
+    herpes_zoster: { coverage: cov.check }
+    pneumococcal: { coverage: cov.check }
+    dtp_booster: { coverage: cov.dtp }
+
+- name: coverage at 18 in Ticino -> meningococcal catch-up covered; TBE depends on where the person goes
+  person: { age: 18, canton: TI, pregnant: false, immunodeficient: false, chronic: false }
+  expect:
+    meningococcal: { coverage: cov.men }
+    tbe: { coverage: cov.check }
+
+- name: coverage with a hard stop (pregnancy) -> a doctor decides, nothing said about coverage
+  person: { age: 30, canton: ZH, pregnant: true, immunodeficient: false, chronic: false }
+  expect:
+    dtp_booster: { coverage: cov.check }
+    tbe: { coverage: cov.check }

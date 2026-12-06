@@ -45,8 +45,28 @@ public sealed class RulesEngine(RuleData data)
         switch (v)
         {
             case CoreVaccines.Meningococcal:
-                // Adults: risk groups only (chapter 3.1 f) and catch-up up to the 20th birthday. Not encoded yet.
-                return Stop("r.norule", Status.Unknown, data.Pointer("D01", 25), data.Pointer("D01", 16));
+            {
+                // MenACWY and MenB are recommended at 11-15 and caught up until the 20th birthday (D01 p. 14, 19).
+                // From 20 only for specific medical risk factors (no spleen, complement deficiency ...) or exposure
+                // (laboratory, travel) (D01 p. 25, chapter 3.1 f). A general "chronic condition" does not tell these
+                // apart, so it is not asked; the answer names them and says a doctor assesses them.
+                if (age >= 20) return Stop("r.menAdult", Status.NotDue, data.Cite("men.catchUp"), data.Cite("men.risk"));
+                Cites("men.adolescent", "men.catchUp", "men.scheduleAcwy", "men.scheduleB");
+                // The last day of the catch-up window is the day before the 20th birthday (exact only with the birth date).
+                DateOnly? until = p.Birthdate is { } bd ? bd.AddYears(20).AddDays(-1) : null;
+                calc.Add(M("k.age", ("a", age)));
+                calc.Add(until is { } u ? M("k.menUntil", ("d", Iso(u))) : new Msg("k.menUntilAge"));
+                if (doses == 0)
+                {
+                    calc.Add(Verdict(true));
+                    reasons.Add(new Msg("r.men0"));
+                    return Res(Status.Due, null, until);
+                }
+                // The booklet history counts ACWY and B together, so whether the series is complete (ACWY 1 dose,
+                // B 2 doses, from age 11) cannot be told from the count: never guessed.
+                reasons.Add(M("r.menPrev", ("n", doses)));
+                return Res(Status.Unknown, null, until);
+            }
 
             case CoreVaccines.Rsv:
                 // RSV bulletin (D05 p. 6): all from 75; 65-74 with high risk and 18-64 with very high risk (Table 3).
@@ -286,9 +306,9 @@ public sealed class RulesEngine(RuleData data)
 
     /// <summary>
     /// Pharmacy or doctor for a special situation (KLV commentary D03 p. 4). Live vaccines, post-exposure vaccination
-    /// and mpox always need a doctor. Tetanus prophylaxis after an injury may be given by the pharmacy if the primary
-    /// series is complete (at least 3 documented doses, or confirmed), the person passes the hard stops and the canton
-    /// allows the dT booster.
+    /// and mpox always need a doctor. Tetanus prophylaxis after an injury: the hard stops and an incomplete primary series
+    /// need a doctor; with a complete series the sources differ (D03 allows the pharmacy, D02 asks for a doctor's order),
+    /// so both passages are shown and a doctor is needed.
     /// </summary>
     public SituationResult EvaluateSituation(string s, Person p, IReadOnlyList<HistoryEntry> entries, bool noRecord, DateOnly today)
     {
@@ -336,14 +356,14 @@ public sealed class RulesEngine(RuleData data)
         if (doses < 3 && !p.DtpPrimaryComplete)
             return Doctor("s.tetanusNoPrimary", data.Cite("national.tetanusInjury"), data.Cite("national.primaryCatchUp"));
 
-        reasons.Add(M("s.tetanusInjury", ("n", doses)));
+        // Sources differ: the KLV commentary (D03 p. 4) lets the pharmacy give it without a doctor's order, the
+        // reference document in force from 1 January 2027 (D02 p. 4) lists it "nach ärztlicher Anordnung". Both are
+        // official and no precedence rule of the data pack decides between them, so both passages are shown and the
+        // answer is the one that is safe either way: a doctor is needed.
+        reasons.Add(M("s.tetanusDiffers", ("n", doses)));
         sources.Add(data.Cite("national.tetanusInjury"));
-        // The cantonal permission for the dT booster applies (e.g. the autoimmune exclusion in ZH, AR, SG).
-        var last = rows.Count > 0 ? rows.Max(r => r.Date) : null;
-        var pharmacy = Pharmacy(CoreVaccines.DtpBooster, p, new DoseHistory(false, last, doses));
-        reasons.AddRange(pharmacy.Msgs);
-        canton = pharmacy.Sources;
-        return Res(pharmacy.Ok);
+        sources.Add(data.Cite("klv.tetanusInjury"));
+        return Res(false);
     }
 
     private static CantonSource[] CantonSources(RuleData.CantonRow canton, string v)
@@ -353,11 +373,32 @@ public sealed class RulesEngine(RuleData data)
     }
 
     /// <summary>
-    /// Basic insurance (OKP) coverage. Only what a source states explicitly is answered;
-    /// everything else points to the reference document (KLV Art. 12a).
+    /// Basic insurance (OKP) coverage. Only what a source states explicitly is answered: the age-based indications
+    /// of the reference document (D02, KLV Art. 12a, version of 1 January 2027) and RSV (not covered for adults).
+    /// Risk-group indications list specific conditions, so they point to the reference document instead. With a hard
+    /// stop (under 16, pregnancy, immunodeficiency) a doctor decides, so nothing is said about coverage either.
     /// </summary>
-    public Coverage CoverageFor(string v, Person p) =>
-        v == CoreVaccines.Rsv && !p.Pregnant ? new Coverage("cov.rsvNotCovered", data.Cite("rsv.notCovered")) : new Coverage("cov.check");
+    public Coverage CoverageFor(string v, Person p)
+    {
+        if (v == CoreVaccines.Rsv) return p.Pregnant ? new Coverage("cov.check") : new Coverage("cov.rsvNotCovered", data.Cite("rsv.notCovered"));
+        if (p.Age < 16 || p.Pregnant || p.Immunodeficient) return new Coverage("cov.check");
+        var age = p.Age;
+        var key = v switch
+        {
+            CoreVaccines.Influenza when age >= 65 => "cov.flu65",
+            CoreVaccines.Covid19 when age >= 65 => "cov.covid65",
+            CoreVaccines.HerpesZoster when age >= 65 => "cov.zoster65",
+            CoreVaccines.Pneumococcal when age >= 65 => "cov.pneumo65",
+            // The whole of Switzerland except Ticino is a risk area; in Ticino it depends on where the person goes.
+            CoreVaccines.Tbe when p.Canton != "TI" => "cov.tbe",
+            CoreVaccines.DtpBooster => age <= 24 ? "cov.dtp16" : age <= 64 ? "cov.dtp25" : "cov.dtp65",
+            CoreVaccines.Meningococcal when age <= 19 => "cov.men",
+            _ => null,
+        };
+        if (key is null) return new Coverage("cov.check");
+        var msg = key.StartsWith("cov.dtp", StringComparison.Ordinal) ? "cov.dtp" : key;
+        return new Coverage(msg, data.Cite(key));
+    }
 
     /// <summary>Booklet-style status per vaccine (Part B wording).</summary>
     public static string BookletLabel(string v, Evaluation r)
@@ -365,11 +406,11 @@ public sealed class RulesEngine(RuleData data)
         var k = r.Reasons.Count > 0 ? r.Reasons[0].Key : "";
         var label =
             k is "r.norule" or "r.covidRisk" or "r.pRisk" or "r.zRisk" or "r.rsvRisk" ? Label.NoRule
-            : k == "r.nogrp" ? Label.NotApplicable
+            : k is "r.nogrp" or "r.menAdult" ? Label.NotApplicable
             // A series still to complete: catch-up when the missing dose is due; when it is still in the future the
             // person is up to date for now (R3: "the next dose of an ongoing series is in the future").
-            : k is "r.fcatch" or "r.fstart" or "r.fdose2" or "r.fdose3" or "r.z0" or "r.z1" or "r.p0" or "r.rsv0"
-                ? r.Status == Status.Due ? Label.CatchUp : Label.UpToDate
+            : k is "r.fcatch" or "r.fstart" or "r.fdose2" or "r.fdose3" or "r.z0" or "r.z1" or "r.p0" or "r.rsv0" or "r.men0"
+                ?r.Status == Status.Due ? Label.CatchUp : Label.UpToDate
             : r.Status == Status.Due ? Label.Booster
             : r.Status == Status.NotDue ? Label.UpToDate
             : r.Status == Status.Doctor ? Label.Doctor
@@ -398,7 +439,7 @@ public sealed class RulesEngine(RuleData data)
 
             if (rows.Count == 0 && !noRecord && !none.Contains(v))
             {
-                string[] independent = ["r.nogrp", "r.norule", "r.young", "r.preg", "r.imm", "r.covidRisk", "r.pRisk", "r.zRisk", "r.rsvRisk", "r.tbeTicino"];
+                string[] independent = ["r.nogrp", "r.norule", "r.young", "r.preg", "r.imm", "r.covidRisk", "r.pRisk", "r.zRisk", "r.rsvRisk", "r.menAdult", "r.tbeTicino"];
                 if (!independent.Contains(reasons.Count > 0 ? reasons[0].Key : ""))
                 {
                     if (v is CoreVaccines.Influenza or CoreVaccines.Covid19)

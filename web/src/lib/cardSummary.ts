@@ -14,7 +14,7 @@ export type CardSummary = {
    * The cantonal permission then does not apply yet, so the card must not say "can be given here".
    */
   doctorForPerson: boolean
-  /** Show "not covered" (only when a source says so). */
+  /** Show "not covered" (only when a source says so: the engine sends a *NotCovered key with its passage). */
   notCovered: boolean
   next: { from: string; to: string | null } | null
 }
@@ -24,7 +24,7 @@ export function cardSummary(a: Assessment): CardSummary {
     reason: a.reasons[0] ?? null,
     pharmacy: a.label === 'DOCTOR' ? false : a.pharmacy.ok,
     doctorForPerson: a.label === 'DOCTOR',
-    notCovered: !!a.coverage.source,
+    notCovered: !!a.coverage.source && a.coverage.key.endsWith('NotCovered'),
     next: a.next ? { from: a.next, to: a.latest } : null,
   }
 }

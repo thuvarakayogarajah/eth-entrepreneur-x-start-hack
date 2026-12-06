@@ -41,6 +41,9 @@ test('not-covered only with a source; no reason or date when the engine gives no
   expect(s.reason).toBeNull()
   expect(s.notCovered).toBe(true)
   expect(s.next).toBeNull()
+  // A cited "covered" answer is not a "not covered" chip.
+  const covered = cardSummary({ ...base, coverage: { key: 'cov.flu65', source: { doc: 'D02', title: '', version: '', url: null, page: 6 } } })
+  expect(covered.notCovered).toBe(false)
 })
 
 test('never "can be given here" when a doctor must decide for this person (pregnancy, immunodeficiency, no record)', () => {

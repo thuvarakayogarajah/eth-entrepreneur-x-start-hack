@@ -176,7 +176,10 @@
     "fdose2": "Ciclo di base: seconda dose dal {{d}} (1 mese dopo la prima).",
     "fdose3": "Ciclo di base: terza dose tra il {{d1}} e il {{d2}} (6–12 mesi dopo la prima).",
     "seasonAssumption": "Ipotesi: la stagione influenzale conta dal 1° settembre (i documenti dicono solo «ogni anno»).",
-    "whereToCheck": "Non è chiaro: chiedere allo studio medico o al precedente luogo di vaccinazione (timbro nel libretto). Informazioni specialistiche: Infovac."
+    "whereToCheck": "Non è chiaro: chiedere allo studio medico o al precedente luogo di vaccinazione (timbro nel libretto). Informazioni specialistiche: Infovac.",
+    "men0": "Nessuna dose registrata: recupero raccomandato fino al 20° compleanno (MenACWY 1 dose, MenB 2 dosi a distanza di almeno 1 mese).",
+    "menPrev": "{{n}} dose/i contro i meningococchi registrata/e. Completo dagli 11 anni: MenACWY 1 dose e MenB 2 dosi. Decide il sierogruppo di ogni dose: verificare il libretto (nome del prodotto).",
+    "menAdult": "Dai 20 anni non più raccomandato per l’età. Solo per determinati fattori di rischio (p. es. assenza della milza, deficit del complemento o farmaci che inibiscono il complemento) o esposizione (lavoro in laboratorio, viaggi in zone endemiche): li valuta un medico."
   },
   "c": {
     "ok": "Il cantone consente la vaccinazione in farmacia dai {{m}} anni (senza ricetta).",
@@ -215,7 +218,9 @@
     "fluEarlier": "Ultima dose {{l}}: prima di questa stagione",
     "q_dtpPrimary": "ciclo di base difterite/tetano completo?",
     "ageAtDoseBirth": "Ultima dose {{l}}, nato/a il {{b}}: età a questa dose {{g}} anni",
-    "q_autoimmune": "malattia autoimmune?"
+    "q_autoimmune": "malattia autoimmune?",
+    "menUntil": "Recupero fino al 20° compleanno: ultimo giorno {{d}}",
+    "menUntilAge": "Meno di 20 anni: recupero possibile fino al 20° compleanno"
   },
   "vaccine": {
     "influenza": "Influenza",
@@ -288,7 +293,14 @@
   "cov": {
     "check": "Non salvata: consultare il documento di riferimento sulle vaccinazioni coperte.",
     "rsvNotCovered": "Non rimborsato dall’assicurazione di base per le persone non incinte (stato 2026).",
-    "rsvNotCoveredShort": "Non rimborsato dall’assicurazione di base"
+    "rsvNotCoveredShort": "Non rimborsato dall’assicurazione di base",
+    "flu65": "Assunto dall’assicurazione di base dai 65 anni: 1 dose per stagione influenzale (documento di riferimento OPre art. 12a).",
+    "covid65": "Assunto dall’assicurazione di base dai 65 anni: 1 dose in autunno/inverno (documento di riferimento OPre art. 12a).",
+    "zoster65": "Assunto dall’assicurazione di base dai 65 anni (2 dosi a distanza di 2 mesi), solo con il vaccino a subunità adiuvato (documento di riferimento OPre art. 12a).",
+    "pneumo65": "Assunto dall’assicurazione di base dai 65 anni (dose unica), solo con un vaccino pneumococcico coniugato (PCV) (documento di riferimento OPre art. 12a).",
+    "tbe": "Assunto dall’assicurazione di base per chi vive o soggiorna in una zona a rischio di encefalite da zecche; non per indicazione professionale (documento di riferimento OPre art. 12a).",
+    "dtp": "Richiamo legato all’età assunto dall’assicurazione di base (documento di riferimento OPre art. 12a).",
+    "men": "Assunto dall’assicurazione di base per gli adolescenti di 11–19 anni (MenACWY 1 dose, MenB 2 dosi); non per indicazione di viaggio o professionale (documento di riferimento OPre art. 12a)."
   },
   "pathogen": {
     "influenza": "Virus dell'influenza",
@@ -467,8 +479,8 @@
     "live": "Vaccino vivo: richiede un attento esame medico. Serve un medico.",
     "postExposure": "Vaccinazione dopo un contatto con una persona contagiosa: prima serve una valutazione medica del rischio. Serve un medico.",
     "mpox": "Vaccinazione contro il mpox: l'indicazione comprende la consulenza di un medico specializzato. Serve un medico.",
-    "tetanusInjury": "Profilassi antitetanica dopo una ferita: vaccinazione di base completa ({{n}} dosi registrate o confermate), la farmacia può vaccinare senza prescrizione medica.",
-    "tetanusNoPrimary": "Profilassi antitetanica dopo una ferita: vaccinazione di base incompleta. Serve un medico."
+    "tetanusNoPrimary": "Profilassi antitetanica dopo una ferita: vaccinazione di base incompleta. Serve un medico.",
+    "tetanusDiffers": "Le fonti divergono: il commento all’OPre consente alla farmacia la profilassi antitetanica dopo una ferita senza prescrizione medica se la vaccinazione di base è completa ({{n}} dosi registrate o confermate); il documento di riferimento in vigore dal 1° gennaio 2027 la indica «su prescrizione medica». Nessuna regola decide tra le due: è necessario un medico."
   },
   "theme": {
     "toLight": "Modalità chiara",

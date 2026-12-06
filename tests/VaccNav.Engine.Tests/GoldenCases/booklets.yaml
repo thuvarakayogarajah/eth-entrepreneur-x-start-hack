@@ -10,7 +10,8 @@
 # - TBE: 3 doses (0, 1, 6-12 months), booster every 10 years (D01 p. 22).
 # - Influenza: 65+ every season (D01 p. 15, 25); COVID-19: 65+, one dose at least 6 months after the last one (p. 16).
 # - Herpes zoster: 65+, 2 doses 2 months apart (p. 15). Pneumococcal: 65+; a previous dose -> depends on the product (p. 16).
-# - RSV: 75+ one dose (D05 p. 6). Meningococcal in adults: risk groups only (not encoded -> no rule).
+# - RSV: 75+ one dose (D05 p. 6). Meningococcal: ACWY (1 dose) and B (2 doses) at 11-15, catch-up until the 20th birthday
+#   (D01 p. 14, 19); from 20 only for risk factors or exposure (p. 25) -> not recommended without a risk.
 # - No entry for a vaccine whose answer depends on the history -> information missing, never "catch-up" (R3.6).
 
 # B1 Meier, born 1992-03-14 (34), ZH.
@@ -40,7 +41,7 @@
     herpes_zoster: { label: notapp }
     pneumococcal: { label: notapp }
     rsv: { label: notapp }
-    meningococcal: { label: norule }
+    meningococcal: { label: notapp }
 
 - name: B1 with the other reading of "19/1.16" -> same status
   person: { age: 34, birthdate: 1992-03-14, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
@@ -80,7 +81,7 @@
     herpes_zoster: { label: uptodate, next: 2026-12-15 }
     pneumococcal: { label: missing, reason: r.noEntry }
     rsv: { label: notapp }
-    meningococcal: { label: norule }
+    meningococcal: { label: notapp }
 
 # B3 Zbinden, born 1948-06-11 (78), BE.
 # DTP: tetanus 1968 (patient's statement, confirmed), Td 1990, Revaxis 16.03.2010 -> aged 61 -> 20 years -> 16.03.2030.
@@ -116,12 +117,12 @@
     herpes_zoster: { label: uptodate }
     pneumococcal: { label: missing, reason: r.pPrev }
     rsv: { label: missing, reason: r.noEntry }
-    meningococcal: { label: norule }
+    meningococcal: { label: notapp }
 
 # B4 Furrer, born 1981-01-23 (45), VS.
 # DTP: 4 childhood doses, dT 1996, Boostrix Polio 14.09.2006 -> aged 25 -> 20 years -> 14.09.2026, passed -> booster due.
 # TBE: 02.04.2020 and 04.05.2020 only -> dose 3 was due 6-12 months after dose 1 (02.10.2020-02.04.2021) -> catch-up.
-# "Dukor.. 2x" 06.2013 -> Dukoral (cholera), not a core vaccine. Mencevax ACWY 2005 (travel) -> meningococcal: no rule.
+# "Dukor.. 2x" 06.2013 -> Dukoral (cholera), not a core vaccine. Mencevax ACWY 2005 (travel) -> meningococcal: 45, no risk -> not recommended.
 - name: B4 Furrer (VS, 45)
   person: { age: 45, birthdate: 1981-01-23, canton: VS, pregnant: false, immunodeficient: false, chronic: false }
   entries:
@@ -144,7 +145,7 @@
     herpes_zoster: { label: notapp }
     pneumococcal: { label: notapp }
     rsv: { label: notapp }
-    meningococcal: { label: norule }
+    meningococcal: { label: notapp }
 
 - name: B4 without the birth date -> aged 24 or 25 at the last dT dose, the interval is unclear
   person: { age: 45, canton: VS, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true }
@@ -154,7 +155,9 @@
 
 # B5 Morand, born 2007-09-30 (19), VD.
 # DTP: 4x Infanrix hexa, DTPa-IPV 2011, Boostrix 04.06.2019 -> aged 11 -> next booster at 25 -> up to date.
-# TBE: no entry -> information missing. Menveo 2019, Bexsero 2026 -> meningococcal: no rule (catch-up to 20 not encoded).
+# TBE: no entry -> information missing. Menveo 2019, Bexsero 2026 -> meningococcal: catch-up until the
+# 20th birthday (last day 29.09.2027). Whether ACWY (1 dose) and B (2 doses) are complete depends on the product of each
+# dose, which the dose count does not show -> information missing, check the booklet (never guessed).
 - name: B5 Morand (VD, 19)
   person: { age: 19, birthdate: 2007-09-30, canton: VD, pregnant: false, immunodeficient: false, chronic: false }
   entries:
@@ -174,4 +177,4 @@
     herpes_zoster: { label: notapp }
     pneumococcal: { label: notapp }
     rsv: { label: notapp }
-    meningococcal: { label: norule }
+    meningococcal: { label: missing, group: missing, reason: r.menPrev, latest: 2027-09-29 }

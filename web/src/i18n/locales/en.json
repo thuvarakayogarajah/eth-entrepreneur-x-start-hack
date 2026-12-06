@@ -176,7 +176,10 @@
     "fdose2": "Primary series: second dose from {{d}} (1 month after the first).",
     "fdose3": "Primary series: third dose between {{d1}} and {{d2}} (6–12 months after the first).",
     "seasonAssumption": "Assumption: the flu season is counted from 1 September (the documents only say “every year”).",
-    "whereToCheck": "Unclear: ask the GP practice or the previous vaccination site (stamp in the booklet). Expert information: Infovac."
+    "whereToCheck": "Unclear: ask the GP practice or the previous vaccination site (stamp in the booklet). Expert information: Infovac.",
+    "men0": "No dose on record: catch-up recommended until the 20th birthday (MenACWY 1 dose, MenB 2 doses at least 1 month apart).",
+    "menPrev": "{{n}} meningococcal dose(s) on record. Complete from age 11: MenACWY 1 dose and MenB 2 doses. Which serogroup each dose covered decides: check the booklet (product name).",
+    "menAdult": "Not recommended by age from 20. Only for specific risk factors (e.g. no spleen, complement deficiency or complement-inhibiting drugs) or exposure (laboratory work, travel to endemic areas): a doctor assesses these."
   },
   "c": {
     "ok": "Canton allows pharmacy vaccination from age {{m}} (no prescription).",
@@ -215,7 +218,9 @@
     "fluEarlier": "Last dose {{l}}: before this season",
     "q_dtpPrimary": "primary series diphtheria/tetanus complete?",
     "ageAtDoseBirth": "Last dose {{l}}, born {{b}}: aged {{g}} at this dose",
-    "q_autoimmune": "autoimmune disease?"
+    "q_autoimmune": "autoimmune disease?",
+    "menUntil": "Catch-up until the 20th birthday: last day {{d}}",
+    "menUntilAge": "Under 20: catch-up possible until the 20th birthday"
   },
   "vaccine": {
     "influenza": "Influenza",
@@ -288,7 +293,14 @@
   "cov": {
     "check": "Not stored: check the reference document on insured vaccinations.",
     "rsvNotCovered": "Not covered by basic insurance for non-pregnant persons (as of 2026).",
-    "rsvNotCoveredShort": "Not covered by basic insurance"
+    "rsvNotCoveredShort": "Not covered by basic insurance",
+    "flu65": "Covered by basic insurance from 65: 1 dose per flu season (reference document KLV Art. 12a).",
+    "covid65": "Covered by basic insurance from 65: 1 dose in autumn/winter (reference document KLV Art. 12a).",
+    "zoster65": "Covered by basic insurance from 65 (2 doses 2 months apart), only with the adjuvanted subunit vaccine (reference document KLV Art. 12a).",
+    "pneumo65": "Covered by basic insurance from 65 (a single dose), only with a pneumococcal conjugate vaccine (PCV) (reference document KLV Art. 12a).",
+    "tbe": "Covered by basic insurance for people living in or staying in a TBE risk area; not for occupational reasons (reference document KLV Art. 12a).",
+    "dtp": "Age-based booster covered by basic insurance (reference document KLV Art. 12a).",
+    "men": "Covered by basic insurance for adolescents 11–19 (MenACWY 1 dose, MenB 2 doses); not for travel or occupational reasons (reference document KLV Art. 12a)."
   },
   "pathogen": {
     "influenza": "Influenza virus",
@@ -467,8 +479,8 @@
     "live": "Live vaccine: needs a careful medical assessment. A doctor is needed.",
     "postExposure": "Vaccination after contact with an infectious person: a medical risk assessment is needed first. A doctor is needed.",
     "mpox": "Mpox vaccination: the indication includes advice from a specialised doctor. A doctor is needed.",
-    "tetanusInjury": "Tetanus prophylaxis after an injury: primary series complete ({{n}} doses recorded or confirmed), the pharmacy may vaccinate without a doctor's order.",
-    "tetanusNoPrimary": "Tetanus prophylaxis after an injury: primary series not complete. A doctor is needed."
+    "tetanusNoPrimary": "Tetanus prophylaxis after an injury: primary series not complete. A doctor is needed.",
+    "tetanusDiffers": "Sources differ: the KLV commentary allows the pharmacy to give tetanus prophylaxis after an injury without a doctor's order when the primary series is complete ({{n}} doses recorded or confirmed); the reference document in force from 1 January 2027 lists it \"on a doctor's order\". No rule decides between them: a doctor is needed."
   },
   "theme": {
     "toLight": "Light mode",
