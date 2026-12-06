@@ -205,7 +205,7 @@ function EntryEditor({ e, decision, preset, onSave, onCancel }: {
 }
 
 /** Flags that are information only (they never make an entry uncertain; Flags.InfoOnly in the backend). */
-const INFO_FLAGS = ['SAME_LOT_DIFFERENT_DATES', 'COPIED', 'DATE_AFTER_LABEL_EXP', 'PRODUCT_FUZZY', 'SINGLE_PASS']
+const INFO_FLAGS = ['SAME_LOT_DIFFERENT_DATES', 'COPIED', 'DATE_AFTER_LABEL_EXP', 'PRODUCT_FUZZY', 'SINGLE_PASS', 'DATE_CORRECTED', 'DATE_REGROUPED']
 
 /** R4.6: why the entry is flagged, one sentence per flag, in the order of the list. */
 function FlagReasons({ e, header }: { e: BookletEntry; header: string | null }) {
@@ -314,6 +314,26 @@ function EntryRow({ e, header, decision, problem, editing, onDecide, onEdit }: {
       {/* R4.6: the reason for every flag, while the entry is still to be checked. */}
       {(open || editing) && <FlagReasons e={e} header={header} />}
 
+      {/* Really unsure date: the closest readings as one-tap choices (no typing). */}
+      {open && !editing && e.date.candidates.length > 1 && (
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm">
+          <span className="text-muted-foreground">{t('booklet.review.pickDate')}:</span>
+          {e.date.candidates.map(c => (
+            <Button
+              key={c.date}
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                current.antigens.length > 0
+                  ? onDecide({ ...current, include: true, date: c.date, precision: c.precision, changed: true })
+                  : edit(true)
+              }
+            >
+              {formatBookletDate(c.date, c.precision)}
+            </Button>
+          ))}
+        </div>
+      )}
       {/* R4.1: the other reading, as read, to take over with one click. */}
       {open && !editing &&
         e.alternatives.map(alt => (

@@ -21,22 +21,25 @@ The earlier reader (photos to a local Ollama vision model) was removed when scan
 ## Date rules (`Normalize/DateParser.cs`)
 
 Fixed rules, no model: which date a damaged reading means is a decision, and decisions are coded rules (an AI only
-reads the booklet). Every rule either reads the date as written or lists **all** the dates the text can mean; one is
-never picked silently. Three stages, each only when the one before found no date:
+reads the booklet). The reader often misses dots and ones, so a date that is not a real date is not a warning: the
+closest real date is taken and shown as information ("read as 20.10.2025"). Only a real tie (several dates equally
+close) is asked, as one-tap choices. Three stages, each only when the one before found no date:
 
 | Stage | What | Examples | Flag |
 |---|---|---|---|
 | 1. As written | Swiss order day.month.year. Separators `. / - , : ;` and spaces (repeated or spaced; both signs or both spaces). Roman months, ISO year-first, month names (de/fr/it/en), month.year, year, flu season. Two-digit years take the century that puts the date between birthdate and today; when both fit (birthdate unknown), yy up to this year's two digits is 20yy, above it 19yy. Four digits alone are a year only if they are a year of the person's life ("1977"), otherwise d.m.yy ("2586" → 02.05.1986). A `/` mixed with dots may be a `1`. `?` = illegible character: day → month precision, month → year precision, one year digit → every year in range (at most 6). Two dates in one field → both offered | "28.5.93" → 1993; "19/1.16" → 19.01. or 19.11.2016; "14.V.84"; "2015-05-14"; "1er mai 2015"; "2015/16" → 2015 or 2016; "?.06.2013" → 06.2013 | `DATE_AMBIGUOUS`, `DATE_PARTIAL` |
-| 2. Look-alikes | In a word with digits, letter runs of one or two letters and signs read as the digits they resemble (O/D/Q→0, I/l/i/|/!→1, Z→2, S/$→5, G/b→6, T→7, B/&→8, g/q→9); `% # *` → `?`. Longer words ("Boostrix", "Mai") stay | "22.6.OS" → 22.06.2005; "03.11.20%5" → 2005, 2015 or 2025 (never 03.11.2020) | `DATE_CORRECTED` |
-| 3. Dots and ones | Only digits and separators, no date as written. A dot and a "1" are both a short stroke: the text is edited with the cheapest slips that give d.m.y dates between birth (or 110 years ago) and today, and every date at that cost is offered. A lost dot, alone or with a "1" beside it, costs 2; a lone lost "1" or a "1" ↔ "." swap costs 3; at most 5. A trailing separator ("13.02.") means the year is missing: not rebuilt | "2910.24" → 29.10.2024; "1312-2004" → 13.12.2004 (not 13.2.2004); "51.93" → 05.01. or 05.11.1993; "210.25" → 02.10. or 21.10.2025; "191.6" → 19.01. or 19.11.2016 | `DATE_REGROUPED` |
+| 2. Look-alikes | In a word with digits, letter runs of one or two letters and signs read as the digits they resemble (O/D/Q→0, I/l/i/|/!→1, Z→2, S/$→5, G/b→6, T→7, B/&→8, g/q→9); `% # *` → `?`. Longer words ("Boostrix", "Mai") stay | "22.6.OS" → 22.06.2005; "03.11.20%5" → 2005, 2015 or 2025 (never 03.11.2020) | `DATE_CORRECTED` (info) |
+| 3. Best fit | Only digits and separators (at least four digits), no real date as written (also "31.02.2010", "2030.25"). A dot and a "1" are both a short stroke: the text is edited with the cheapest slips that give a d.m.y date between birth (or 110 years ago) and today. A lost dot costs 4, a lost dot with a "1" beside it 5, a lone lost "1", a "1" ↔ "." swap or a look-alike digit (1/7, 1/4, 1/3, 3/8, 5/6, 6/8, 0/8, 0/6, 4/9, 2/7) 6; odd zero padding ("05.1") +1; at most 10. Six digits are dd.mm.yy, four d.m.yy. The single cheapest date is taken; several at the same cost are offered as choices. A trailing separator ("13.02.") means the year is missing: not rebuilt | "2030.25" → 20.10.2025 (no 30th month); "201025" → 20.10.2025; "4.13.21" → 04.11.2021; "2910.24" → 29.10.2024; "1312-2004" → 13.12.2004; "10881" → 10.08.1981; "51.93" → 05.01.1993; "31.02.2010" → 11.02. or 31.07.2010 (asked) | `DATE_REGROUPED` (info), `DATE_AMBIGUOUS` on a tie |
 
 Digits or short letter runs glued to a date that fits ("03.11.20%5", "1312-2004") mean part of it was not understood:
 the part that fits is never taken alone. "ca." / "env." / "~" / "etwa" keep the date and add `DATE_APPROXIMATE`; "vor
 2000" / "avant 1990" is a bound, not a date (missing). A dose note before the date ("1/2 12.09.2026") is not a date.
 
-A rebuilt date goes through the same impact check as any other, over all its dates: a "1" lost beside a dot is one of
-the cheapest slips, so the date it would give ("51.93" → 05.11.1993) is among the ones offered. A birthdate that needed
-stage 2 or 3, or is approximate, is `needs_review`.
+A corrected or rebuilt date with one best fit is information only (`Flags.InfoOnly`): the entry is not asked for it.
+Accepted risk, decided for speed at the counter: when the closest fit is not the written date (B1 "5.11.93" read as
+"51.93" gives 05.01.1993), it is not checked; the reading and the note "read as …" stay visible in the list. A tie
+(`DATE_AMBIGUOUS`) goes through the impact check over all its dates and is offered as one-tap date buttons in the row.
+A birthdate that needed stage 2 or 3, or is approximate, is `needs_review`.
 
 On the 13 broken dates the RapidOCR test reader produced for B1–B4 (not counting "9.06.2013" for "?.06.2013", which
 looks valid): 7 now give the right date alone, 5 a short list that contains it, 1 stays missing ("13.02."), none is

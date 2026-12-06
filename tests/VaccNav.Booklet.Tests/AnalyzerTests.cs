@@ -186,17 +186,21 @@ public class AnalyzerTests
     }
 
     [Fact]
-    public void A_rebuilt_date_offers_the_lost_one_and_is_checked_like_any_other()
+    public void A_rebuilt_date_is_information_and_a_real_tie_is_offered_as_choices()
     {
-        // B1 "5.11.93" read as "51.93": a lost dot gives 5.1.93, a lost ".1" gives 5.11.93; both are offered, and the
-        // impact check runs over both (here TBE is due either way, so it does not block).
-        var row = Row(3, "51.93", "FSME Immun");
-        var r = Analyze(new TbeAlwaysDue(), true, Personal("14.03.1992"), Page(4, "FSME", (row, row)));
-        var e = Assert.Single(r.Entries);
+        // "2030.25": no 30th month, the closest real date is 20.10.2025. Shown, not asked.
+        var fixedRow = Row(1, "2030.25", "FSME Immun");
+        // "31.02.2010": 11.02. and 31.07. are equally close. Both offered, the pharmacist taps one.
+        var tie = Row(2, "31.02.2010", "FSME Immun");
+        var r = Analyze(null, true, Personal("14.03.1992"), Page(4, "FSME", (fixedRow, fixedRow), (tie, tie)));
+        var e = r.Entries[0];
         Assert.Contains(Flags.DateRegrouped, e.Flags);
-        Assert.Equal([new DateOnly(1993, 1, 5), new DateOnly(1993, 11, 5)], e.Date.Candidates.Select(c => c.Date));
-        Assert.Equal(EntryConfidence.NeedsReview, e.Confidence);
-        Assert.Equal(Impact.NoImpact, e.Impact);
+        Assert.Equal(new DateOnly(2025, 10, 20), e.Date.Value);
+        Assert.Equal(EntryConfidence.High, e.Confidence);
+        var asked = r.Entries[1];
+        Assert.Contains(Flags.DateAmbiguous, asked.Flags);
+        Assert.Equal(2, asked.Date.Candidates.Count);
+        Assert.Equal(EntryConfidence.NeedsReview, asked.Confidence);
     }
 
     [Fact]

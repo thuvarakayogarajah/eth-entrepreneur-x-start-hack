@@ -401,6 +401,7 @@
       },
       "birthUnknown": "Inconnue",
       "birthHint": "Avec la date de naissance, l’âge à chaque dose est exact (p. ex. intervalle tétanos). Veuillez vérifier dans le carnet.",
+      "pickDate": "Quelle date ?",
       "otherReading": "Autre lecture",
       "takeThis": "Reprendre celle-ci",
       "whereToCheck": "Pas clair ? Vérifier dans le carnet et demander à la personne. Sinon, se renseigner auprès du cabinet médical ou du lieu de vaccination précédent (tampon dans le carnet)."
@@ -413,8 +414,8 @@
       "DATE_MISSING": "Aucune date trouvée.",
       "DATE_AMBIGUOUS": "La date peut se lire de plusieurs façons ; aucune n’est choisie.",
       "DATE_PARTIAL": "Seuls le mois ou l’année sont lisibles, pas le jour exact.",
-      "DATE_CORRECTED": "Des lettres ou signes dans la date ont été lus comme les chiffres qu’ils évoquent : veuillez comparer avec le carnet.",
-      "DATE_REGROUPED": "Des points ou des « 1 » manquaient ou ont été confondus dans la date (« . » et « 1 » se ressemblent) : les dates proposées sont toutes celles qui conviennent avec le moins de corrections.",
+      "DATE_CORRECTED": "Lu comme {{date}} : lettres ou signes lus comme les chiffres qu’ils évoquent.",
+      "DATE_REGROUPED": "Lu comme {{date}} : la date la plus proche (points et « 1 » se lisent mal).",
       "DATE_APPROXIMATE": "La date est indiquée comme approximative (p. ex. « env. »).",
       "DATE_IN_FUTURE": "La date est postérieure à aujourd’hui : probablement mal lue.",
       "DATE_BEFORE_BIRTH": "La date est antérieure à la naissance : probablement mal lue.",

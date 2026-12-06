@@ -172,8 +172,13 @@ public class DateParserTests
     }
 
     [Fact]
-    public void Impossible_date_is_missing() =>
-        Assert.Equal(DateStatus.Missing, DateParser.Parse("31.02.2010", Born1959, Today).Status);
+    public void Impossible_date_offers_the_closest_real_ones()
+    {
+        // 31 February does not exist: one digit misread either way, so both are offered as one-tap choices, never one.
+        var r = DateParser.Parse("31.02.2010", Born1959, Today);
+        Assert.Equal(DateStatus.Ambiguous, r.Status);
+        Assert.Equal([new DateOnly(2010, 2, 11), new DateOnly(2010, 7, 31)], r.Candidates.Select(c => c.Date));
+    }
 
     [Theory]
     [InlineData("ca. 1990")]
@@ -247,6 +252,15 @@ public class DateParserTests
     [InlineData("2.71990", "1990-07-02", "1948-06-11")]
     [InlineData("3.481", "1981-04-03", "1981-01-23")]
     [InlineData("2586", "1986-05-02", "1981-01-23")]
+    // Six digits are dd.mm.yy; a month over 12 means a dot was read as "1" or a "1" as a digit next to it.
+    [InlineData("201025", "2025-10-20", "1948-06-11")]
+    [InlineData("2030.25", "2025-10-20", "1948-06-11")]   // no 30th month: 20.10.25 with ".1" read as "3"/"0"
+    [InlineData("4.13.21", "2021-11-04", "1959-08-02")]   // no 13th month: a "1" read as "3"
+    [InlineData("10881", "1981-08-10", "1981-01-23")]     // B4 10.8.81: two dots lost
+    [InlineData("51.93", "1993-01-05", "1992-03-14")]     // B1 5.11.93 read as "51.93": the closest fit is 5.1.93
+    [InlineData("210.25", "2025-10-02", "1948-06-11")]
+    [InlineData("191.6", "2016-01-19", "1992-03-14")]
+    [InlineData("12106.21", "2021-06-12", "1959-08-02")]  // a dot read as "1"
     // Written without separators.
     [InlineData("16061992", "1992-06-16", "1992-03-14")]
     [InlineData("160692", "1992-06-16", "1992-03-14")]
@@ -256,29 +270,6 @@ public class DateParserTests
         Assert.Equal(DateStatus.Ok, r.Status);
         Assert.Equal(D(expected), r.Value);
         Assert.Equal(DateRepair.Regrouped, r.Repair);
-    }
-
-    [Fact]
-    public void Regrouping_lists_every_date_at_the_lowest_cost()
-    {
-        // B4 "10.8.81" read as "10881": two dots lost (1.8.81, 10.8.81) or a dot and a "1." lost (11.8.81), never one silently.
-        var r = DateParser.Parse("10881", Born1981, Today);
-        Assert.Equal(DateStatus.Ambiguous, r.Status);
-        Assert.Equal(DateRepair.Regrouped, r.Repair);
-        Assert.Equal([new DateOnly(1981, 8, 1), new DateOnly(1981, 8, 10), new DateOnly(1981, 8, 11)], r.Candidates.Select(c => c.Date));
-    }
-
-    [Theory]
-    // A dot and a "1" are both a short stroke. Real readings of B1/B3 by the text reader, with the date in the booklet.
-    [InlineData("51.93", "1992-03-14", new[] { "1993-01-05", "1993-11-05" })]    // 5.11.93: ".1" lost (or only a dot)
-    [InlineData("210.25", "1948-06-11", new[] { "2025-10-02", "2025-10-21" })]   // 21.10.25: "1." lost (or only a dot)
-    [InlineData("191.6", "1992-03-14", new[] { "2016-01-19", "2016-11-19" })]    // 19/1.16: same two readings as written
-    [InlineData("12106.21", "1959-08-02", new[] { "2021-06-12" })]               // 12.06.21 with a dot read as "1"
-    public void Dots_and_ones_lost_or_swapped_are_put_back(string raw, string born, string[] expected)
-    {
-        var r = DateParser.Parse(raw, D(born), Today);
-        Assert.Equal(DateRepair.Regrouped, r.Repair);
-        Assert.Equal(expected.Select(D), r.Candidates.Select(c => c.Date));
     }
 
     [Theory]

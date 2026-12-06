@@ -60,9 +60,11 @@ public static class Flags
     /// Flags that are only information and never make an entry uncertain. A close name (<see cref="ProductFuzzy"/>) is
     /// one: the reader is usually right about names, only really unsure ones (unmapped) are asked. Read once
     /// (<see cref="SinglePass"/>, every phone entry) is one too: a clean row (legible, date as written, known name, nothing
-    /// implausible) counts as sure; every doubt about a row has its own flag.
+    /// implausible) counts as sure; every doubt about a row has its own flag. A date put right by the best fit
+    /// (<see cref="DateCorrected"/>, <see cref="DateRegrouped"/>) is shown, not asked; a real tie is DATE_AMBIGUOUS (choices).
     /// </summary>
-    public static readonly IReadOnlySet<string> InfoOnly = new HashSet<string> { SameLotDifferentDates, Copied, DateAfterLabelExp, ProductFuzzy, SinglePass };
+    public static readonly IReadOnlySet<string> InfoOnly = new HashSet<string> { SameLotDifferentDates, Copied, DateAfterLabelExp, ProductFuzzy, SinglePass,
+        DateCorrected, DateRegrouped };
 }
 
 public sealed record EntryDate(DateOnly? Value, DatePrecision? Precision, IReadOnlyList<DateCandidate> Candidates, string? Raw);

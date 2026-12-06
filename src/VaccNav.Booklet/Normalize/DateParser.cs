@@ -238,22 +238,34 @@ public static partial class DateParser
         static bool IsRunChar(char c) => char.IsLetter(c) || LookAlikes.ContainsKey(c);
     }
 
-    // ------------------------------------------------------------------ 3) dots and ones
+    // ------------------------------------------------------------------ 3) best fit for digits and separators
 
-    /// <summary>A dot lost, alone or with a "1" beside it ("5.11.93" read as "51.93"): the most common slip.</summary>
-    private const int CostLostDot = 2;
+    // Costs of the slips a hand or a text reader makes in a date (whole numbers, so a half step can break ties).
+    /// <summary>A dot lost: the most common slip ("2910.24").</summary>
+    private const int CostLostDot = 4;
+    /// <summary>A dot lost together with a "1" beside it ("5.11.93" read as "51.93").</summary>
+    private const int CostLostDotAndOne = 5;
     /// <summary>A "1" lost beside a dot, or a "1" read as a dot or a dot as a "1".</summary>
-    private const int CostOneOrSwap = 3;
+    private const int CostOneOrSwap = 6;
+    /// <summary>A digit read as one that looks alike (<see cref="LookAlikeDigits"/>): "2030.25" for 20.10.25.</summary>
+    private const int CostDigit = 6;
+    /// <summary>Tie-break: one field zero-padded and the other not ("1.08.81") is an unusual way to write.</summary>
+    private const int CostOddPadding = 1;
     /// <summary>Most a rebuilt date may cost: two lost dots, or a lost dot and one other slip.</summary>
-    private const int MaxCost = 5;
+    private const int MaxCost = 10;
+
+    /// <summary>Digits a text reader confuses; a "1" (one short stroke) most of all.</summary>
+    private static readonly (char A, char B)[] LookAlikeDigits =
+        [('1', '7'), ('1', '4'), ('1', '3'), ('3', '8'), ('5', '6'), ('6', '8'), ('0', '8'), ('0', '6'), ('4', '9'), ('2', '7')];
 
     /// <summary>
-    /// Text of digits and separators that is no date as written. A dot and a "1" are both a short stroke, so a hand or a
-    /// text reader loses or swaps them. The text is edited with the cheapest such slips (see <see cref="CostLostDot"/>,
-    /// <see cref="CostOneOrSwap"/>, at most <see cref="MaxCost"/>) that give d.m.y dates between <paramref name="min"/>
-    /// and today, and every date at that cost is offered: "2910.24" → 29.10.24; "1312-2004" → 13.12.2004 (a lost dot
-    /// beats a "1" read for a dot, 13.2.2004); "51.93" → 5.1.93 or 5.11.93. Four digits alone are d.m.yy. A trailing
-    /// separator ("13.02.") says the year is missing: not rebuilt.
+    /// Text of digits and separators that is no date as written: the best fit is taken. Each way the text can be put
+    /// right costs the slips it assumes (<see cref="CostLostDot"/> … <see cref="CostDigit"/>, at most
+    /// <see cref="MaxCost"/>); the cheapest date between <paramref name="min"/> and today wins, and only dates that cost
+    /// exactly as little are offered as choices. "2910.24" → 29.10.24; "201025" → 20.10.25 (six digits: dd.mm.yy);
+    /// "2030.25" → 20.10.25 (no month 30: a "1" read as "3"); "1312-2004" → 13.12.2004; "10881" → 10.8.81 (not 1.08.81);
+    /// "191.6" → 19.1. or 19.11.16 (a real tie). Four digits alone are d.m.yy. A trailing separator ("13.02.") says the
+    /// year is missing: not rebuilt.
     /// </summary>
     private static DateReading? Reconstruct(string text, string raw, DateOnly min, DateOnly today)
     {
@@ -262,40 +274,44 @@ public static partial class DateParser
         t = Regex.Replace(t, @"[./\-\s]+", ".");
         if (t.StartsWith('.') || t.EndsWith('.')) return null;
         var digitCount = t.Count(char.IsDigit);
-        if (digitCount is < 3 or > 8) return null;
+        // d.m.yy has at least four digits: fewer would mean inventing one.
+        if (digitCount is < 4 or > 8) return null;
 
         // Four digits alone: day, month, two-digit year ("2586" → 2.5.86).
         if (t.Length == 4 && digitCount == 4)
-            return Rebuilt(Dotted($"{t[0]}.{t[1]}.{t[2..]}", min, today).ToList(), raw);
+            return Rebuilt(Dotted($"{t[0]}.{t[1]}.{t[2..]}", min, today).Select(c => c.Candidate).ToList(), raw);
 
-        // Cheapest first: every text reachable at a cost, the first cost that gives any date wins.
+        // Cheapest first. A date found at some cost may still be beaten by a tie-break, so look one step further.
         var byCost = new List<List<string>> { new() { t } };
         var seen = new HashSet<string>(StringComparer.Ordinal) { t };
+        var found = new List<(DateCandidate Candidate, int Cost)>();
         for (var cost = 1; cost <= MaxCost; cost++)
         {
+            if (found.Count > 0 && cost > found.Min(f => f.Cost)) break;
             var level = new List<string>();
             for (var from = 0; from < cost; from++)
                 foreach (var s in byCost[from])
                     foreach (var (edited, w) in OneEdit(s))
                         if (from + w == cost && seen.Add(edited)) level.Add(edited);
             byCost.Add(level);
-            var candidates = level.SelectMany(v => Dotted(v, min, today)).Distinct().ToList();
-            if (candidates.Count > 0) return Rebuilt(candidates, raw);
+            found.AddRange(level.SelectMany(v => Dotted(v, min, today)).Select(d => (d.Candidate, cost + d.Penalty)));
         }
-        return null;
+        if (found.Count == 0) return null;
+        var best = found.Min(f => f.Cost);
+        return Rebuilt(found.Where(f => f.Cost == best).Select(f => f.Candidate).Distinct().ToList(), raw);
 
         static DateReading? Rebuilt(List<DateCandidate> candidates, string raw) =>
             candidates.Count is 0 or > MaxCandidates ? null : Result(candidates, raw, null) with { Repair = DateRepair.Regrouped };
     }
 
-    /// <summary>Every text one slip away, with its cost: a dot, ".1" or "1." put back; a "1" put back at a dot; "1" ↔ ".".</summary>
+    /// <summary>Every text one slip away, with its cost.</summary>
     private static IEnumerable<(string Text, int Cost)> OneEdit(string s)
     {
         for (var i = 0; i <= s.Length; i++)
         {
             yield return (s.Insert(i, "."), CostLostDot);
-            yield return (s.Insert(i, ".1"), CostLostDot);
-            yield return (s.Insert(i, "1."), CostLostDot);
+            yield return (s.Insert(i, ".1"), CostLostDotAndOne);
+            yield return (s.Insert(i, "1."), CostLostDotAndOne);
         }
         for (var i = 0; i < s.Length; i++)
         {
@@ -304,21 +320,32 @@ public static partial class DateParser
                 yield return (s.Insert(i, "1"), CostOneOrSwap);
                 yield return (s.Insert(i + 1, "1"), CostOneOrSwap);
                 yield return (s[..i] + "1" + s[(i + 1)..], CostOneOrSwap);
+                continue;
             }
-            else if (s[i] == '1') yield return (s[..i] + "." + s[(i + 1)..], CostOneOrSwap);
+            if (s[i] == '1') yield return (s[..i] + "." + s[(i + 1)..], CostOneOrSwap);
+            foreach (var (a, b) in LookAlikeDigits)
+            {
+                if (s[i] == a) yield return (s[..i] + b + s[(i + 1)..], CostDigit);
+                else if (s[i] == b) yield return (s[..i] + a + s[(i + 1)..], CostDigit);
+            }
         }
     }
 
-    /// <summary>Dates from exactly "d.m.y" (1–2, 1–2, 2 or 4 digits) between <paramref name="min"/> and today.</summary>
-    private static IEnumerable<DateCandidate> Dotted(string s, DateOnly min, DateOnly today)
+    /// <summary>
+    /// Dates from exactly "d.m.y" (1–2, 1–2, 2 or 4 digits) between <paramref name="min"/> and today, with the tie-break
+    /// cost of how it is written.
+    /// </summary>
+    private static IEnumerable<(DateCandidate Candidate, int Penalty)> Dotted(string s, DateOnly min, DateOnly today)
     {
         var parts = s.Split('.');
         if (parts.Length != 3 || parts.Any(p => p.Length == 0)) yield break;
         var (d, m, y) = (parts[0], parts[1], parts[2]);
         if (d.Length > 2 || m.Length > 2 || y.Length is not (2 or 4)) yield break;
+        var padded = (string f) => f.Length == 2 && f[0] == '0';
+        var penalty = (padded(d) && m.Length == 1) || (padded(m) && d.Length == 1) ? CostOddPadding : 0;
         foreach (var year in Years(y, min, today))
             if (TryDate(year, int.Parse(m), int.Parse(d)) is { } date && date >= min && date <= today)
-                yield return new DateCandidate(date, DatePrecision.Day);
+                yield return (new DateCandidate(date, DatePrecision.Day), penalty);
     }
 
     // ------------------------------------------------------------------ helpers

@@ -401,6 +401,7 @@
       },
       "birthUnknown": "Sconosciuta",
       "birthHint": "Con la data di nascita l’età a ogni dose è esatta (p. es. intervallo antitetanico). Verificare nel libretto.",
+      "pickDate": "Quale data?",
       "otherReading": "Altra lettura",
       "takeThis": "Usare questa",
       "whereToCheck": "Non è chiaro? Verificare nel libretto e chiedere alla persona. Altrimenti chiedere allo studio medico o al precedente luogo di vaccinazione (timbro nel libretto)."
@@ -413,8 +414,8 @@
       "DATE_MISSING": "Nessuna data trovata.",
       "DATE_AMBIGUOUS": "La data si può leggere in più modi; nessuno viene scelto.",
       "DATE_PARTIAL": "Leggibili solo mese o anno, non il giorno esatto.",
-      "DATE_CORRECTED": "Lettere o segni nella data sono stati letti come le cifre a cui somigliano: confrontare con il libretto.",
-      "DATE_REGROUPED": "Nella data mancavano punti o cifre «1», o sono stati confusi («.» e «1» si somigliano): le date proposte sono tutte quelle che vanno bene con meno correzioni.",
+      "DATE_CORRECTED": "Letto come {{date}}: lettere o segni letti come le cifre a cui somigliano.",
+      "DATE_REGROUPED": "Letto come {{date}}: la data più vicina (punti e «1» si leggono male).",
       "DATE_APPROXIMATE": "La data è indicata come approssimativa (ad es. «ca.»).",
       "DATE_IN_FUTURE": "La data è successiva a oggi: probabilmente letta male.",
       "DATE_BEFORE_BIRTH": "La data è precedente alla nascita: probabilmente letta male.",

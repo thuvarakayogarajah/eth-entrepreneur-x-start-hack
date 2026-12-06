@@ -401,6 +401,7 @@
       },
       "birthUnknown": "Unbekannt",
       "birthHint": "Mit dem Geburtsdatum ist das Alter bei jeder Dosis genau bekannt (z. B. Tetanus-Intervall). Bitte im Büchlein prüfen.",
+      "pickDate": "Welches Datum?",
       "otherReading": "Andere Lesung",
       "takeThis": "Diese übernehmen",
       "whereToCheck": "Unklar? Im Büchlein nachsehen und die Person fragen. Sonst bei der Hausarztpraxis oder der früheren Impfstelle (Stempel im Büchlein) nachfragen."
@@ -413,8 +414,8 @@
       "DATE_MISSING": "Kein Datum gefunden.",
       "DATE_AMBIGUOUS": "Das Datum lässt mehrere Lesarten zu; keine wird gewählt.",
       "DATE_PARTIAL": "Nur Monat oder Jahr lesbar, kein genauer Tag.",
-      "DATE_CORRECTED": "Buchstaben oder Zeichen im Datum wurden als ähnliche Ziffern gelesen: bitte mit dem Büchlein vergleichen.",
-      "DATE_REGROUPED": "Punkte oder Einsen im Datum fehlten oder wurden verwechselt („.“ und „1“ sehen ähnlich aus): angeboten sind alle Daten, die mit den wenigsten Korrekturen passen.",
+      "DATE_CORRECTED": "Gelesen als {{date}}: Buchstaben oder Zeichen als ähnliche Ziffern gelesen.",
+      "DATE_REGROUPED": "Gelesen als {{date}}: das nächstliegende Datum (Punkte und Einsen werden leicht verlesen).",
       "DATE_APPROXIMATE": "Das Datum ist als ungefähr vermerkt (z. B. „ca.“).",
       "DATE_IN_FUTURE": "Das Datum liegt nach heute: vermutlich falsch gelesen.",
       "DATE_BEFORE_BIRTH": "Das Datum liegt vor der Geburt: vermutlich falsch gelesen.",

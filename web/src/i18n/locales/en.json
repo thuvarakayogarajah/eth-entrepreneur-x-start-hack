@@ -401,6 +401,7 @@
       },
       "birthUnknown": "Unknown",
       "birthHint": "With the birth date the age at every dose is exact (e.g. tetanus interval). Please check in the booklet.",
+      "pickDate": "Which date?",
       "otherReading": "Other reading",
       "takeThis": "Use this",
       "whereToCheck": "Unclear? Check the booklet and ask the person. Otherwise ask the GP practice or the previous vaccination site (stamp in the booklet)."
@@ -413,8 +414,8 @@
       "DATE_MISSING": "No date found.",
       "DATE_AMBIGUOUS": "The date can be read in several ways; none is chosen.",
       "DATE_PARTIAL": "Only month or year readable, no exact day.",
-      "DATE_CORRECTED": "Letters or signs in the date were read as the digits they resemble: please compare with the booklet.",
-      "DATE_REGROUPED": "Dots or ones in the date were missing or misread (“.” and “1” look alike): the dates offered are all that fit with the fewest corrections.",
+      "DATE_CORRECTED": "Read as {{date}}: letters or signs taken as the digits they resemble.",
+      "DATE_REGROUPED": "Read as {{date}}: the closest date (dots and ones are easily misread).",
       "DATE_APPROXIMATE": "The date is marked as approximate (e.g. “ca.”).",
       "DATE_IN_FUTURE": "The date is after today: probably misread.",
       "DATE_BEFORE_BIRTH": "The date is before birth: probably misread.",
