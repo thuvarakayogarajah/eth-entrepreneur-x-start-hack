@@ -414,7 +414,7 @@
       "DATE_AMBIGUOUS": "La data si può leggere in più modi; nessuno viene scelto.",
       "DATE_PARTIAL": "Leggibili solo mese o anno, non il giorno esatto.",
       "DATE_CORRECTED": "Lettere o segni nella data sono stati letti come le cifre a cui somigliano: confrontare con il libretto.",
-      "DATE_REGROUPED": "Nella data mancano i separatori: le cifre sono state suddivise secondo una regola e una può mancare. Confermare con il libretto.",
+      "DATE_REGROUPED": "Nella data mancavano punti o cifre «1», o sono stati confusi («.» e «1» si somigliano): le date proposte sono tutte quelle che vanno bene con meno correzioni.",
       "DATE_APPROXIMATE": "La data è indicata come approssimativa (ad es. «ca.»).",
       "DATE_IN_FUTURE": "La data è successiva a oggi: probabilmente letta male.",
       "DATE_BEFORE_BIRTH": "La data è precedente alla nascita: probabilmente letta male.",

@@ -10,7 +10,7 @@ public enum MatchKind
     Exact,
     /// <summary>Matched exactly, but other words could be a product name we do not know.</summary>
     Partial,
-    /// <summary>Close to one known spelling (handwriting/OCR slip). Must be confirmed.</summary>
+    /// <summary>Close to one known spelling (handwriting/OCR slip): mapped, flagged, the written text shown.</summary>
     Fuzzy,
     /// <summary>No known spelling: "information missing".</summary>
     None,
@@ -31,7 +31,8 @@ public sealed record ProductMatch(MatchKind Kind, IReadOnlyList<string> Antigens
 /// Fixed lookup table from written spellings to antigens (data/booklet/products.csv).
 /// Exact matches on contiguous word groups, longest first; several matches are combined ("DiTePer + Polio").
 /// Words no exact spelling took are tried as misreadings (known letter confusions cost little, see TextNorm.ConfusableSimilarity),
-/// only if one antigen set is clearly closest; such a match is Fuzzy and must be confirmed.
+/// only if one antigen set is clearly closest; failing that, the closest name is guessed (see Guess). Such a match is Fuzzy:
+/// mapped and flagged, the pharmacist sees what was read.
 /// </summary>
 public sealed class ProductCatalog
 {
@@ -127,7 +128,10 @@ public sealed class ProductCatalog
             for (var k = hit.Start; k < hit.Start + hit.Length; k++) used[k] = true;
         }
         matched.AddRange(fuzzy);
-        if (matched.Count == 0) return ProductMatch.NoMatch;
+        if (matched.Count == 0)
+            return Guess(tokens) is { } guess
+                ? new ProductMatch(MatchKind.Fuzzy, guess.Antigens, [guess.Spelling], guess.Spelling)
+                : ProductMatch.NoMatch;
 
         var leftovers = tokens.Where((t, i) => !used[i] && IsWordLike(t) && !Noise.Contains(t)).ToList();
         var antigens = matched.SelectMany(e => e.Antigens).Distinct().Order(StringComparer.Ordinal).ToArray();
@@ -177,8 +181,44 @@ public sealed class ProductCatalog
     private const int MinPrefix = 4;
     private const int MaxSuggestions = 3;
 
+    /// <summary>How far the closest vaccine must be ahead of any other for its name to be taken without asking.</summary>
+    public const double GuessMargin = 0.15;
+
     /// <summary>
-    /// For text that <see cref="Match"/> does not recognise: up to three spellings it might mean, one per antigen set, best
+    /// Nothing recognised, but the written name is close to one vaccine: the reader is usually right about names, so the
+    /// closest spelling is taken (as <see cref="MatchKind.Fuzzy"/>, flagged and shown with the written text) when it is a
+    /// cut-off start of the written word ("Dukor..") or similar enough (70 %, 80 % for words of up to 5 letters), and every
+    /// other antigen set scores at least <see cref="GuessMargin"/> less. Otherwise the pharmacist is asked (suggestions).
+    /// </summary>
+    private Entry? Guess(List<string> tokens)
+    {
+        var words = tokens.Where(t => t.Length >= MinPrefix && t.All(char.IsLetter) && !Noise.Contains(t)).ToList();
+        if (words.Count == 0) return null;
+        var bySet = _entries
+            .Where(e => e.Compact.Length >= MinPrefix)
+            .Select(e => (Entry: e, Score: words.Select(w => NameScore(w, e.Compact)).Max()))
+            .OrderByDescending(x => x.Score).ThenBy(x => x.Entry.Compact.Length)
+            .DistinctBy(x => string.Join(' ', x.Entry.Antigens))
+            .Take(2).ToList();
+        if (bySet.Count == 0 || !CloseEnough(words, bySet[0].Entry.Compact)) return null;
+        if (bySet.Count > 1 && bySet[0].Score - bySet[1].Score < GuessMargin) return null;
+        return bySet[0].Entry;
+
+        // A cut-off name always; a misspelt one at 70 % similarity, a short word (up to 5 letters) at 80 %: one wrong
+        // letter in four ("Pxto") is too little to go on.
+        static bool CloseEnough(List<string> words, string compact) => words.Any(w =>
+            NameScore(w, compact) is var s && (s >= 1 || s >= (w.Length <= 5 ? GuessShortWord : GuessLongWord)));
+    }
+
+    private const double GuessShortWord = 0.8;
+    private const double GuessLongWord = 0.7;
+
+    /// <summary>A word that is the start of a spelling scores 1, otherwise the similarity with known letter confusions.</summary>
+    private static double NameScore(string word, string compact) =>
+        compact.Length > word.Length && compact.StartsWith(word, StringComparison.Ordinal) ? 1 : TextNorm.ConfusableSimilarity(word, compact);
+
+    /// <summary>
+    /// For text that <see cref="Match"/> does not recognise (really unsure: no close name, or two vaccines equally close): up to three spellings it might mean, one per antigen set, best
     /// first. A cut-off word ("Dukor..") is suggested by prefix (4+ letters), a misspelt one by similarity (60%+, below
     /// the fuzzy threshold or too close to a rival). Recognised text gets no suggestions: its mapping stands.
     /// </summary>
@@ -190,7 +230,7 @@ public sealed class ProductCatalog
 
         return _entries
             .Where(e => e.Compact.Length >= MinPrefix)
-            .Select(e => (Entry: e, Score: words.Select(w => Score(w, e.Compact)).Max()))
+            .Select(e => (Entry: e, Score: words.Select(w => NameScore(w, e.Compact)).Max()))
             .Where(x => x.Score >= SuggestThreshold)
             // Best first; on a tie the shorter spelling (closer to what is written), then table order.
             .OrderByDescending(x => x.Score).ThenBy(x => x.Entry.Compact.Length)
@@ -198,10 +238,6 @@ public sealed class ProductCatalog
             .Take(MaxSuggestions)
             .Select(x => new ProductSuggestion(x.Entry.Spelling, x.Entry.Antigens))
             .ToList();
-
-        // A word that is the start of a spelling ranks above any misspelling.
-        static double Score(string word, string compact) =>
-            compact.Length > word.Length && compact.StartsWith(word, StringComparison.Ordinal) ? 1 : TextNorm.ConfusableSimilarity(word, compact);
     }
 
     /// <summary>One choice per antigen set (first spelling in the table), for "Change vaccine" in the review screen.</summary>

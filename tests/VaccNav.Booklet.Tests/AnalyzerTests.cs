@@ -146,14 +146,15 @@ public class AnalyzerTests
     [Fact]
     public void Unknown_product_has_no_antigens_and_blocks()
     {
-        var row = Row(5, "?.06.2013", "Dukor.. 2x", legibility: Legibility.Partial);
+        // "Encé.." starts both Encepur (TBE) and Encéphalite japonaise: really unsure, so the pharmacist is asked.
+        var row = Row(5, "?.06.2013", "Encé..", legibility: Legibility.Partial);
         var r = Analyze(null, true, Personal("23.01.1981"), Page(4, "Andere Impfungen", (row, row)));
         var e = Assert.Single(r.Entries);
         Assert.Empty(e.Antigens);
         Assert.Contains(Flags.ProductUnknown, e.Flags);
         Assert.Equal(Impact.ImpactsResult, e.Impact);
-        // Offered as a one-click choice in the review, never applied.
-        Assert.Equal("Dukoral", Assert.Single(e.Suggestions).Product);
+        // Offered as one-click choices in the review, never applied.
+        Assert.Equal(2, e.Suggestions.Count);
     }
 
     [Fact]
@@ -167,17 +168,17 @@ public class AnalyzerTests
     }
 
     [Fact]
-    public void A_regrouped_date_always_needs_the_pharmacist_even_if_it_changes_nothing()
+    public void A_rebuilt_date_offers_the_lost_one_and_is_checked_like_any_other()
     {
-        // B1 "5.11.93" read as "51.93": the split gives 5.1.93, a real date but not the one written. With a digit lost the
-        // true date need not be among the candidates, so "changes nothing" cannot be shown.
+        // B1 "5.11.93" read as "51.93": a lost dot gives 5.1.93, a lost ".1" gives 5.11.93; both are offered, and the
+        // impact check runs over both (here TBE is due either way, so it does not block).
         var row = Row(3, "51.93", "FSME Immun");
         var r = Analyze(new TbeAlwaysDue(), true, Personal("14.03.1992"), Page(4, "FSME", (row, row)));
         var e = Assert.Single(r.Entries);
         Assert.Contains(Flags.DateRegrouped, e.Flags);
+        Assert.Equal([new DateOnly(1993, 1, 5), new DateOnly(1993, 11, 5)], e.Date.Candidates.Select(c => c.Date));
         Assert.Equal(EntryConfidence.NeedsReview, e.Confidence);
-        Assert.Equal(Impact.ImpactsResult, e.Impact);
-        Assert.Equal([e.Id], r.ReviewQueue);
+        Assert.Equal(Impact.NoImpact, e.Impact);
     }
 
     [Fact]

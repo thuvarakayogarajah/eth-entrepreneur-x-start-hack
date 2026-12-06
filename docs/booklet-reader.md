@@ -26,29 +26,32 @@ never picked silently. Three stages, each only when the one before found no date
 
 | Stage | What | Examples | Flag |
 |---|---|---|---|
-| 1. As written | Swiss order day.month.year. Separators `. / - , : ;` and spaces (repeated or spaced; both signs or both spaces). Roman months, ISO year-first, month names (de/fr/it/en), month.year, year, flu season. Two-digit years take the century that puts the date between birthdate and today. A `/` mixed with dots may be a `1`. `?` = illegible character: day → month precision, month → year precision, one year digit → every year in range (at most 6). Two dates in one field → both offered | "28.5.93" → 1993; "19/1.16" → 19.01. or 19.11.2016; "14.V.84"; "2015-05-14"; "1er mai 2015"; "2015/16" → 2015 or 2016; "?.06.2013" → 06.2013 | `DATE_AMBIGUOUS`, `DATE_PARTIAL` |
+| 1. As written | Swiss order day.month.year. Separators `. / - , : ;` and spaces (repeated or spaced; both signs or both spaces). Roman months, ISO year-first, month names (de/fr/it/en), month.year, year, flu season. Two-digit years take the century that puts the date between birthdate and today; when both fit (birthdate unknown), yy up to this year's two digits is 20yy, above it 19yy. Four digits alone are a year only if they are a year of the person's life ("1977"), otherwise d.m.yy ("2586" → 02.05.1986). A `/` mixed with dots may be a `1`. `?` = illegible character: day → month precision, month → year precision, one year digit → every year in range (at most 6). Two dates in one field → both offered | "28.5.93" → 1993; "19/1.16" → 19.01. or 19.11.2016; "14.V.84"; "2015-05-14"; "1er mai 2015"; "2015/16" → 2015 or 2016; "?.06.2013" → 06.2013 | `DATE_AMBIGUOUS`, `DATE_PARTIAL` |
 | 2. Look-alikes | In a word with digits, letter runs of one or two letters and signs read as the digits they resemble (O/D/Q→0, I/l/i/|/!→1, Z→2, S/$→5, G/b→6, T→7, B/&→8, g/q→9); `% # *` → `?`. Longer words ("Boostrix", "Mai") stay | "22.6.OS" → 22.06.2005; "03.11.20%5" → 2005, 2015 or 2025 (never 03.11.2020) | `DATE_CORRECTED` |
-| 3. Regrouped | Only digits, one or two groups (separators lost): every split into day (1–2), month (1–2), year (2 or 4 digits) that keeps the written separators and gives a real date between birth (or 110 years ago) and today. A trailing separator ("13.02.") means the year is missing: not regrouped | "2910.24" → 29.10.2024; "2.71990" → 02.07.1990; "10881" → 01.08. or 10.08.1981; "160692" → 16.06.1992 | `DATE_REGROUPED` |
+| 3. Dots and ones | Only digits and separators, no date as written. A dot and a "1" are both a short stroke: the text is edited with the cheapest slips that give d.m.y dates between birth (or 110 years ago) and today, and every date at that cost is offered. A lost dot, alone or with a "1" beside it, costs 2; a lone lost "1" or a "1" ↔ "." swap costs 3; at most 5. A trailing separator ("13.02.") means the year is missing: not rebuilt | "2910.24" → 29.10.2024; "1312-2004" → 13.12.2004 (not 13.2.2004); "51.93" → 05.01. or 05.11.1993; "210.25" → 02.10. or 21.10.2025; "191.6" → 19.01. or 19.11.2016 | `DATE_REGROUPED` |
 
 Digits or short letter runs glued to a date that fits ("03.11.20%5", "1312-2004") mean part of it was not understood:
 the part that fits is never taken alone. "ca." / "env." / "~" / "etwa" keep the date and add `DATE_APPROXIMATE`; "vor
 2000" / "avant 1990" is a bound, not a date (missing). A dose note before the date ("1/2 12.09.2026") is not a date.
 
-Safety: a regrouped date always goes to the review queue (`ImpactsResult`), even when its candidates change nothing:
-the reader may also have lost a digit ("5.11.93" read as "51.93" splits only into 5.1.93), so the true date need not
-be among them. A birthdate that needed stage 2 or 3, or is approximate, is `needs_review`.
+A rebuilt date goes through the same impact check as any other, over all its dates: a "1" lost beside a dot is one of
+the cheapest slips, so the date it would give ("51.93" → 05.11.1993) is among the ones offered. A birthdate that needed
+stage 2 or 3, or is approximate, is `needs_review`.
 
-On the 13 broken dates the RapidOCR test reader produced for B1–B4 (not counting two century questions and "9.06.2013" for
-"?.06.2013", which looks valid): 7 now give the right
-date alone, 2 an ambiguous list that contains it, 2 a wrong date that is always sent to review, 2 stay missing.
+On the 13 broken dates the RapidOCR test reader produced for B1–B4 (not counting "9.06.2013" for "?.06.2013", which
+looks valid): 7 now give the right date alone, 5 a short list that contains it, 1 stays missing ("13.02."), none is
+wrong. The two century questions ("29.5.21" without a birthdate) now give 2021.
 
-Product rules: exact match on word groups after folding case/accents/punctuation ("DiTe Per" = "DiTePer"), several
+Product rules: the reader is usually right about names, so the pharmacist is asked only when really unsure. Exact match on word groups after folding case/accents/punctuation ("DiTe Per" = "DiTePer"), several
 matches combine ("DiTePer + Polio"). Fuzzy only if nothing matched exactly, only words of 5+ letters, similarity ≥ 0.8 and
-clearly better than any other antigen set → `PRODUCT_FUZZY`, must be confirmed. Unknown words next to a match
-(`DTPa-lPV`) → `PRODUCT_PARTIAL`. No match → no antigens, "information missing". The page header never assigns antigens. For an
-unrecognised name the entry carries up to three `suggestions` (a cut-off word that starts a known spelling, "Dukor.." →
-Dukoral, or similarity ≥ 0.6, one per antigen set). They are only offered in the review as one-click choices; the entry
-stays unmapped and blocking until the pharmacist picks one, changes it or leaves it out.
+clearly better than any other antigen set → `PRODUCT_FUZZY`. Still nothing: the closest spelling is taken when it is a
+cut-off start of the written word ("Dukor.." → Dukoral) or similar enough (70 %, 80 % for words of up to 5 letters, so
+"Vovotof" → Vivotif but not "Pxto" → Polio) and every other antigen set scores at least 0.15 less → `PRODUCT_FUZZY`
+too. A fuzzy name is mapped and goes through the impact check like an exact one; the flag and the written text show
+what was read. Unknown words next to a match (`DTPa-lPV`) → `PRODUCT_PARTIAL`. Really unsure (no close name, or two
+vaccines equally close, "Encé.." → Encepur or Encéphalite japonaise) → no antigens, "information missing", and up to three
+`suggestions` (one per antigen set) offered as one-click choices; the entry stays unmapped and blocking until the
+pharmacist picks one, changes it or leaves it out. The page header never assigns antigens.
 
 ## For the engine team
 

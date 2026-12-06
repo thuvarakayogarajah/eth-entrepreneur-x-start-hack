@@ -25,7 +25,7 @@ public enum DateRepair
     None,
     /// <summary>Letters or signs inside the date read as the digits they resemble ("22.6.OS" → 22.6.05, "20%5" → "20?5").</summary>
     Characters,
-    /// <summary>Separators missing, the digits were split by width and calendar ("2910.24" → 29.10.24). May have lost a digit.</summary>
+    /// <summary>Dots and ones lost or swapped, rebuilt with the fewest edits ("2910.24" → 29.10.24, "51.93" → 5.1. or 5.11.93).</summary>
     Regrouped,
 }
 
@@ -49,12 +49,14 @@ public sealed record DateReading(
 /// <list type="number">
 /// <item>As written: d.m.y with any of . / - , : ; space (repeated or spaced), Roman months ("14.V.84"), ISO
 /// "2015-05-14", month names (de/fr/it/en), month.year, year, flu season "2015/16" (both years). Two-digit years get
-/// their century from birthdate &lt;= date &lt;= today. "?" marks an illegible character: illegible day → month
+/// their century from birthdate &lt;= date &lt;= today; when both fit, yy up to this year is 20yy, above it 19yy. "?" marks an illegible character: illegible day → month
 /// precision, illegible month → year precision, one illegible year digit → every year that fits.</item>
 /// <item>Characters: a word with digits whose short letter runs or signs make it unreadable is read again with
 /// look-alikes as digits (O/o/D/Q→0, I/l/i/|/!→1, Z/z→2, S/s/$→5, G/b→6, T→7, B/&amp;→8, g/q→9; %, #, * → "?").</item>
-/// <item>Regrouped: only digits and fewer than three groups ("2910.24", "3.415", "10881"): every split into day (1–2),
-/// month (1–2) and year (2 or 4 digits) that gives a real date between birth (or 110 years ago) and today.</item>
+/// <item>Dots and ones: digits and separators that are no date. A dot and a "1" are both a short stroke and get lost or
+/// swapped; every date reachable with the fewest such edits (at most two) between birth (or 110 years ago) and today is
+/// offered ("2910.24" → 29.10.24, "51.93" → 5.1.93 or 5.11.93). Four digits alone are d.m.yy ("2586" → 2.5.86) unless
+/// they are a year of the person's life ("1977").</item>
 /// </list>
 /// Digits glued to a date that fits ("03.11.20%5") mean part of it was not understood: the part that fits is never
 /// taken alone. "ca."/"env."/"~" mark the date approximate; "vor/avant/before 2000" is no date.
@@ -101,8 +103,8 @@ public static partial class DateParser
             if (repairedText != text && ParseWritten(repairedText, raw, min, today) is { Status: not DateStatus.Missing } repaired)
                 reading = repaired with { Repair = DateRepair.Characters };
         }
-        if (reading.Status == DateStatus.Missing && Regroup(repairedText, raw, min, today) is { } regrouped)
-            reading = regrouped;
+        if (reading.Status == DateStatus.Missing && Reconstruct(repairedText, raw, min, today) is { } rebuilt)
+            reading = rebuilt;
 
         return approximate && reading.Status != DateStatus.Missing ? reading with { Approximate = true } : reading;
     }
@@ -169,9 +171,11 @@ public static partial class DateParser
             return Result(candidates, raw, Remainder(text, my));
         }
 
-        // Year only ("1977").
+        // Year only ("1977"). Four digits alone that cannot be a year of this person's life ("2586") are d.m.yy instead
+        // (stage 3).
         var yo = YearRegex().Match(text);
-        if (yo.Success && !Glued(text, yo))
+        var bareDigits = FourDigits().IsMatch(text.Trim());
+        if (yo.Success && !Glued(text, yo) && (!bareDigits || int.Parse(yo.Value) is var y && y >= min.Year && y <= today.Year))
             return Result([new DateCandidate(new DateOnly(int.Parse(yo.Value), 1, 1), DatePrecision.Year)], raw, Remainder(text, yo));
 
         return DateReading.Missing(raw);
@@ -234,41 +238,87 @@ public static partial class DateParser
         static bool IsRunChar(char c) => char.IsLetter(c) || LookAlikes.ContainsKey(c);
     }
 
-    // ------------------------------------------------------------------ 3) regrouped digits
+    // ------------------------------------------------------------------ 3) dots and ones
+
+    /// <summary>A dot lost, alone or with a "1" beside it ("5.11.93" read as "51.93"): the most common slip.</summary>
+    private const int CostLostDot = 2;
+    /// <summary>A "1" lost beside a dot, or a "1" read as a dot or a dot as a "1".</summary>
+    private const int CostOneOrSwap = 3;
+    /// <summary>Most a rebuilt date may cost: two lost dots, or a lost dot and one other slip.</summary>
+    private const int MaxCost = 5;
 
     /// <summary>
-    /// Text that is only digits in one or two groups (separators lost): every split into day, month and year that keeps
-    /// the written separators and gives a real date between <paramref name="min"/> and today. A trailing separator
-    /// ("13.02.") says the year is missing, not glued, so it is not regrouped.
+    /// Text of digits and separators that is no date as written. A dot and a "1" are both a short stroke, so a hand or a
+    /// text reader loses or swaps them. The text is edited with the cheapest such slips (see <see cref="CostLostDot"/>,
+    /// <see cref="CostOneOrSwap"/>, at most <see cref="MaxCost"/>) that give d.m.y dates between <paramref name="min"/>
+    /// and today, and every date at that cost is offered: "2910.24" → 29.10.24; "1312-2004" → 13.12.2004 (a lost dot
+    /// beats a "1" read for a dot, 13.2.2004); "51.93" → 5.1.93 or 5.11.93. Four digits alone are d.m.yy. A trailing
+    /// separator ("13.02.") says the year is missing: not rebuilt.
     /// </summary>
-    private static DateReading? Regroup(string text, string raw, DateOnly min, DateOnly today)
+    private static DateReading? Reconstruct(string text, string raw, DateOnly min, DateOnly today)
     {
         var t = text.Trim();
-        if (!DigitGroups().IsMatch(t)) return null;
-        var groups = Regex.Split(t, @"[./\-\s]+");
-        if (groups.Length is < 1 or > 2) return null;
-        var digits = string.Concat(groups);
-        if (digits.Length is < 4 or > 8) return null;
+        if (!DigitsAndSeparators().IsMatch(t)) return null;
+        t = Regex.Replace(t, @"[./\-\s]+", ".");
+        if (t.StartsWith('.') || t.EndsWith('.')) return null;
+        var digitCount = t.Count(char.IsDigit);
+        if (digitCount is < 3 or > 8) return null;
 
-        var forced = new HashSet<int>();
-        var pos = 0;
-        foreach (var g in groups[..^1]) forced.Add(pos += g.Length);
+        // Four digits alone: day, month, two-digit year ("2586" → 2.5.86).
+        if (t.Length == 4 && digitCount == 4)
+            return Rebuilt(Dotted($"{t[0]}.{t[1]}.{t[2..]}", min, today).ToList(), raw);
 
-        var candidates = new List<DateCandidate>();
-        for (var i = 1; i < digits.Length - 1; i++)
-            for (var j = i + 1; j < digits.Length; j++)
+        // Cheapest first: every text reachable at a cost, the first cost that gives any date wins.
+        var byCost = new List<List<string>> { new() { t } };
+        var seen = new HashSet<string>(StringComparer.Ordinal) { t };
+        for (var cost = 1; cost <= MaxCost; cost++)
+        {
+            var level = new List<string>();
+            for (var from = 0; from < cost; from++)
+                foreach (var s in byCost[from])
+                    foreach (var (edited, w) in OneEdit(s))
+                        if (from + w == cost && seen.Add(edited)) level.Add(edited);
+            byCost.Add(level);
+            var candidates = level.SelectMany(v => Dotted(v, min, today)).Distinct().ToList();
+            if (candidates.Count > 0) return Rebuilt(candidates, raw);
+        }
+        return null;
+
+        static DateReading? Rebuilt(List<DateCandidate> candidates, string raw) =>
+            candidates.Count is 0 or > MaxCandidates ? null : Result(candidates, raw, null) with { Repair = DateRepair.Regrouped };
+    }
+
+    /// <summary>Every text one slip away, with its cost: a dot, ".1" or "1." put back; a "1" put back at a dot; "1" ↔ ".".</summary>
+    private static IEnumerable<(string Text, int Cost)> OneEdit(string s)
+    {
+        for (var i = 0; i <= s.Length; i++)
+        {
+            yield return (s.Insert(i, "."), CostLostDot);
+            yield return (s.Insert(i, ".1"), CostLostDot);
+            yield return (s.Insert(i, "1."), CostLostDot);
+        }
+        for (var i = 0; i < s.Length; i++)
+        {
+            if (s[i] == '.')
             {
-                if (!forced.IsSubsetOf(new[] { i, j })) continue;
-                var (d, m, y) = (digits[..i], digits[i..j], digits[j..]);
-                if (d.Length > 2 || m.Length > 2 || y.Length is not (2 or 4)) continue;
-                foreach (var year in Years(y, min, today))
-                    if (TryDate(year, int.Parse(m), int.Parse(d)) is { } date && date >= min && date <= today)
-                        candidates.Add(new DateCandidate(date, DatePrecision.Day));
+                yield return (s.Insert(i, "1"), CostOneOrSwap);
+                yield return (s.Insert(i + 1, "1"), CostOneOrSwap);
+                yield return (s[..i] + "1" + s[(i + 1)..], CostOneOrSwap);
             }
-        candidates = candidates.Distinct().ToList();
-        return candidates.Count == 0 || candidates.Count > MaxCandidates
-            ? null
-            : Result(candidates, raw, null) with { Repair = DateRepair.Regrouped };
+            else if (s[i] == '1') yield return (s[..i] + "." + s[(i + 1)..], CostOneOrSwap);
+        }
+    }
+
+    /// <summary>Dates from exactly "d.m.y" (1–2, 1–2, 2 or 4 digits) between <paramref name="min"/> and today.</summary>
+    private static IEnumerable<DateCandidate> Dotted(string s, DateOnly min, DateOnly today)
+    {
+        var parts = s.Split('.');
+        if (parts.Length != 3 || parts.Any(p => p.Length == 0)) yield break;
+        var (d, m, y) = (parts[0], parts[1], parts[2]);
+        if (d.Length > 2 || m.Length > 2 || y.Length is not (2 or 4)) yield break;
+        foreach (var year in Years(y, min, today))
+            if (TryDate(year, int.Parse(m), int.Parse(d)) is { } date && date >= min && date <= today)
+                yield return new DateCandidate(date, DatePrecision.Day);
     }
 
     // ------------------------------------------------------------------ helpers
@@ -321,6 +371,8 @@ public static partial class DateParser
         if (yearRaw.Length == 4) return [y];
         var options = new[] { 1900 + y, 2000 + y };
         var inRange = options.Where(c => c >= min.Year && c <= today.Year).ToArray();
+        // Both fit (birthdate unknown, or 100+ years old): up to this year's two digits it is 20yy, above that 19yy.
+        if (inRange.Length == 2) return [y <= today.Year % 100 ? 2000 + y : 1900 + y];
         // Nothing in range: keep both, plausibility flags the problem instead of us picking a century.
         return inRange.Length > 0 ? inRange : options;
     }
@@ -423,8 +475,11 @@ public static partial class DateParser
     [GeneratedRegex(@"(?<!\d)(?:18|19|20)\d{2}(?!\d)")]
     private static partial Regex YearRegex();
 
-    [GeneratedRegex(@"^\d+(?:[./\-\s]+\d+)?$")]
-    private static partial Regex DigitGroups();
+    [GeneratedRegex(@"^[\d./\-\s]+$")]
+    private static partial Regex DigitsAndSeparators();
+
+    [GeneratedRegex(@"^\d{4}$")]
+    private static partial Regex FourDigits();
 
     [GeneratedRegex(@"(?<![a-z])(?:vor|avant|prima|before|bis|jusqu|nach|apres|dopo|after|seit|depuis|since)\s+\d")]
     private static partial Regex Relative();

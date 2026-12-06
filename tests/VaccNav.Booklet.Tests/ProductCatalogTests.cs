@@ -47,28 +47,30 @@ public class ProductCatalogTests
     }
 
     [Theory]
-    [InlineData("Dukor.. 2x")]
     [InlineData("xyz")]
     [InlineData("")]
     [InlineData(null)]
     public void Unknown_is_never_guessed(string? written) => Assert.Equal(MatchKind.None, Catalog.Match(written).Kind);
 
-    [Fact]
-    public void Cut_off_name_is_suggested_but_not_mapped()
+    [Theory]
+    // The reader is usually right about names: the closest vaccine is taken when no other comes near (flagged, shown).
+    [InlineData("Dukor.. 2x", "Dukoral", "cholera")]   // B4 p4 r5: cut-off name, only one vaccine starts with it
+    [InlineData("Vovotof", "Vivotif", "typhoid")]      // two letters off in seven
+    [InlineData("Comixaty", "Comirnaty", "covid19")]   // one wrong and one missing letter in nine
+    public void Clear_closest_name_is_taken_as_fuzzy(string written, string product, string antigen)
     {
-        // B4 p4 r5: "Dukor.. 2x" is almost certainly Dukoral (2 oral doses), but only the pharmacist may decide that.
-        Assert.Equal(MatchKind.None, Catalog.Match("Dukor.. 2x").Kind);
-        var s = Assert.Single(Catalog.Suggest("Dukor.. 2x"));
-        Assert.Equal("Dukoral", s.Product);
-        Assert.Equal(["cholera"], s.Antigens);
+        var m = Catalog.Match(written);
+        Assert.Equal(MatchKind.Fuzzy, m.Kind);
+        Assert.Equal(product, m.Product);
+        Assert.Equal([antigen], m.Antigens);
+        Assert.Empty(Catalog.Suggest(written));
     }
 
     [Fact]
-    public void Misspelling_too_far_for_fuzzy_is_suggested()
+    public void Two_close_vaccines_are_only_suggested()
     {
-        // Two letters off in seven: below the fuzzy threshold, so unmapped, but still worth offering.
-        Assert.Equal(MatchKind.None, Catalog.Match("Vovotof").Kind);
-        Assert.Equal("typhoid", Assert.Single(Catalog.Suggest("Vovotof")).Antigens.Single());
+        Assert.Equal(MatchKind.None, Catalog.Match("Encé..").Kind);
+        Assert.Equal(2, Catalog.Suggest("Encé..").Count);
     }
 
     [Theory]
@@ -132,7 +134,6 @@ public class ProductCatalogTests
     [Theory]
     [InlineData("Pxto")]     // one full edit in four letters: too far for a short word
     [InlineData("Xyz")]
-    [InlineData("Comixaty")] // x for rn is no known confusion: one edit and one missing letter
     public void Other_misspellings_of_short_or_far_words_are_not_matched(string read) =>
         Assert.Equal(MatchKind.None, Catalog.Match(read).Kind);
 

@@ -317,9 +317,6 @@ public sealed partial class BookletAnalyzer(ProductCatalog catalog, IHistoryEval
         var variants = entry.AntigenVariants().ToList();
         var dates = entry.Candidates;
         if (variants.Any(v => v.Count == 0) || dates.Count == 0) return Impact.ImpactsResult; // unknown product or date: cannot enumerate
-        // Digits split without separators may have lost one ("51.93" for 5.11.93): the true date need not be among the
-        // candidates, so they cannot show that the entry does not matter.
-        if (entry.Flags.Contains(Flags.DateRegrouped)) return Impact.ImpactsResult;
 
         var others = all.Where(d => !ReferenceEquals(d, entry)).SelectMany(Doses).ToList();
         var fingerprints = new HashSet<string>(StringComparer.Ordinal)

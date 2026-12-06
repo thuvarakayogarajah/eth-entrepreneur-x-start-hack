@@ -57,13 +57,17 @@ public class DateParserTests
         Assert.Equal(new DateOnly(2008, 1, 31), DateParser.Parse("31.01.08", new DateOnly(2007, 9, 30), Today).Value);
     }
 
-    [Fact]
-    public void Two_digit_year_without_birthdate_can_be_ambiguous()
+    [Theory]
+    // Birthdate unknown and both centuries fit: up to this year's two digits (26) it is 20yy, above it 19yy.
+    [InlineData("12.06.21", "2021-06-12")]
+    [InlineData("12.06.26", "2026-06-12")]
+    [InlineData("12.06.27", "1927-06-12")]
+    [InlineData("12.06.84", "1984-06-12")]
+    public void Two_digit_year_without_birthdate_uses_the_current_year_as_pivot(string raw, string expected)
     {
-        var r = DateParser.Parse("12.06.21", null, Today);
-        Assert.Equal(DateStatus.Ambiguous, r.Status);
-        Assert.Null(r.Value);
-        Assert.Equal([new DateOnly(1921, 6, 12), new DateOnly(2021, 6, 12)], r.Candidates.Select(c => c.Date));
+        var r = DateParser.Parse(raw, null, Today);
+        Assert.Equal(DateStatus.Ok, r.Status);
+        Assert.Equal(D(expected), r.Value);
     }
 
     [Fact]
@@ -255,13 +259,39 @@ public class DateParserTests
     }
 
     [Fact]
-    public void Regrouping_lists_every_split_that_is_a_date()
+    public void Regrouping_lists_every_date_at_the_lowest_cost()
     {
-        // B4 "10.8.81" read as "10881": 1.8.81 or 10.8.81, never one of them silently.
+        // B4 "10.8.81" read as "10881": two dots lost (1.8.81, 10.8.81) or a dot and a "1." lost (11.8.81), never one silently.
         var r = DateParser.Parse("10881", Born1981, Today);
         Assert.Equal(DateStatus.Ambiguous, r.Status);
         Assert.Equal(DateRepair.Regrouped, r.Repair);
-        Assert.Equal([new DateOnly(1981, 8, 1), new DateOnly(1981, 8, 10)], r.Candidates.Select(c => c.Date));
+        Assert.Equal([new DateOnly(1981, 8, 1), new DateOnly(1981, 8, 10), new DateOnly(1981, 8, 11)], r.Candidates.Select(c => c.Date));
+    }
+
+    [Theory]
+    // A dot and a "1" are both a short stroke. Real readings of B1/B3 by the text reader, with the date in the booklet.
+    [InlineData("51.93", "1992-03-14", new[] { "1993-01-05", "1993-11-05" })]    // 5.11.93: ".1" lost (or only a dot)
+    [InlineData("210.25", "1948-06-11", new[] { "2025-10-02", "2025-10-21" })]   // 21.10.25: "1." lost (or only a dot)
+    [InlineData("191.6", "1992-03-14", new[] { "2016-01-19", "2016-11-19" })]    // 19/1.16: same two readings as written
+    [InlineData("12106.21", "1959-08-02", new[] { "2021-06-12" })]               // 12.06.21 with a dot read as "1"
+    public void Dots_and_ones_lost_or_swapped_are_put_back(string raw, string born, string[] expected)
+    {
+        var r = DateParser.Parse(raw, D(born), Today);
+        Assert.Equal(DateRepair.Regrouped, r.Repair);
+        Assert.Equal(expected.Select(D), r.Candidates.Select(c => c.Date));
+    }
+
+    [Theory]
+    // Four digits alone are d.m.yy; the century follows the pivot (and the birthdate when known).
+    [InlineData("2586", null, "1986-05-02")]
+    [InlineData("1286", null, "1986-02-01")]
+    [InlineData("3415", null, "2015-04-03")]
+    [InlineData("1912", "1959-08-02", "2012-09-01")]   // not a year of this life: 1.9.12
+    public void Four_digits_alone_are_d_m_yy(string raw, string? born, string expected)
+    {
+        var r = DateParser.Parse(raw, born is null ? null : D(born), Today);
+        Assert.Equal(D(expected), r.Value);
+        Assert.Equal(DatePrecision.Day, r.Precision);
     }
 
     [Fact]
@@ -275,7 +305,6 @@ public class DateParserTests
 
     [Theory]
     [InlineData("13.02.")]   // trailing separator: the year is missing, not glued (B4, was 11.3.02)
-    [InlineData("191.6")]    // B1 "19/1.16": no split gives a date
     [InlineData("51.93.")]
     [InlineData("123")]
     [InlineData("123456789")]

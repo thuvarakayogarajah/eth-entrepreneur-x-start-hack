@@ -371,7 +371,9 @@
          "2013-06-01"
         ],
         "precision": "Month",
-        "antigens": [],
+        "antigens": [
+         "cholera"
+        ],
         "dose": null,
         "dose_total": null,
         "booster": false,
@@ -380,7 +382,7 @@
         "flags": [
          "DATE_PARTIAL",
          "PARTLY_ILLEGIBLE",
-         "PRODUCT_UNKNOWN"
+         "PRODUCT_FUZZY"
         ]
        }
       },

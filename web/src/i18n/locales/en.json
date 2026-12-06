@@ -414,7 +414,7 @@
       "DATE_AMBIGUOUS": "The date can be read in several ways; none is chosen.",
       "DATE_PARTIAL": "Only month or year readable, no exact day.",
       "DATE_CORRECTED": "Letters or signs in the date were read as the digits they resemble: please compare with the booklet.",
-      "DATE_REGROUPED": "Separators in the date are missing: the digits were split by rule and one may be lost. Please confirm with the booklet.",
+      "DATE_REGROUPED": "Dots or ones in the date were missing or misread (“.” and “1” look alike): the dates offered are all that fit with the fewest corrections.",
       "DATE_APPROXIMATE": "The date is marked as approximate (e.g. “ca.”).",
       "DATE_IN_FUTURE": "The date is after today: probably misread.",
       "DATE_BEFORE_BIRTH": "The date is before birth: probably misread.",
