@@ -169,8 +169,9 @@ public sealed partial class BookletAnalyzer(ProductCatalog catalog, IHistoryEval
 
         if (second is null)
         {
-            // Read once: never trusted as it is, not even next to a printed label. The date beside a label is usually
-            // handwritten (B3: Encepur N label, "12.4.99" read as "12.9.99" and accepted).
+            // Read once (every phone entry): shown, but information only (Flags.InfoOnly). A clean row counts as sure; a
+            // doubt (illegible part, repaired or unclear date, unknown name, implausible date) has its own flag. Accepted
+            // risk, decided by the team: a clear-looking misread date (B3: "12.4.99" read as "12.9.99") is not checked.
             flags.Add(Flags.SinglePass);
         }
         else if (SameReading(first, second))

@@ -407,7 +407,7 @@
     },
     "flag": {
       "READINGS_DIFFER": "Zwei Lesungen ergeben Verschiedenes: bitte mit dem Büchlein vergleichen.",
-      "SINGLE_PASS": "Nur einmal gelesen: bitte mit dem Büchlein vergleichen.",
+      "SINGLE_PASS": "Vom Telefon einmal gelesen.",
       "ILLEGIBLE": "Nicht lesbar.",
       "PARTLY_ILLEGIBLE": "Teilweise unleserlich.",
       "DATE_MISSING": "Kein Datum gefunden.",

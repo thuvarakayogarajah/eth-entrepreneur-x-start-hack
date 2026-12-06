@@ -102,7 +102,9 @@ order of `index`. Protocol version: `helvaxtia-booklet/1`.
   an entry needs checking. Kept in the browser's memory only.
 - Limits: 40 pages, 60 rows per page, 200 characters per text field. Larger is refused or cut.
 
-Every entry from the phone counts as read once (`SINGLE_PASS`): entries that could change the result go to the review.
+Every entry from the phone counts as read once (`SINGLE_PASS`), shown as information only: a clean row counts as sure.
+Entries with a doubt (`legibility` partial or illegible, `?`, a repaired or unclear date, an unknown name, an implausible
+date) go to the review when they could change the result. So mark `legibility` honestly: it is what makes a row checked.
 The analysis is the same fixed logic as before (`src/VaccNav.Booklet`, see [booklet-reader.md](booklet-reader.md)).
 
 ## Running it

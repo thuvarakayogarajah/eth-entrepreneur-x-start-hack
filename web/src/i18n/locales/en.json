@@ -407,7 +407,7 @@
     },
     "flag": {
       "READINGS_DIFFER": "Two readings differ: please compare with the booklet.",
-      "SINGLE_PASS": "Read only once: please compare with the booklet.",
+      "SINGLE_PASS": "Read once by the phone.",
       "ILLEGIBLE": "Not readable.",
       "PARTLY_ILLEGIBLE": "Partly illegible.",
       "DATE_MISSING": "No date found.",

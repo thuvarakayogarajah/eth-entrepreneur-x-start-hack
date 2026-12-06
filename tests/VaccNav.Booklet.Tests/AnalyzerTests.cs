@@ -51,18 +51,24 @@ public class AnalyzerTests
     }
 
     [Fact]
-    public void Read_once_is_never_trusted_not_even_next_to_a_label()
+    public void Read_once_clean_rows_are_sure_but_any_doubt_is_still_asked()
     {
-        // B3: the date beside an Encepur N label is handwritten; "12.4.99" was read as "12.9.99" and accepted.
+        // Decided by the team: a clean row read once by the phone counts as sure (read once is information only).
+        // Accepted risk: a clear-looking but misread date (B3 "12.4.99" read as "12.9.99") is not checked.
         var hand = Row(1, "3.4.15", "FSME Immun");
         var label = Row(2, "08.05.2015", null, new LabelTranscript("FSME-Immun 0,5 ml", "Erwachsene", "VR2Q41", "08.2016"));
-        var r = Analyze(null, false, Personal("14.03.1992"), Page(4, "FSME", (hand, null), (label, null)));
-        Assert.All(r.Entries, e =>
+        var unclear = Row(3, "12.4.21", "FSME Immun", legibility: Legibility.Partial);
+        var r = Analyze(null, false, Personal("14.03.1992"), Page(4, "FSME", (hand, null), (label, null), (unclear, null)));
+        Assert.All(r.Entries.Take(2), e =>
         {
             Assert.Contains(Flags.SinglePass, e.Flags);
-            Assert.Equal(EntryConfidence.NeedsReview, e.Confidence);
-            Assert.Equal(Impact.ImpactsResult, e.Impact); // TBE is a core vaccine: the pharmacist must confirm
+            Assert.Equal(EntryConfidence.High, e.Confidence);
+            Assert.Equal(Impact.None, e.Impact);
         });
+        var asked = r.Entries[2];
+        Assert.Contains(Flags.PartlyIllegible, asked.Flags);
+        Assert.Equal(EntryConfidence.NeedsReview, asked.Confidence);
+        Assert.Equal(Impact.ImpactsResult, asked.Impact); // TBE is a core vaccine: the pharmacist must confirm
     }
 
     [Fact]

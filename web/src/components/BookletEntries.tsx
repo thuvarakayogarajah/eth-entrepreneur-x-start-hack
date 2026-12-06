@@ -205,7 +205,7 @@ function EntryEditor({ e, decision, preset, onSave, onCancel }: {
 }
 
 /** Flags that are information only (they never make an entry uncertain; Flags.InfoOnly in the backend). */
-const INFO_FLAGS = ['SAME_LOT_DIFFERENT_DATES', 'COPIED', 'DATE_AFTER_LABEL_EXP', 'PRODUCT_FUZZY']
+const INFO_FLAGS = ['SAME_LOT_DIFFERENT_DATES', 'COPIED', 'DATE_AFTER_LABEL_EXP', 'PRODUCT_FUZZY', 'SINGLE_PASS']
 
 /** R4.6: why the entry is flagged, one sentence per flag, in the order of the list. */
 function FlagReasons({ e, header }: { e: BookletEntry; header: string | null }) {
