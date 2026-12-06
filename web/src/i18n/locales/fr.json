@@ -540,5 +540,11 @@
       "cancelled_on_phone": "Annulé sur le téléphone.",
       "lost": "La connexion avec le téléphone a été interrompue."
     }
+  },
+  "n": {
+    "together": "Ces vaccinations peuvent être faites lors de la même visite, à des sites d’injection différents et jamais mélangées. Aucun intervalle n’est nécessaire entre des vaccins qui ne sont pas des vaccins vivants (aucun des vaccins listés ici n’est un vaccin vivant).",
+    "togetherTitle": "Possible en même temps",
+    "sideEffects": "Toutes les vaccinations recommandées sont sûres et efficaces. Une réaction au point d’injection (par exemple rougeur, gonflement ou douleur) est fréquente. Les complications graves sont extrêmement rares. Si vous êtes inquiet après la vaccination, demandez à votre pharmacie ou à votre médecin.",
+    "sideEffectsTitle": "Effets indésirables possibles"
   }
 }

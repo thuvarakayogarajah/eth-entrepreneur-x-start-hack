@@ -535,7 +535,22 @@ public sealed class RulesEngine(RuleData data)
             };
         }).ToList();
 
-        return new AssessResult(results, RiskFlags.All.Where(asked.Contains).ToList(), HardStops(p, noRecord), situationResults);
+        return new AssessResult(results, RiskFlags.All.Where(asked.Contains).ToList(), HardStops(p, noRecord), situationResults,
+            Notes(results));
+    }
+
+    /// <summary>
+    /// General notes for the visit. "Together" only when at least two vaccines can be given here today: none of the eight
+    /// core vaccines is a live vaccine (live vaccines are a special situation that needs a doctor), so the rule for
+    /// different and inactivated vaccines applies (D01 p. 43). Side effects always, for the patient sheet.
+    /// </summary>
+    private IReadOnlyList<Note> Notes(IReadOnlyList<Assessment> results)
+    {
+        var notes = new List<Note>();
+        if (results.Count(r => r.Group == Group.Today) >= 2)
+            notes.Add(new Note(NoteKey.Together, [data.Cite("general.together"), data.Cite("general.inactivated")]));
+        notes.Add(new Note(NoteKey.SideEffects, [data.Cite("general.sideEffects")]));
+        return notes;
     }
 
     /// <summary>

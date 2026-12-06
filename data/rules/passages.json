@@ -176,6 +176,21 @@
       "page": 6,
       "passage": "Gemäss aktuellem Wissenstand ist eine Dosis mindestens 3 Jahre wirksam."
     },
+    "general.together": {
+      "doc": "D01",
+      "page": 43,
+      "passage": "Die gleichzeitige Verabreichung verschiedener Impfstoffe in einem bestimmten Alter ist aus immunologischer Sicht ohne signifikante Erhöhung der Nebenwirkungsrate möglich. Die verschiedenen Impfstoffe, welche nicht schon als kombinierte Produkte verfügbar sind, müssen an verschiedenen Stellen appliziert und dürfen keinesfalls gemischt werden."
+    },
+    "general.inactivated": {
+      "doc": "D01",
+      "page": 43,
+      "passage": "Bei inaktivierten Impfstoffen oder sequentieller Gabe von inaktivierten und Lebendimpfstoffen ist ein solcher Abstand nicht nötig, falls ein Intervall gewünscht ist, kann es beliebig gewählt werden."
+    },
+    "general.sideEffects": {
+      "doc": "D01",
+      "page": 43,
+      "passage": "Alle empfohlenen Impfungen sind sicher und wirksam. Entzündliche Lokalreaktionen werden jedoch häufig beobachtet. Schwere Komplikationen sind dagegen äusserst selten."
+    },
     "klv.tetanusInjury": {
       "doc": "D02",
       "page": 4,

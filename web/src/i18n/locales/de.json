@@ -540,5 +540,11 @@
       "cancelled_on_phone": "Auf dem Handy abgebrochen.",
       "lost": "Die Verbindung zum Handy ist abgebrochen."
     }
+  },
+  "n": {
+    "together": "Diese Impfungen können am selben Termin gegeben werden, an verschiedenen Stellen und nie gemischt. Zwischen Impfstoffen, die keine Lebendimpfstoffe sind, ist kein Abstand nötig (keiner der hier aufgeführten Impfstoffe ist ein Lebendimpfstoff).",
+    "togetherTitle": "Gleichzeitig möglich",
+    "sideEffects": "Alle empfohlenen Impfungen sind sicher und wirksam. Eine Reaktion an der Einstichstelle (zum Beispiel Rötung, Schwellung oder Schmerz) ist häufig. Schwere Komplikationen sind äusserst selten. Wenn Sie nach der Impfung beunruhigt sind, fragen Sie Ihre Apotheke oder Ihre Ärztin bzw. Ihren Arzt.",
+    "sideEffectsTitle": "Mögliche Nebenwirkungen"
   }
 }

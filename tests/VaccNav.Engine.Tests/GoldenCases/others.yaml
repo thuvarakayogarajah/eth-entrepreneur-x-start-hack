@@ -169,3 +169,22 @@
   expect:
     dtp_booster: { coverage: cov.check }
     tbe: { coverage: cov.check }
+
+# Given together and side effects (D01 p. 43): different vaccines can be given at the same time at different sites;
+# no interval between inactivated vaccines (none of the eight core vaccines is live). Side effects: always, for the sheet.
+- name: 70 in Vaud, flu and COVID-19 both possible today -> they can be given together
+  person: { age: 70, canton: VD, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true }
+  entries:
+    - { vaccine: influenza, date: 2025-10-20 }
+    - { vaccine: covid19, date: 2025-10-20 }
+  expect:
+    influenza: { group: today }
+    covid19: { group: today }
+  notes: [n.together, n.sideEffects]
+
+- name: only one vaccine possible today -> no "together" note
+  person: { age: 50, canton: ZH, pregnant: false, immunodeficient: false, chronic: false }
+  entries: [{ vaccine: tbe, date: 2015-04-01, dose: 3 }]
+  expect:
+    tbe: { group: today }
+  notes: [n.sideEffects]

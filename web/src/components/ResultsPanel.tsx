@@ -4,6 +4,7 @@ import {
   CalendarClockIcon,
   CircleCheckIcon,
   CircleHelpIcon,
+  LayersIcon,
   MapPinIcon,
   MessageCircleQuestionIcon,
   OctagonAlertIcon,
@@ -20,7 +21,7 @@ import { HistoryRows } from '@/components/HistoryRows'
 import { CantonSourceBox, PassageSourceBox } from '@/components/SourceBox'
 import { VaccineCard } from '@/components/VaccineCard'
 import { Button } from '@/components/ui/button'
-import { GROUP_ORDER, type Assessment, type Group, type Msg, type RiskFlag, type SituationResult, type Vaccine } from '@/lib/rules'
+import { GROUP_ORDER, type Assessment, type Group, type Msg, type Note, type RiskFlag, type SituationResult, type Vaccine } from '@/lib/rules'
 import { useMessages } from '@/lib/messages'
 import { cn } from '@/lib/utils'
 import type { History } from '@/lib/history'
@@ -35,7 +36,7 @@ const GROUP_STYLE: Record<Group, { Icon: LucideIcon; tone: string }> = {
   done: { Icon: CircleCheckIcon, tone: 'bg-status-ok-bg text-status-ok' },
 }
 
-export function ResultsPanel({ error, results, questions, answers, onAnswer, stops, situations, canton, ready, none, onAddDose, onNone, onPickCanton, onShowPatient, history, onHistory, historyNeeded, focus }: {
+export function ResultsPanel({ error, results, questions, answers, onAnswer, stops, situations, notes, canton, ready, none, onAddDose, onNone, onPickCanton, onShowPatient, history, onHistory, historyNeeded, focus }: {
   /** The rules engine (local API) did not answer. */
   error: boolean
   results: Assessment[]
@@ -46,6 +47,8 @@ export function ResultsPanel({ error, results, questions, answers, onAnswer, sto
   stops: Msg[]
   /** Pharmacy or doctor for each special situation ticked on the patient card (R6.1). */
   situations: SituationResult[]
+  /** General notes from the engine; "given together" is shown with the vaccines possible today. */
+  notes: Note[]
   canton: string
   ready: boolean
   none: Vaccine[]
@@ -220,6 +223,7 @@ export function ResultsPanel({ error, results, questions, answers, onAnswer, sto
                 <HistoryRows className="mt-3" history={history} onHistory={onHistory} only={historyNeeded} focus={focus} />
               </div>
             )}
+            {g === 'today' && notes.filter(n => n.key === 'n.together').map(n => <TogetherNote key={n.key} n={n} />)}
             <ul className="grid grid-flow-row-dense gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {items.map(a => (
                 <VaccineCard
@@ -237,6 +241,31 @@ export function ResultsPanel({ error, results, questions, answers, onAnswer, sto
           </section>
         )
       })}
+    </div>
+  )
+}
+
+/** The engine's "given together" note (D01 p. 43) for the vaccines possible today, passages behind Details. */
+function TogetherNote({ n }: { n: Note }) {
+  const { t } = useMessages()
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="mb-4 rounded-xl border-l-8 border-status-ok bg-status-ok-bg p-4">
+      <p className="flex items-center gap-2 font-bold text-status-ok">
+        <LayersIcon aria-hidden className="size-5" />
+        {t('n.togetherTitle')}
+      </p>
+      <p className="mt-1 text-sm text-foreground">{t('n.together')}</p>
+      <Button variant="ghost" size="sm" className="mt-1 -ml-2 text-foreground" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {t(open ? 'results.hideDetails' : 'results.details')}
+      </Button>
+      {open && (
+        <div className="text-foreground">
+          {n.sources.map((src, i) => (
+            <PassageSourceBox key={i} title={t('card.source')} source={src} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

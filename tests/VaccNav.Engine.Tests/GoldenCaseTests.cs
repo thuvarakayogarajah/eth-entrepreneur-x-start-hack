@@ -21,6 +21,8 @@ public class GoldenCaseTests
         public Expect? ExpectAll { get; set; }
         public List<string>? Questions { get; set; }
         public List<string>? Stops { get; set; }
+        /// <summary>General notes the engine must send, in order (e.g. n.together, n.sideEffects).</summary>
+        public List<string>? Notes { get; set; }
         /// <summary>Special situations ticked at the counter (R6.1) and the expected answer per situation.</summary>
         public List<string> Situations { get; set; } = [];
         public Dictionary<string, ExpectSituation> ExpectSituations { get; set; } = [];
@@ -103,6 +105,9 @@ public class GoldenCaseTests
 
         if (c.Questions is not null) Assert.Equal(c.Questions, result.Questions);
         if (c.Stops is not null) Assert.Equal(c.Stops, result.Stops.Select(s => s.Key));
+        if (c.Notes is not null) Assert.Equal(c.Notes, result.Notes.Select(n => n.Key));
+        // Every note rests on quoted passages.
+        foreach (var n in result.Notes) Assert.All(n.Sources, s => Assert.NotNull(s.Passage));
         if (c.ExpectAll is not null)
         {
             foreach (var a in result.Results) Check(a, c.ExpectAll);

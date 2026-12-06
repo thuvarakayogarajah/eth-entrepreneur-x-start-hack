@@ -540,5 +540,11 @@
       "cancelled_on_phone": "Cancelled on the phone.",
       "lost": "The connection to the phone was lost."
     }
+  },
+  "n": {
+    "together": "These vaccinations can be given at the same visit, at different injection sites and never mixed. No interval is needed between vaccines that are not live vaccines (none of the vaccines listed here is a live vaccine).",
+    "togetherTitle": "Given together",
+    "sideEffects": "All recommended vaccinations are safe and effective. A reaction where the injection was given (for example redness, swelling or pain) is common. Serious complications are extremely rare. If you are worried after the vaccination, ask your pharmacist or doctor.",
+    "sideEffectsTitle": "Possible side effects"
   }
 }

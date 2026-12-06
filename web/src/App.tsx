@@ -129,6 +129,7 @@ function App() {
   const questions = ready ? (assessment.data?.questions ?? []) : []
   const stops = ready ? (assessment.data?.stops ?? []) : []
   const situations = ready ? (assessment.data?.situations ?? []) : []
+  const notes = ready ? (assessment.data?.notes ?? []) : []
   // The engine becoming unreachable sounds once, on the change. Results and follow-up questions never sound:
   // questions appear while facts are typed, and nothing plays while typing.
   const hadError = useRef(false)
@@ -204,6 +205,7 @@ function App() {
                 onAnswer={(f, v) => update({ [f]: v })}
                 stops={stops}
                 situations={situations}
+                notes={notes}
                 canton={canton}
                 ready={ready}
                 none={noneOf(patient.history)}
@@ -257,7 +259,7 @@ function App() {
       )}
 
       {patientView && ready && (
-        <PatientView results={results} person={patient} canton={canton} rulesVersion={RULES_VERSION} lang={patientLang} onLang={setPatientLang} onClose={() => {
+        <PatientView results={results} notes={notes} person={patient} canton={canton} rulesVersion={RULES_VERSION} lang={patientLang} onLang={setPatientLang} onClose={() => {
             play('dismiss')
             setPatientView(false)
           }} />

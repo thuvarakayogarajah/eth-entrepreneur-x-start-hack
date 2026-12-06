@@ -540,5 +540,11 @@
       "cancelled_on_phone": "Annullato sul telefono.",
       "lost": "La connessione con il telefono si è interrotta."
     }
+  },
+  "n": {
+    "together": "Queste vaccinazioni possono essere fatte nella stessa visita, in punti d’iniezione diversi e mai mescolate. Tra vaccini che non sono vaccini vivi non serve alcun intervallo (nessuno dei vaccini elencati qui è un vaccino vivo).",
+    "togetherTitle": "Possibile insieme",
+    "sideEffects": "Tutte le vaccinazioni raccomandate sono sicure ed efficaci. Una reazione nel punto dell’iniezione (per esempio arrossamento, gonfiore o dolore) è frequente. Le complicazioni gravi sono estremamente rare. Se dopo la vaccinazione è preoccupato, chieda alla sua farmacia o al suo medico.",
+    "sideEffectsTitle": "Possibili effetti indesiderati"
   }
 }
