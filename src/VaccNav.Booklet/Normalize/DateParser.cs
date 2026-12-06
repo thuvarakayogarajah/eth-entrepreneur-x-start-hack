@@ -87,7 +87,8 @@ public static partial class DateParser
     public static DateReading Parse(string? raw, DateOnly? birthdate, DateOnly today)
     {
         if (string.IsNullOrWhiteSpace(raw)) return DateReading.Missing(raw);
-        var text = Separators().Replace(raw.Trim(), ".");
+        // Dash-like signs (en dash, minus) are a dash; other dot-like signs are a dot.
+        var text = Separators().Replace(Regex.Replace(raw.Trim(), "[‐-―−－]", "-"), ".");
         var lower = TextNorm.Fold(text);
         var min = birthdate ?? today.AddYears(-MaxAgeYears);
 
@@ -272,8 +273,10 @@ public static partial class DateParser
         var t = text.Trim();
         if (!DigitsAndSeparators().IsMatch(t)) return null;
         t = Regex.Replace(t, @"[./\-\s]+", ".");
-        if (t.StartsWith('.') || t.EndsWith('.')) return null;
         var digitCount = t.Count(char.IsDigit);
+        // A dot after a whole date ("2030.25.") is the writer's full stop; after "13.02." the year is missing.
+        if (t.EndsWith('.') && digitCount >= 6) t = t.TrimEnd('.');
+        if (t.StartsWith('.') || t.EndsWith('.')) return null;
         // d.m.yy has at least four digits: fewer would mean inventing one.
         if (digitCount is < 4 or > 8) return null;
 
@@ -477,7 +480,7 @@ public static partial class DateParser
     }
 
     /// <summary>Other separators a hand or a text reader produces, read as a dot.</summary>
-    [GeneratedRegex(@"[,;:·•_'’`]")]
+    [GeneratedRegex(@"[,;:·•_'’`․‧˙¸‚．，：／]")]
     private static partial Regex Separators();
 
     /// <summary>

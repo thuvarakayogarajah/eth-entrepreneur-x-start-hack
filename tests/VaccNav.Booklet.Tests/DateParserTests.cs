@@ -22,6 +22,7 @@ public class DateParserTests
     [InlineData("12.06.21", "2021-06-12")]
     [InlineData("2.7.1990", "1990-07-02")]
     [InlineData("14/05/2015", "2015-05-14")]
+    [InlineData("14．05．2015", "2015-05-14")] // full-width dots
     // Other separators and spacing a hand or a text reader produces.
     [InlineData("14-05-2015", "2015-05-14")]
     [InlineData("14,5,84", "1984-05-14")]
@@ -94,6 +95,7 @@ public class DateParserTests
     [Theory]
     [InlineData("2015/16")]
     [InlineData("2015-2016")]
+    [InlineData("2015–2016")]
     public void Flu_season_gives_both_years(string raw)
     {
         var r = DateParser.Parse(raw, Born1959, Today);
@@ -256,6 +258,8 @@ public class DateParserTests
     [InlineData("201025", "2025-10-20", "1948-06-11")]
     [InlineData("2030.25", "2025-10-20", "1948-06-11")]   // no 30th month: 20.10.25 with ".1" read as "3"/"0"
     [InlineData("4.13.21", "2021-11-04", "1959-08-02")]   // no 13th month: a "1" read as "3"
+    [InlineData("2030.25.", "2025-10-20", "1948-06-11")]  // full stop after the date
+    [InlineData("2030․25", "2025-10-20", "1948-06-11")] // a dot-like sign from the phone (one-dot leader)
     [InlineData("10881", "1981-08-10", "1981-01-23")]     // B4 10.8.81: two dots lost
     [InlineData("51.93", "1993-01-05", "1992-03-14")]     // B1 5.11.93 read as "51.93": the closest fit is 5.1.93
     [InlineData("210.25", "2025-10-02", "1948-06-11")]

@@ -62,9 +62,12 @@ public static class Flags
     /// (<see cref="SinglePass"/>, every phone entry) is one too: a clean row (legible, date as written, known name, nothing
     /// implausible) counts as sure; every doubt about a row has its own flag. A date put right by the best fit
     /// (<see cref="DateCorrected"/>, <see cref="DateRegrouped"/>) is shown, not asked; a real tie is DATE_AMBIGUOUS (choices).
+    /// Small inconsistencies in a tidy booklet are not asked either: an extra unknown word next to a known name
+    /// (<see cref="ProductPartial"/>), a label subtitle that names other antigens than the brand (the brand counts,
+    /// <see cref="LabelSubtitleMismatch"/>), an entry on another vaccine's page (<see cref="PageHeaderMismatch"/>).
     /// </summary>
     public static readonly IReadOnlySet<string> InfoOnly = new HashSet<string> { SameLotDifferentDates, Copied, DateAfterLabelExp, ProductFuzzy, SinglePass,
-        DateCorrected, DateRegrouped };
+        DateCorrected, DateRegrouped, ProductPartial, LabelSubtitleMismatch, PageHeaderMismatch };
 }
 
 public sealed record EntryDate(DateOnly? Value, DatePrecision? Precision, IReadOnlyList<DateCandidate> Candidates, string? Raw);

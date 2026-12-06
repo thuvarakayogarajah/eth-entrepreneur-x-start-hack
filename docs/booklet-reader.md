@@ -51,10 +51,14 @@ clearly better than any other antigen set → `PRODUCT_FUZZY`. Still nothing: th
 cut-off start of the written word ("Dukor.." → Dukoral) or similar enough (70 %, 80 % for words of up to 5 letters, so
 "Vovotof" → Vivotif but not "Pxto" → Polio) and every other antigen set scores at least 0.15 less → `PRODUCT_FUZZY`
 too. A fuzzy name is mapped and counts like an exact one: `PRODUCT_FUZZY` is information only (it never makes an entry uncertain);
-the flag and the written text show what was read. Filler words ("pur", "erw", "inj") are no unknown vaccine. Unknown words next to a match (`DTPa-lPV`) → `PRODUCT_PARTIAL`. Really unsure (no close name, or two
+the flag and the written text show what was read. Filler words ("pur", "erw", "inj") are no unknown vaccine. Unknown words next to a match (`DTPa-lPV`) → `PRODUCT_PARTIAL`, information only. Really unsure (no close name, or two
 vaccines equally close, "Encé.." → Encepur or Encéphalite japonaise) → no antigens, "information missing", and up to three
 `suggestions` (one per antigen set) offered as one-click choices; the entry stays unmapped and blocking until the
 pharmacist picks one, changes it or leaves it out. The page header never assigns antigens.
+
+The booklets are tidy, so small inconsistencies are not asked (decided to keep the number of questions low):
+`PRODUCT_PARTIAL`, `LABEL_SUBTITLE_MISMATCH` (the brand counts) and `PAGE_HEADER_MISMATCH` ("Spikevax" on the flu page)
+are information only. A label and handwriting naming different vaccines (`LABEL_HANDWRITING_MISMATCH`) is still asked.
 
 ## For the engine team
 

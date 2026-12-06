@@ -176,6 +176,18 @@ public class AnalyzerTests
     }
 
     [Fact]
+    public void Small_inconsistencies_are_not_asked()
+    {
+        // A tidy booklet: an extra word, a label subtitle that disagrees, an entry on another vaccine's page.
+        var extra = Row(1, "03.11.2025", "Vaxigrip Xyzzq");
+        var subtitle = Row(2, "04.11.2024", null, new LabelTranscript("Vaxigrip Tetra", "Diphtérie-Tétanos", "AB123", "06.2025"));
+        var page = Row(3, "05.11.2023", "Spikevax");
+        var r = Analyze(null, true, Personal("02.08.1959"), Page(3, "Grippe", (extra, extra), (subtitle, subtitle), (page, page)));
+        Assert.All(r.Entries, e => Assert.Equal(EntryConfidence.High, e.Confidence));
+        Assert.Empty(r.ReviewQueue);
+    }
+
+    [Fact]
     public void Repaired_dates_are_flagged()
     {
         var r = Analyze(null, true, Personal("14.03.1992"), Page(4, "FSME",

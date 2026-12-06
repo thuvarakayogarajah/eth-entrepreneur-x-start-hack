@@ -334,7 +334,7 @@
         "dose_total": null,
         "booster": false,
         "provenance": "Original",
-        "confidence": "NeedsReview",
+        "confidence": "High",
         "flags": [
          "PAGE_HEADER_MISMATCH"
         ]

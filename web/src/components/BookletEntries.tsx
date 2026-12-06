@@ -205,7 +205,7 @@ function EntryEditor({ e, decision, preset, onSave, onCancel }: {
 }
 
 /** Flags that are information only (they never make an entry uncertain; Flags.InfoOnly in the backend). */
-const INFO_FLAGS = ['SAME_LOT_DIFFERENT_DATES', 'COPIED', 'DATE_AFTER_LABEL_EXP', 'PRODUCT_FUZZY', 'SINGLE_PASS', 'DATE_CORRECTED', 'DATE_REGROUPED']
+const INFO_FLAGS = ['SAME_LOT_DIFFERENT_DATES', 'COPIED', 'DATE_AFTER_LABEL_EXP', 'PRODUCT_FUZZY', 'SINGLE_PASS', 'DATE_CORRECTED', 'DATE_REGROUPED', 'PRODUCT_PARTIAL', 'LABEL_SUBTITLE_MISMATCH', 'PAGE_HEADER_MISMATCH']
 
 /** R4.6: why the entry is flagged, one sentence per flag, in the order of the list. */
 function FlagReasons({ e, header }: { e: BookletEntry; header: string | null }) {
@@ -306,7 +306,7 @@ function EntryRow({ e, header, decision, problem, editing, onDecide, onEdit }: {
           <span className="rounded bg-status-doc-bg px-1.5 py-0.5 font-bold text-status-doc">{t('booklet.list.unmapped')}</span>
         )}
         {!decision?.changed && (e.match === 'Partial' || e.match === 'Fuzzy') && (
-          <span className={e.match === 'Fuzzy' ? 'text-muted-foreground' : 'text-status-doc'}>({t(`booklet.list.match.${e.match}`)})</span>
+          <span className="text-muted-foreground">({t(`booklet.list.match.${e.match}`)})</span>
         )}
         {decision?.changed && current.product && <span className="text-muted-foreground">({current.product})</span>}
       </div>
