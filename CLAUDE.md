@@ -74,7 +74,7 @@ Accuracy & sourcing 40%, safety & feasibility 30%, pharmacist usability 20%, cre
 - After changing API contracts: `dotnet build && (cd web && npm run gen:api)`
 - Release: `scripts/publish.sh win-x64` (or `osx-arm64`) -> `artifacts/<rid>/`
 - Docker: `scripts/start.sh` (http://localhost and :5163 bound to 127.0.0.1; phone port 8080 on the local network for pairing; sets `PUBLIC_BASE_URL` for the QR code). Plain `docker compose up -d --build` works without phone pairing.
-- Test the phone hand-off without the mobile app: open the QR link in another browser (phone test page `web/phone.html`).
+- Test the phone hand-off without the mobile app: open the QR link in another browser while running `npm run dev` (phone test page `web/phone.html`; the production build shows only a hint to use the app there).
 - TypeScript is pinned to 5.9 because openapi-typescript does not support TS 7 yet.
 
 ## Testing

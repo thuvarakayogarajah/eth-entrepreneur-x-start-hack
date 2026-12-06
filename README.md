@@ -33,6 +33,6 @@ The counter app is bound to 127.0.0.1 only. `scripts/start.sh` also publishes th
 
 ## Booklet scanning
 The booklet is scanned in the mobile app and sent directly to the counter browser (WebRTC, same Wi-Fi). The server only
-pairs the two devices with a QR code. See `docs/phone-handoff.md`; `phone.html` is a test stand-in for the app.
+pairs the two devices with a QR code. See `docs/phone-handoff.md`; `phone.html` is a test stand-in for the app in development (`npm run dev`); the production build shows a hint to use the app.
 
 See `CLAUDE.md` for architecture and conventions.

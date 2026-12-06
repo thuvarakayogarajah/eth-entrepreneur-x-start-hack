@@ -37,7 +37,7 @@ takes one phone, and is closed by the browser as soon as the data channel is ope
 **QR code content:** `{base}/phone.html#r=<room>&k=<phoneKey>`. `base` is `phoneBaseUrl` when configured (Docker:
 `http://<computer address>:8080`, set by `scripts/start.sh`), else the address the counter app was opened with. Room
 and key are in the URL fragment, so they never appear in a server log. The mobile app reads `r` and `k` from the
-fragment and uses `base` as the server address; a browser that opens the link gets the phone test page.
+fragment and uses `base` as the server address; a browser that opens the link gets a hint to use the app (the phone test page in development only, `npm run dev`).
 
 **Code:** 6 digits, shown on the counter screen and, after joining, on the phone. The pharmacist checks they match.
 
@@ -110,9 +110,9 @@ The analysis is the same fixed logic as before (`src/VaccNav.Booklet`, see [book
 ## Running it
 
 - **Docker:** `scripts/start.sh` (finds this computer's address, sets `PUBLIC_BASE_URL`, publishes the phone port 8080
-  on the local network; the counter app stays on 127.0.0.1). On the phone port only pairing and the test page are served.
+  on the local network; the counter app stays on 127.0.0.1). On the phone port only pairing and `phone.html` are served.
 - **Development:** `dotnet run --project src/VaccNav.Api` and `cd web && npm run dev -- --host`, then open the counter app
   via the computer's address (`http://<address>:5173`), so the QR code points somewhere the phone can reach (the API
   must accept that host: `AllowedHosts=*`). Or set `Pairing__PublicBaseUrl`.
-- **Test without the mobile app:** scan the QR code with any phone camera, or open its link in a second browser: the
-  phone test page (`web/phone.html`) joins, shows the code and sends a fictional sample booklet over the same channel.
+- **Test without the mobile app** (development only, `npm run dev`): scan the QR code with any phone camera, or open
+  its link in a second browser: the phone test page (`web/phone.html`) joins, shows the code and sends a fictional sample booklet over the same channel.

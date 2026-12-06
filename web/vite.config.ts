@@ -48,7 +48,7 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    // phone.html: test stand-in for the mobile app (opened from the QR code), see docs/phone-handoff.md.
+    // phone.html: the QR code links here; a hint to use the app (the test stand-in for the app in development only).
     rollupOptions: { input: { main: path.resolve(__dirname, 'index.html'), phone: path.resolve(__dirname, 'phone.html') } },
   },
 })
