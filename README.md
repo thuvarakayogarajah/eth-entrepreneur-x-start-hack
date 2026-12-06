@@ -163,9 +163,9 @@ cd web && npx vitest run    # UI logic
 | Suite | What it checks | Tests |
 |---|---|---|
 | `VaccNav.Engine.Tests` | Golden cases: fictional patients with the answer worked out by hand from the documents, independently of the code (incl. all 5 booklets). Every quote appears verbatim on its cited page. | 163 |
-| `VaccNav.Booklet.Tests` | Booklet analysis against hand-made ground truth for B1–B5 (dates, antigens, flags) | 208 |
+| `VaccNav.Booklet.Tests` | Booklet analysis against hand-made ground truth for B1–B5 (dates, antigens, flags) | 210 |
 | `VaccNav.Api.Tests` | API and in-browser engine give the same JSON | 16 |
-| `web` (Vitest) | History, report, card summaries, pairing protocol | 70 |
+| `web` (Vitest) | History, report, card summaries, pairing protocol | 76 |
 
 ---
 
