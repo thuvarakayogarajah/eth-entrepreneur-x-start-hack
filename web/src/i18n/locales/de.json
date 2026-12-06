@@ -176,7 +176,10 @@
     "fdose2": "Grundimmunisierung: zweite Dosis ab {{d}} (1 Monat nach der ersten).",
     "fdose3": "Grundimmunisierung: dritte Dosis zwischen {{d1}} und {{d2}} (6–12 Monate nach der ersten).",
     "seasonAssumption": "Annahme: die Grippesaison zählt ab 1. September (die Dokumente sagen nur «jährlich»).",
-    "whereToCheck": "Unklar: bei der Hausarztpraxis oder der früheren Impfstelle (Stempel im Büchlein) nachfragen. Fachinformationen: Infovac."
+    "whereToCheck": "Unklar: bei der Hausarztpraxis oder der früheren Impfstelle (Stempel im Büchlein) nachfragen. Fachinformationen: Infovac.",
+    "men0": "Keine Dosis erfasst: Nachholimpfung bis zum 20. Geburtstag empfohlen (MenACWY 1 Dosis, MenB 2 Dosen im Abstand von mindestens 1 Monat).",
+    "menPrev": "{{n}} Meningokokken-Dosis/Dosen erfasst. Vollständig ab 11 Jahren: MenACWY 1 Dosis und MenB 2 Dosen. Entscheidend ist, gegen welche Serogruppe jede Dosis war: Impfausweis prüfen (Produktname).",
+    "menAdult": "Ab 20 Jahren nicht mehr altersbedingt empfohlen. Nur bei bestimmten Risikofaktoren (z. B. fehlende Milz, Komplementdefekt oder komplementhemmende Medikamente) oder Exposition (Laborarbeit, Reisen in Endemiegebiete): diese beurteilt eine Ärztin oder ein Arzt."
   },
   "c": {
     "ok": "Kanton erlaubt Apotheken-Impfung ab {{m}} Jahren (ohne Rezept).",
@@ -215,7 +218,9 @@
     "fluEarlier": "Letzte Dosis {{l}}: vor dieser Saison",
     "q_dtpPrimary": "Grundimmunisierung Diphtherie/Tetanus vollständig?",
     "ageAtDoseBirth": "Letzte Dosis {{l}}, geboren {{b}}: Alter bei dieser Dosis {{g}} Jahre",
-    "q_autoimmune": "Autoimmunerkrankung?"
+    "q_autoimmune": "Autoimmunerkrankung?",
+    "menUntil": "Nachholimpfung bis zum 20. Geburtstag: letzter Tag {{d}}",
+    "menUntilAge": "Unter 20: Nachholimpfung bis zum 20. Geburtstag möglich"
   },
   "vaccine": {
     "influenza": "Grippe (Influenza)",
@@ -288,7 +293,14 @@
   "cov": {
     "check": "Nicht hinterlegt: Referenzdokument zu versicherten Impfungen prüfen.",
     "rsvNotCovered": "Für nicht schwangere Personen nicht von der Grundversicherung vergütet (Stand 2026).",
-    "rsvNotCoveredShort": "Nicht von der Grundversicherung vergütet"
+    "rsvNotCoveredShort": "Nicht von der Grundversicherung vergütet",
+    "flu65": "Ab 65 Jahren von der Grundversicherung übernommen: 1 Dosis pro Grippesaison (Referenzdokument KLV Art. 12a).",
+    "covid65": "Ab 65 Jahren von der Grundversicherung übernommen: 1 Dosis im Herbst/Winter (Referenzdokument KLV Art. 12a).",
+    "zoster65": "Ab 65 Jahren von der Grundversicherung übernommen (2 Dosen im Abstand von 2 Monaten), nur mit dem adjuvantierten Subunit-Impfstoff (Referenzdokument KLV Art. 12a).",
+    "pneumo65": "Ab 65 Jahren von der Grundversicherung übernommen (einmalig 1 Dosis), nur mit einem Pneumokokken-Konjugatimpfstoff (PCV) (Referenzdokument KLV Art. 12a).",
+    "tbe": "Von der Grundversicherung übernommen für Personen, die in einem FSME-Risikogebiet wohnen oder sich dort aufhalten; nicht bei beruflicher Indikation (Referenzdokument KLV Art. 12a).",
+    "dtp": "Altersbedingte Auffrischimpfung von der Grundversicherung übernommen (Referenzdokument KLV Art. 12a).",
+    "men": "Für Jugendliche von 11–19 Jahren von der Grundversicherung übernommen (MenACWY 1 Dosis, MenB 2 Dosen); nicht bei Reise- oder beruflicher Indikation (Referenzdokument KLV Art. 12a)."
   },
   "pathogen": {
     "influenza": "Influenzavirus",
@@ -471,8 +483,8 @@
     "live": "Lebendimpfstoff: braucht eine sorgfältige ärztliche Prüfung. Ärztin oder Arzt nötig.",
     "postExposure": "Impfung nach Kontakt mit einer ansteckenden Person: zuerst ist eine ärztliche Risikoabschätzung nötig. Ärztin oder Arzt nötig.",
     "mpox": "Mpox-Impfung: die Indikation umfasst eine Beratung durch eine spezialisierte ärztliche Fachperson. Ärztin oder Arzt nötig.",
-    "tetanusInjury": "Tetanus-Prophylaxe nach Verletzung: Grundimmunisierung vollständig ({{n}} Dosen erfasst oder bestätigt), Apotheke darf ohne ärztliche Anordnung impfen.",
-    "tetanusNoPrimary": "Tetanus-Prophylaxe nach Verletzung: Grundimmunisierung nicht vollständig. Ärztin oder Arzt nötig."
+    "tetanusNoPrimary": "Tetanus-Prophylaxe nach Verletzung: Grundimmunisierung nicht vollständig. Ärztin oder Arzt nötig.",
+    "tetanusDiffers": "Quellen widersprechen sich: Der Kommentar zur KLV erlaubt der Apotheke die Tetanus-Prophylaxe nach Verletzungen ohne ärztliche Anordnung bei vollständiger Grundimmunisierung ({{n}} Dosen erfasst oder bestätigt); das ab 1. Januar 2027 gültige Referenzdokument nennt sie «nach ärztlicher Anordnung». Keine Regel entscheidet zwischen beiden: Arzt nötig."
   },
   "theme": {
     "toLight": "Helle Darstellung",
@@ -532,5 +544,11 @@
       "cancelled_on_phone": "Auf dem Handy abgebrochen.",
       "lost": "Die Verbindung zum Handy ist abgebrochen."
     }
+  },
+  "n": {
+    "together": "Diese Impfungen können am selben Termin gegeben werden, an verschiedenen Stellen und nie gemischt. Zwischen Impfstoffen, die keine Lebendimpfstoffe sind, ist kein Abstand nötig (keiner der hier aufgeführten Impfstoffe ist ein Lebendimpfstoff).",
+    "togetherTitle": "Gleichzeitig möglich",
+    "sideEffects": "Alle empfohlenen Impfungen sind sicher und wirksam. Eine Reaktion an der Einstichstelle (zum Beispiel Rötung, Schwellung oder Schmerz) ist häufig. Schwere Komplikationen sind äusserst selten. Wenn Sie nach der Impfung beunruhigt sind, fragen Sie Ihre Apotheke oder Ihre Ärztin bzw. Ihren Arzt.",
+    "sideEffectsTitle": "Mögliche Nebenwirkungen"
   }
 }

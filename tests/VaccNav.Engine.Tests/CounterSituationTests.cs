@@ -25,7 +25,9 @@ public class CounterSituationTests
     {
         var response = Counter.Assess(TestData.Engine, Request("BE", situations: [Situation.Mpox, Situation.TetanusInjury]), TestData.Today);
         Assert.Equal([Situation.TetanusInjury, Situation.Mpox], response.Situations.Select(s => s.Id));
-        Assert.Equal([true, false], response.Situations.Select(s => s.Ok));
+        // Tetanus after an injury: sources differ (D03 vs D02) -> doctor; mpox -> doctor.
+        Assert.Equal([false, false], response.Situations.Select(s => s.Ok));
+        Assert.Equal("s.tetanusDiffers", response.Situations[0].Reasons[0].Key);
     }
 
     [Fact]

@@ -1,6 +1,6 @@
 // Data for the patient report (patient view and its printed sheet): one row per vaccine, the documents
 // behind the answers, and the person's facts as they were answered.
-import { VACCINES, type Assessment, type Group, type Vaccine } from '@/lib/rules'
+import { VACCINES, type Assessment, type Group, type Note, type Vaccine } from '@/lib/rules'
 
 export type ReportRow = {
   v: Vaccine
@@ -23,12 +23,12 @@ export function reportRows(results: Assessment[]): ReportRow[] {
 
 export type ReportSource = { doc: string; title: string; version: string }
 
-/** Every document the answers cite (rules and coverage), once each, in document order. */
-export function reportSources(results: Assessment[]): ReportSource[] {
+/** Every document the answers cite (rules, coverage and the notes shown), once each, in document order. */
+export function reportSources(results: Assessment[], notes: Note[] = []): ReportSource[] {
   const docs = new Map<string, ReportSource>()
-  for (const a of results)
-    for (const s of [...a.sources, ...(a.coverage.source ? [a.coverage.source] : [])])
-      if (!docs.has(s.doc)) docs.set(s.doc, { doc: s.doc, title: s.title, version: s.version })
+  const cited = [...results.flatMap(a => [...a.sources, ...(a.coverage.source ? [a.coverage.source] : [])]), ...notes.flatMap(n => n.sources)]
+  for (const s of cited)
+    if (!docs.has(s.doc)) docs.set(s.doc, { doc: s.doc, title: s.title, version: s.version })
   return [...docs.values()].sort((x, y) => x.doc.localeCompare(y.doc))
 }
 

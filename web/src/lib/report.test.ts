@@ -45,6 +45,9 @@ test('every document behind the answers, once each, in document order', () => {
     { doc: 'D01', title: 'TD01', version: 'VD01' },
     { doc: 'D05', title: 'TD05', version: 'VD05' },
   ])
+  // A note shown on the sheet (e.g. side effects) adds its documents too.
+  const withNote = reportSources([a('rsv', { sources: [src('D05', 6)] })], [{ key: 'n.sideEffects', sources: [src('D01', 43)] }])
+  expect(withNote.map(x => x.doc)).toEqual(['D01', 'D05'])
 })
 
 test('risk answers: yes, no, or not asked (never assumed)', () => {

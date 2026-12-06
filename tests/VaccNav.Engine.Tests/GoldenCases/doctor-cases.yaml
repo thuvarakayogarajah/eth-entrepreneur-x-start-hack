@@ -32,7 +32,10 @@
   expectSituations:
     mpox: { answer: doctor, reason: s.mpox, source: national.mpox }
 
-- name: tetanus after an injury, 3 documented doses -> pharmacy
+# Tetanus after an injury with a complete primary series: D03 p. 4 lets the pharmacy give it without a doctor's order,
+# D02 p. 4 (reference document in force from 1 January 2027) says "nach ärztlicher Anordnung". Both official, no
+# precedence rule -> sources differ, both passages shown, doctor needed (the answer that is safe either way).
+- name: tetanus after an injury, 3 documented doses -> sources differ, doctor
   person: { age: 45, canton: BE, pregnant: false, immunodeficient: false, chronic: false }
   entries:
     - { vaccine: dtp_booster, date: 1981-04-03 }
@@ -40,14 +43,20 @@
     - { vaccine: dtp_booster, date: 2006-09-14 }
   situations: [tetanusInjury]
   expectSituations:
-    tetanusInjury: { answer: pharmacy, reason: s.tetanusInjury, source: national.tetanusInjury }
+    tetanusInjury: { answer: doctor, reason: s.tetanusDiffers, source: national.tetanusInjury }
 
-- name: tetanus after an injury, primary series confirmed by the person -> pharmacy
+- name: tetanus after an injury, sources differ -> the reference document passage is shown too
+  person: { age: 45, canton: BE, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true }
+  situations: [tetanusInjury]
+  expectSituations:
+    tetanusInjury: { answer: doctor, reason: s.tetanusDiffers, source: klv.tetanusInjury }
+
+- name: tetanus after an injury, primary series confirmed by the person -> sources differ, doctor
   person: { age: 45, canton: BE, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: true }
   entries: [{ vaccine: dtp_booster, date: 2006-09-14 }]
   situations: [tetanusInjury]
   expectSituations:
-    tetanusInjury: { answer: pharmacy, reason: s.tetanusInjury }
+    tetanusInjury: { answer: doctor, reason: s.tetanusDiffers }
 
 - name: tetanus after an injury, primary series not complete -> doctor (R6.2)
   person: { age: 45, canton: BE, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: false }
@@ -56,13 +65,12 @@
   expectSituations:
     tetanusInjury: { answer: doctor, reason: s.tetanusNoPrimary, source: national.primaryCatchUp }
 
-- name: tetanus after an injury, one dose and the primary series not asked -> ask it
+- name: tetanus after an injury, one dose and the primary series not asked -> doctor either way, not asked
   person: { age: 45, canton: BE, pregnant: false, immunodeficient: false, chronic: false, dtpPrimary: null }
   entries: [{ vaccine: dtp_booster, date: 2006-09-14 }]
   situations: [tetanusInjury]
-  questions: [dtpPrimary]
   expectSituations:
-    tetanusInjury: { answer: ask, reason: r.ask }
+    tetanusInjury: { answer: doctor }
 
 - name: tetanus after an injury, no vaccination record -> doctor
   person: { age: 45, canton: BE, pregnant: false, immunodeficient: false, chronic: false }
@@ -89,12 +97,11 @@
   expectSituations:
     tetanusInjury: { answer: doctor, reason: r.young, source: national.minAge }
 
-- name: tetanus after an injury, pregnancy not asked yet -> ask it (it decides)
+- name: tetanus after an injury, pregnancy not asked yet -> doctor either way
   person: { age: 30, canton: BE, pregnant: null, immunodeficient: false, chronic: false, dtpPrimary: true }
   situations: [tetanusInjury]
-  questions: [pregnant]
   expectSituations:
-    tetanusInjury: { answer: ask }
+    tetanusInjury: { answer: doctor }
 
 # ---- R6.3 cantonal exclusions
 # Aged 50 with one dT dose in 2000 (aged 23 or 24: 10-year interval) -> booster due since 2010.

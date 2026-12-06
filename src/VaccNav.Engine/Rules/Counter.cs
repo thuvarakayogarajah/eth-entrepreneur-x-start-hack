@@ -25,7 +25,9 @@ public sealed record AssessResponse(
     IReadOnlyList<string> Questions,
     IReadOnlyList<Msg> Stops,
     /// <summary>Pharmacy or doctor for each special situation of the request (R6.1), in the order of <see cref="Situation.All"/>.</summary>
-    IReadOnlyList<SituationResult> Situations);
+    IReadOnlyList<SituationResult> Situations,
+    /// <summary>General notes with their passages (<see cref="NoteKey"/>): given together, side effects.</summary>
+    IReadOnlyList<Note> Notes);
 
 /// <summary>
 /// The counter assessment of one person, from request to response. Shared by the in-browser engine (WebAssembly,
@@ -65,6 +67,6 @@ public static class Counter
         ];
         var situations = Situation.All.Where((req.Situations ?? []).Contains).ToList();
         var result = engine.Assess(person, open.OfType<string>().ToList(), req.Entries ?? [], req.None ?? [], req.NoRecord, today, situations);
-        return new AssessResponse(today, result.Results, result.Questions, result.Stops, result.Situations);
+        return new AssessResponse(today, result.Results, result.Questions, result.Stops, result.Situations, result.Notes);
     }
 }

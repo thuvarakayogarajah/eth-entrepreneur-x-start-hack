@@ -404,7 +404,8 @@
           "results",
           "questions",
           "stops",
-          "situations"
+          "situations",
+          "notes"
         ],
         "type": "object",
         "properties": {
@@ -434,6 +435,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SituationResult"
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Note"
             }
           }
         }
@@ -586,6 +593,24 @@
               "null",
               "object"
             ]
+          }
+        }
+      },
+      "Note": {
+        "required": [
+          "key",
+          "sources"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceRef"
+            }
           }
         }
       },

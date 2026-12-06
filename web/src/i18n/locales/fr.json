@@ -176,7 +176,10 @@
     "fdose2": "Primovaccination : deuxième dose dès le {{d}} (1 mois après la première).",
     "fdose3": "Primovaccination : troisième dose entre le {{d1}} et le {{d2}} (6–12 mois après la première).",
     "seasonAssumption": "Hypothèse : la saison de grippe compte à partir du 1er septembre (les documents disent seulement « chaque année »).",
-    "whereToCheck": "Pas clair : se renseigner auprès du cabinet médical ou du lieu de vaccination précédent (tampon dans le carnet). Informations spécialisées : Infovac."
+    "whereToCheck": "Pas clair : se renseigner auprès du cabinet médical ou du lieu de vaccination précédent (tampon dans le carnet). Informations spécialisées : Infovac.",
+    "men0": "Aucune dose enregistrée : rattrapage recommandé jusqu’au 20e anniversaire (MenACWY 1 dose, MenB 2 doses à au moins 1 mois d’intervalle).",
+    "menPrev": "{{n}} dose(s) contre les méningocoques enregistrée(s). Complet dès 11 ans : MenACWY 1 dose et MenB 2 doses. Le sérogroupe de chaque dose est déterminant : vérifier le carnet (nom du produit).",
+    "menAdult": "Plus recommandé en raison de l’âge dès 20 ans. Seulement pour certains facteurs de risque (p. ex. absence de rate, déficit du complément ou médicaments inhibant le complément) ou une exposition (travail en laboratoire, voyage en zone d’endémie) : un médecin les évalue."
   },
   "c": {
     "ok": "Le canton autorise la vaccination en pharmacie dès {{m}} ans (sans ordonnance).",
@@ -215,7 +218,9 @@
     "fluEarlier": "Dernière dose {{l}} : avant cette saison",
     "q_dtpPrimary": "primovaccination diphtérie/tétanos complète ?",
     "ageAtDoseBirth": "Dernière dose {{l}}, né·e le {{b}} : âge lors de cette dose {{g}} ans",
-    "q_autoimmune": "maladie auto-immune ?"
+    "q_autoimmune": "maladie auto-immune ?",
+    "menUntil": "Rattrapage jusqu’au 20e anniversaire : dernier jour {{d}}",
+    "menUntilAge": "Moins de 20 ans : rattrapage possible jusqu’au 20e anniversaire"
   },
   "vaccine": {
     "influenza": "Grippe (influenza)",
@@ -288,7 +293,14 @@
   "cov": {
     "check": "Non enregistrée : consulter le document de référence sur les vaccinations prises en charge.",
     "rsvNotCovered": "Non remboursé par l’assurance de base pour les personnes non enceintes (état 2026).",
-    "rsvNotCoveredShort": "Non remboursé par l’assurance de base"
+    "rsvNotCoveredShort": "Non remboursé par l’assurance de base",
+    "flu65": "Pris en charge par l’assurance de base dès 65 ans : 1 dose par saison grippale (document de référence OPAS art. 12a).",
+    "covid65": "Pris en charge par l’assurance de base dès 65 ans : 1 dose en automne/hiver (document de référence OPAS art. 12a).",
+    "zoster65": "Pris en charge par l’assurance de base dès 65 ans (2 doses à 2 mois d’intervalle), uniquement avec le vaccin sous-unitaire adjuvanté (document de référence OPAS art. 12a).",
+    "pneumo65": "Pris en charge par l’assurance de base dès 65 ans (dose unique), uniquement avec un vaccin pneumococcique conjugué (PCV) (document de référence OPAS art. 12a).",
+    "tbe": "Pris en charge par l’assurance de base pour les personnes qui habitent ou séjournent dans une zone à risque d’encéphalite à tiques ; pas pour une indication professionnelle (document de référence OPAS art. 12a).",
+    "dtp": "Rappel lié à l’âge pris en charge par l’assurance de base (document de référence OPAS art. 12a).",
+    "men": "Pris en charge par l’assurance de base pour les adolescents de 11 à 19 ans (MenACWY 1 dose, MenB 2 doses) ; pas pour une indication de voyage ou professionnelle (document de référence OPAS art. 12a)."
   },
   "pathogen": {
     "influenza": "Virus de la grippe",
@@ -471,8 +483,8 @@
     "live": "Vaccin vivant : nécessite un examen médical attentif. Un médecin est nécessaire.",
     "postExposure": "Vaccination après un contact avec une personne contagieuse : une évaluation médicale du risque est d'abord nécessaire. Un médecin est nécessaire.",
     "mpox": "Vaccination contre le mpox : l'indication comprend un conseil par un médecin spécialisé. Un médecin est nécessaire.",
-    "tetanusInjury": "Prophylaxie antitétanique après une blessure : primovaccination complète ({{n}} doses saisies ou confirmées), la pharmacie peut vacciner sans prescription médicale.",
-    "tetanusNoPrimary": "Prophylaxie antitétanique après une blessure : primovaccination incomplète. Un médecin est nécessaire."
+    "tetanusNoPrimary": "Prophylaxie antitétanique après une blessure : primovaccination incomplète. Un médecin est nécessaire.",
+    "tetanusDiffers": "Les sources divergent : le commentaire de l’OPAS permet à la pharmacie de faire la prophylaxie antitétanique après une blessure sans prescription médicale si la primovaccination est complète ({{n}} doses saisies ou confirmées) ; le document de référence en vigueur dès le 1er janvier 2027 l’indique « sur prescription médicale ». Aucune règle ne tranche : un médecin est nécessaire."
   },
   "theme": {
     "toLight": "Affichage clair",
@@ -532,5 +544,11 @@
       "cancelled_on_phone": "Annulé sur le téléphone.",
       "lost": "La connexion avec le téléphone a été interrompue."
     }
+  },
+  "n": {
+    "together": "Ces vaccinations peuvent être faites lors de la même visite, à des sites d’injection différents et jamais mélangées. Aucun intervalle n’est nécessaire entre des vaccins qui ne sont pas des vaccins vivants (aucun des vaccins listés ici n’est un vaccin vivant).",
+    "togetherTitle": "Possible en même temps",
+    "sideEffects": "Toutes les vaccinations recommandées sont sûres et efficaces. Une réaction au point d’injection (par exemple rougeur, gonflement ou douleur) est fréquente. Les complications graves sont extrêmement rares. Si vous êtes inquiet après la vaccination, demandez à votre pharmacie ou à votre médecin.",
+    "sideEffectsTitle": "Effets indésirables possibles"
   }
 }

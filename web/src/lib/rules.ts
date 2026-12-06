@@ -111,12 +111,16 @@ export type AssessRequest = {
   situations: Situation[]
 }
 
+/** General information for the visit with its passages: n.together (2+ vaccines today), n.sideEffects (always). */
+export type Note = { key: 'n.together' | 'n.sideEffects'; sources: SourceRef[] }
+
 export type AssessResponse = {
   referenceDate: string
   results: Assessment[]
   questions: RiskFlag[]
   stops: Msg[]
   situations: SituationResult[]
+  notes: Note[]
 }
 
 /** Assess one person in the browser (no network request). Rejects with the engine's message if the input is invalid. */

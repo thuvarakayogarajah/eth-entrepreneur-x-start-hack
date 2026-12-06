@@ -4,7 +4,7 @@ import { ArrowLeftIcon, BoxIcon, CalendarCheckIcon, CircleCheckIcon, CircleHelpI
 import { LanguageSwitch } from '@/components/AppHeader'
 import { PathogenPoster } from '@/components/PathogenPoster'
 import { Button } from '@/components/ui/button'
-import { REFERENCE_DATE, type Assessment, type Group, type Vaccine } from '@/lib/rules'
+import { REFERENCE_DATE, type Assessment, type Group, type Note, type Vaccine } from '@/lib/rules'
 import { useMessages } from '@/lib/messages'
 import { fact, reportRows, reportSources } from '@/lib/report'
 import { useSound } from '@/lib/useSound'
@@ -34,8 +34,10 @@ const SECTION: Record<Group, { title: string; text?: string; Icon: LucideIcon; t
  * Plain-language view for the patient: big type, no rule details, its own language
  * (the patient may not speak the pharmacist's language). Printable as a take-home sheet.
  */
-export function PatientView({ results, person, canton, rulesVersion, lang, onLang, onClose }: {
+export function PatientView({ results, notes, person, canton, rulesVersion, lang, onLang, onClose }: {
   results: Assessment[]
+  /** General notes from the engine; the sheet shows side effects when it explains at least one vaccination. */
+  notes: Note[]
   /** The facts the answers rest on, as answered at the counter (never assumed). */
   person: { age: string; pregnant: boolean | null; immunodeficient: boolean | null; chronic: boolean | null }
   canton: string
@@ -79,7 +81,9 @@ export function PatientView({ results, person, canton, rulesVersion, lang, onLan
 
   const by = (g: Group) => results.filter(r => r.group === g)
   const rows = reportRows(results)
-  const sources = reportSources(results)
+  // Side effects only when the sheet explains a vaccination (recommended now or to discuss with a doctor).
+  const sideEffects = results.some(a => a.group === 'today' || a.group === 'doctor') ? notes.find(n => n.key === 'n.sideEffects') : undefined
+  const sources = reportSources(results, sideEffects ? [sideEffects] : [])
 
   return (
     <div
@@ -244,6 +248,13 @@ export function PatientView({ results, person, canton, rulesVersion, lang, onLan
                 </section>
               )
             })}
+
+            {sideEffects && (
+              <section aria-labelledby="pv-side-effects" className="mt-8 break-inside-avoid print:mt-5">
+                <h2 id="pv-side-effects" className="text-2xl font-bold">{t('n.sideEffectsTitle')}</h2>
+                <p className="mt-2 text-xl leading-relaxed print:text-base">{t('n.sideEffects')}</p>
+              </section>
+            )}
 
             {/* Where the answers come from, then the limits of this sheet. */}
             <section aria-labelledby="pv-sources" className="mt-8 print:mt-5 break-inside-avoid rounded-xl bg-muted p-5 text-base print-exact">

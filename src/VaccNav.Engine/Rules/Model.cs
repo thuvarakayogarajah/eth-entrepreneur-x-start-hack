@@ -143,4 +143,16 @@ public sealed record Assessment(
 
 /// <summary>Results plus the unanswered risk checks that would change at least one result.</summary>
 public sealed record AssessResult(
-    IReadOnlyList<Assessment> Results, IReadOnlyList<string> Questions, IReadOnlyList<Msg> Stops, IReadOnlyList<SituationResult> Situations);
+    IReadOnlyList<Assessment> Results, IReadOnlyList<string> Questions, IReadOnlyList<Msg> Stops, IReadOnlyList<SituationResult> Situations,
+    IReadOnlyList<Note> Notes);
+
+/// <summary>General information that applies to the whole visit, with its passages (<see cref="NoteKey"/>).</summary>
+public sealed record Note(string Key, IReadOnlyList<SourceRef> Sources);
+
+public static class NoteKey
+{
+    /// <summary>Two or more vaccines can be given today: they may be given together (D01 p. 43).</summary>
+    public const string Together = "n.together";
+    /// <summary>Vaccine side effects in general, for the patient sheet (D01 p. 43).</summary>
+    public const string SideEffects = "n.sideEffects";
+}

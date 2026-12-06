@@ -175,6 +175,96 @@
       "doc": "D05",
       "page": 6,
       "passage": "Gemäss aktuellem Wissenstand ist eine Dosis mindestens 3 Jahre wirksam."
+    },
+    "general.together": {
+      "doc": "D01",
+      "page": 43,
+      "passage": "Die gleichzeitige Verabreichung verschiedener Impfstoffe in einem bestimmten Alter ist aus immunologischer Sicht ohne signifikante Erhöhung der Nebenwirkungsrate möglich. Die verschiedenen Impfstoffe, welche nicht schon als kombinierte Produkte verfügbar sind, müssen an verschiedenen Stellen appliziert und dürfen keinesfalls gemischt werden."
+    },
+    "general.inactivated": {
+      "doc": "D01",
+      "page": 43,
+      "passage": "Bei inaktivierten Impfstoffen oder sequentieller Gabe von inaktivierten und Lebendimpfstoffen ist ein solcher Abstand nicht nötig, falls ein Intervall gewünscht ist, kann es beliebig gewählt werden."
+    },
+    "general.sideEffects": {
+      "doc": "D01",
+      "page": 43,
+      "passage": "Alle empfohlenen Impfungen sind sicher und wirksam. Entzündliche Lokalreaktionen werden jedoch häufig beobachtet. Schwere Komplikationen sind dagegen äusserst selten."
+    },
+    "klv.tetanusInjury": {
+      "doc": "D02",
+      "page": 4,
+      "passage": "Tetanus-Prophylaxe bei Verletzungen: Auffrischimpfung gemäss klinischer Indikation 1 Dosis nach ärztlicher Anordnung"
+    },
+    "cov.flu65": {
+      "doc": "D02",
+      "page": 6,
+      "passage": "Personen ab 65 Jahren 1 Dosis jährlich zur Abdeckung der Grippesaison"
+    },
+    "cov.covid65": {
+      "doc": "D02",
+      "page": 17,
+      "passage": "Personen ab 65 Jahren 1 Dosis im Herbst/Winter"
+    },
+    "cov.zoster65": {
+      "doc": "D02",
+      "page": 19,
+      "passage": "Kostenübernahme nur bei Verwendung des adjuvantierten Subunit-Impfstoffs"
+    },
+    "cov.pneumo65": {
+      "doc": "D02",
+      "page": 10,
+      "passage": "Kostenübernahme nur bei Verwenden eines Pneumokokken-Konjugatimpfstoffs (PCV)."
+    },
+    "cov.tbe": {
+      "doc": "D02",
+      "page": 14,
+      "passage": "Personen ab 3 Jahren (ab 1 Jahr bei erhöhtem Risiko einer Zeckenexposition im Einzelfall), die in einem FSME-Risikogebiet wohnen oder sich dort zeitweise aufhalten."
+    },
+    "cov.dtp16": {
+      "doc": "D02",
+      "page": 4,
+      "passage": "Alter 16–24 Jahre: Auffrischimpfung 1 Dosis alle 10 Jahre (nach letzter Dosis)"
+    },
+    "cov.dtp25": {
+      "doc": "D02",
+      "page": 4,
+      "passage": "Alter 25–64 Jahre: Auffrischimpfung 1 Dosis alle 20 Jahre (nach letzter Dosis)"
+    },
+    "cov.dtp65": {
+      "doc": "D02",
+      "page": 4,
+      "passage": "Personen ab 65 Jahren: Auffrischimpfung 1 Dosis alle 10 Jahre (nach letzter Dosis)"
+    },
+    "cov.men": {
+      "doc": "D02",
+      "page": 12,
+      "passage": "Jugendliche 11-19 Jahre 1 Dosis"
+    },
+    "men.adolescent": {
+      "doc": "D01",
+      "page": 14,
+      "passage": "Unabhängig davon, ob als Kleinkind bereits geimpft oder nicht, wird die Impfung gegen Meningokokken der Serogruppen A,C,W,Y und seit 2024 die Impfungen gegen Serogruppe B allen Jugendlichen im Alter von 11– 15 Jahren als ergänzende Impfung empfohlen [13]."
+    },
+    "men.scheduleAcwy": {
+      "doc": "D01",
+      "page": 14,
+      "passage": "Impfschema für die ergänzende Impfung gegen Meningokokken der Serogruppen A,C,W,Y mit MCV-ACWY (Jugendliche im Alter 11–15 Jahre) • 1 Impfdosis"
+    },
+    "men.scheduleB": {
+      "doc": "D01",
+      "page": 14,
+      "passage": "Impfschema für die ergänzende Impfung gegen Meningokokken der Serogruppen B mit 4CMenB (Jugendliche im Alter 11–15 Jahre) • 2 Dosen 4CMenB (Minimalintervall 1 Monat)."
+    },
+    "men.catchUp": {
+      "doc": "D01",
+      "page": 19,
+      "passage": "Eine Nachholimpfung der im Alter von 11–15 Jahren empfohlenen Impfungen gegen Meningokokken der Serogruppe B und ACWY wird bis zum 20. Geburtstag empfohlen."
+    },
+    "men.risk": {
+      "doc": "D01",
+      "page": 25,
+      "passage": "Meningokokkenimpfungen gegen die Serogruppen A, C, W, Y und gegen die Serogruppe B werden ab dem Alter von 2 Monaten für Personen mit medizinischen Risikofaktoren einer invasiven Erkrankung (IME) oder mit einem erhöhten Expositionsrisiko empfohlen [39]."
     }
   }
 }

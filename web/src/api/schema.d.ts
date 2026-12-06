@@ -168,6 +168,7 @@ export interface components {
             questions: string[];
             stops: components["schemas"]["Msg"][];
             situations: components["schemas"]["SituationResult"][];
+            notes: components["schemas"]["Note"][];
         };
         CantonSource: {
             title: string;
@@ -203,6 +204,10 @@ export interface components {
         Msg: {
             key: string;
             params?: null | Record<string, never>;
+        };
+        Note: {
+            key: string;
+            sources: components["schemas"]["SourceRef"][];
         };
         PairCreated: {
             room: string;
